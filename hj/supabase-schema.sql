@@ -4,6 +4,8 @@
 --  · 여러 번 실행해도 안전합니다(멱등).
 --  전체 8개 방을 한 번에 만들려면 downloads/skz_house_supabase_setup.sql 을 쓰세요.
 -- ============================================================================
+
+-- ── 설정 ────────────────────────────────────────────────────────────────────
 create table if not exists public.pick_settings (
   id            int primary key default 1 check (id = 1),
   admin_pw_hash text not null,
@@ -82,7 +84,7 @@ create table if not exists public.pick_site_posts (
   data       jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-create index if not exists pick_pick_site_posts_view_idx on public.pick_site_posts (view, pos);
+create index if not exists pick_site_posts_view_idx on public.pick_site_posts (view, pos);
 
 -- ============================================================================
 --  함수 (모두 security definer — anon 은 테이블을 직접 건드리지 못한다)
@@ -496,11 +498,11 @@ create policy pick_entries_read on public.pick_entries for select using (true);
 drop policy if exists pick_wins_read on public.pick_wins;
 create policy pick_wins_read on public.pick_wins for select using (true);
 
-drop policy if exists pick_pick_site_config_read on public.pick_site_config;
-create policy pick_pick_site_config_read on public.pick_site_config for select using (true);
+drop policy if exists pick_site_config_read on public.pick_site_config;
+create policy pick_site_config_read on public.pick_site_config for select using (true);
 
-drop policy if exists pick_pick_site_posts_read on public.pick_site_posts;
-create policy pick_pick_site_posts_read on public.pick_site_posts for select using (true);
+drop policy if exists pick_site_posts_read on public.pick_site_posts;
+create policy pick_site_posts_read on public.pick_site_posts for select using (true);
 
 revoke all on public.pick_settings from anon, authenticated;
 revoke all on public.pick_guests   from anon, authenticated;

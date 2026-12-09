@@ -5,6 +5,8 @@
 --  · 다른 방과 테이블 이름이 겹치지 않게 han_ 접두어를 씁니다.
 --  전체 8개 방을 한 번에 만들려면 downloads/skz_house_supabase_setup.sql 을 쓰세요.
 -- ============================================================================
+
+-- ── 1. 사이트 설정 (메뉴 글씨 · 화면 제목) ────────────────────────────────
 create table if not exists han_site_config (
   id          int primary key default 1,
   menu        jsonb not null default '{}'::jsonb,   -- { make: {icon,label,desc,sub}, ... }
@@ -251,8 +253,6 @@ end $$;
 -- ============================================================================
 -- insert into storage.buckets (id, name, public) values ('han0914','han0914', true)
 -- on conflict do nothing;
-
--- ── 권한 (읽기 공개 · 쓰기는 RPC 로만) --------------------------------------
 
 -- ── 권한 (읽기 공개 · 쓰기는 RPC 로만) --------------------------------------
 revoke all on public.han_site_config from anon, authenticated;
