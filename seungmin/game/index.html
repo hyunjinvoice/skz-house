@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EDFCF6">
+<title>SEUNGMIN'S LIFE 4 CUT · 승민 생일 네컷</title>
+<meta name="description" content="스트레이 키즈 승민 09.22 생일 기념 온라인 포토부스 — 랜덤 방향 타이밍 4컷 촬영, 꾸미기, 자랑존.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-deco" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <button class="brand" id="brandBtn" aria-label="처음으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34"><rect width="40" height="40" rx="13" fill="#55C7A1"/><path d="M20 30c-5 0-9-3.6-9-7.6 0-2.9 2.2-4.8 4.6-4.8 1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6 2.4 0 4.6 1.9 4.6 4.8 0 4-4 7.6-9 7.6z" fill="#fff"/><circle cx="12.5" cy="13.5" r="2.4" fill="#fff"/><circle cx="20" cy="11" r="2.6" fill="#fff"/><circle cx="27.5" cy="13.5" r="2.4" fill="#fff"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-top">SEUNGMIN'S</span>
+        <span class="brand-main">LIFE 4 CUT</span>
+      </span>
+    </button>
+
+    <nav class="steps" aria-label="진행 단계">
+      <button class="step is-on" data-goto="setup"><i>1</i><span>프레임</span></button>
+      <span class="step-line"></span>
+      <button class="step" data-goto="shoot"><i>2</i><span>촬영</span></button>
+      <span class="step-line"></span>
+      <button class="step" data-goto="deco"><i>3</i><span>꾸미기</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="ghost-btn" id="boastBtn" title="자랑존">
+        <span aria-hidden="true">🏆</span><b>자랑존</b>
+      </button>
+      <button class="icon-btn bgm-btn" id="bgmBtn" data-bgm aria-pressed="true" aria-label="BGM 켜기/끄기" title="BGM · 승민 '그날 (SONG by)'">
+        <span data-bgm-icon>🎵</span>
+      </button>
+      <button class="icon-btn" id="soundBtn" aria-label="효과음 켜기/끄기" title="효과음">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <button class="icon-btn" id="adminBtn" aria-label="관리자" title="관리자 (3311)">
+        <span aria-hidden="true">⚙️</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card">
+      <div class="stage-head">
+        <div class="stage-meta">
+          <span class="stage-step" id="stageStep">STEP 1 · 프레임 고르기</span>
+          <span class="stage-hint" id="stageHint">모양과 색을 고르면 바로 촬영할 수 있어요</span>
+        </div>
+        <div class="stage-tools">
+          <button class="mini-btn" id="howtoBtn">사용법</button>
+          <button class="mini-btn" id="restartBtn" hidden>처음부터</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stageCanvas" aria-label="포토부스 화면"></canvas>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+
+        <div class="shoot-hud" id="shootHud" hidden>
+          <div class="shot-count"><b id="shotNow">1</b><span>/ 4</span></div>
+          <div class="shot-dots" id="shotDots"><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="rating" id="rating" aria-live="polite">
+          <b id="ratingTitle">PERFECT!</b><span id="ratingSub"></span>
+        </div>
+
+        <div class="stage-toast" id="stageToast" aria-live="polite"></div>
+
+        <!-- 시작 커튼 -->
+        <div class="intro" id="intro">
+          <div class="curtain left" aria-hidden="true"></div>
+          <div class="curtain right" aria-hidden="true"></div>
+          <div class="intro-card">
+            <span class="intro-badge">SEUNGMIN · 09.22</span>
+            <h1>SEUNGMIN'S<br><em>LIFE 4 CUT</em></h1>
+            <p>랜덤으로 지나가는 승민 사진을<br>프레임 안에 딱 맞춰 <b>STOP!</b></p>
+            <button class="primary-btn" id="introStart">포토부스 들어가기</button>
+            <small>사진·꾸미기는 내 기기에만 저장돼요</small>
+            <img class="intro-puppy" src="assets/stickers/puppym_glass.png" alt="퍼핌" aria-hidden="true">
+          </div>
+        </div>
+
+        <!-- 4컷 완성 -->
+        <div class="done-sheet" id="doneSheet" hidden>
+          <div class="done-inner">
+            <span class="done-stamp">4 CUT COMPLETE</span>
+            <h2>인화 완료!<br>이제 꾸며 볼까요?</h2>
+            <div class="done-actions">
+              <button class="primary-btn" id="toDecoBtn">꾸미기 시작</button>
+              <button class="ghost-btn" id="retryBtn">다시 찍기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="cuts-strip" id="cutsStrip" aria-label="촬영한 컷"></div>
+        <div class="stop-zone">
+          <button class="stop-btn" id="stopBtn" hidden>
+            <span class="stop-ring"></span>
+            <span class="stop-label">STOP!</span>
+            <span class="stop-sub">찰칵</span>
+          </button>
+          <button class="primary-btn wide" id="startShootBtn">촬영 시작</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <div class="panel-tabs" role="tablist">
+        <button class="ptab is-on" data-tab="frame" role="tab">프레임</button>
+        <button class="ptab" data-tab="deco" role="tab">꾸미기</button>
+        <button class="ptab" data-tab="boast" role="tab">자랑존</button>
+      </div>
+
+      <div class="panel-body" id="panelBody">
+
+        <!-- 프레임 -->
+        <section class="tab-pane is-on" data-pane="frame">
+          <header class="pane-head">
+            <h3>프레임 모양</h3>
+            <p>네컷이 놓이는 방식이에요</p>
+          </header>
+          <div class="shape-row" id="shapeRow">
+            <button class="shape-card is-on" data-shape="grid">
+              <span class="shape-preview grid"><i></i><i></i><i></i><i></i></span>
+              <b>2 × 2 그리드</b><small>정갈한 네 칸</small>
+            </button>
+            <button class="shape-card" data-shape="strip">
+              <span class="shape-preview strip"><i></i><i></i><i></i><i></i></span>
+              <b>1 × 4 스트립</b><small>한 줄로 쭉</small>
+            </button>
+          </div>
+
+          <header class="pane-head mt">
+            <h3>프레임 색</h3>
+            <p>지금 고른 색이 바로 적용돼요</p>
+          </header>
+          <div class="swatch-grid" id="swatchGrid"></div>
+
+          <div class="pane-tip">
+            <span aria-hidden="true">💡</span>
+            <p>촬영 뒤 꾸미기에서 색을 바꿔도 이미 찍은 컷은 그대로예요.</p>
+          </div>
+
+          <div class="pane-note" id="poolNote"></div>
+        </section>
+
+        <!-- 꾸미기 -->
+        <section class="tab-pane" data-pane="deco">
+          <header class="pane-head split">
+            <div><h3>꾸미기</h3><p>스티커와 글씨로 내 네컷 만들기</p></div>
+            <div class="undo-btns">
+              <button class="icon-btn sm" id="undoBtn" title="되돌리기" aria-label="되돌리기">↶</button>
+              <button class="icon-btn sm" id="redoBtn" title="다시하기" aria-label="다시하기">↷</button>
+            </div>
+          </header>
+
+          <div class="seg" id="decoSeg">
+            <button class="seg-btn is-on" data-seg="sticker">스티커</button>
+            <button class="seg-btn" data-seg="text">글씨 쓰기</button>
+          </div>
+          <p class="deco-live-hint"><span aria-hidden="true">👀</span> 고르는 즉시 네컷에 바로 적용돼요</p>
+
+          <div class="deco-pane is-on" data-deco="sticker">
+            <div class="sticker-grid" id="stickerGrid"></div>
+          </div>
+
+          <div class="deco-pane" data-deco="text">
+            <label class="field">
+              <span>내용</span>
+              <textarea id="textInput" rows="2" placeholder="0922 승민아 생일 축하해!"></textarea>
+            </label>
+            <div class="field-row">
+              <label class="field grow">
+                <span>폰트</span>
+                <select id="fontSelect"></select>
+              </label>
+              <label class="field grow">
+                <span>크기 <b id="sizeVal">72</b></span>
+                <input type="range" id="sizeRange" min="28" max="180" value="72">
+              </label>
+            </div>
+            <div class="color-row" id="textColorRow"></div>
+            <div class="btn-row">
+              <button class="primary-btn sm" id="addTextBtn">글씨 추가</button>
+              <button class="ghost-btn sm" id="applyTextBtn" hidden>선택 글씨 수정</button>
+            </div>
+          </div>
+
+          <div class="obj-tools" id="objTools" hidden>
+            <div class="obj-title"><b id="objName">선택된 스티커</b><button class="link-btn" id="deselectBtn">선택 해제</button></div>
+            <div class="obj-grid">
+              <button data-act="scaleDown" aria-label="작게">−</button>
+              <button data-act="scaleUp" aria-label="크게">＋</button>
+              <button data-act="rotL" aria-label="왼쪽 회전">⟲</button>
+              <button data-act="rotR" aria-label="오른쪽 회전">⟳</button>
+              <button data-act="front" aria-label="앞으로">⬆︎</button>
+              <button data-act="back" aria-label="뒤로">⬇︎</button>
+              <button data-act="dup" aria-label="복제">⧉</button>
+              <button data-act="del" class="danger" aria-label="삭제">🗑</button>
+            </div>
+            <p class="obj-hint">사진 위에서 직접 끌어 옮기고, 모서리 손잡이로 크기를 조절해요. 모바일은 두 손가락으로 확대·회전!</p>
+          </div>
+
+          <div class="pane-actions">
+            <button class="primary-btn" id="saveBtn">PNG로 저장</button>
+            <button class="ghost-btn" id="openBoastBtn">자랑존에 올리기</button>
+          </div>
+          <div class="pane-note">저장되는 이미지에는 제작자 표기가 들어가지 않아요. 네컷만 깔끔하게 저장돼요.</div>
+        </section>
+
+        <!-- 자랑존 (패널 요약) -->
+        <section class="tab-pane" data-pane="boast">
+          <header class="pane-head">
+            <h3>자랑존</h3>
+            <p>완성한 네컷을 자랑하고, 다른 스테이 작품에 하트를 눌러 주세요</p>
+          </header>
+          <button class="primary-btn" id="panelBoastUpload">내 네컷 올리기</button>
+          <div class="mini-posts" id="miniPosts"></div>
+          <button class="ghost-btn wide" id="openGalleryBtn">자랑존 전체 보기</button>
+          <div class="pane-note">지금은 시뮬 버전이라 이 기기(브라우저)에만 저장돼요.</div>
+        </section>
+
+      </div>
+
+      <div class="panel-cta">
+        <button class="primary-btn wide" id="ctaBtn">촬영 시작</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-foot">
+    <span>SEUNGMIN'S LIFE 4 CUT · fanmade photobooth for SEUNGMIN's birthday (09.22)</span>
+  </footer>
+</div>
+
+<!-- ───────── 자랑존 전체 화면 ───────── -->
+<div class="sheet" id="gallerySheet" hidden>
+  <div class="sheet-card">
+    <header class="sheet-head">
+      <div><h2>🏆 자랑존</h2><p>스테이들이 만든 인생네컷</p></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="sheet-body" id="galleryBody">
+      <div class="gallery-empty" id="galleryEmpty" hidden>
+        <b>아직 올라온 네컷이 없어요</b>
+        <p>첫 번째 주인공이 되어 볼까요?</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="primary-btn" id="galleryUploadBtn">내 네컷 올리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 업로드 모달 ───────── -->
+<div class="modal" id="uploadModal" hidden>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2>자랑존에 올리기</h2>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body">
+      <div class="upload-preview" id="uploadPreview"></div>
+      <label class="field"><span>닉네임</span><input type="text" id="postNick" maxlength="12" placeholder="닉네임 (예: 현진이목소리감별사)"></label>
+      <label class="field"><span>한 줄 코멘트</span><input type="text" id="postComment" maxlength="40" placeholder="0922 승민아 생일 축하해!"></label>
+      <label class="field"><span>4자리 비밀번호 (수정·삭제용)</span><input type="tel" id="postPw" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+      <p class="modal-note">비밀번호를 잊으면 삭제할 수 없어요. 존중하는 마음으로 올려 주세요.</p>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>취소</button>
+        <button class="primary-btn" id="uploadSubmit">올리기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 사진 크게 보기 ───────── -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="닫기">✕</button>
+  <figure>
+    <img id="lbImg" alt="자랑존 네컷">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+  <div class="lb-actions">
+    <button class="ghost-btn" id="lbDownload">⬇ PNG 저장</button>
+    <button class="ghost-btn" id="lbHeart">❤ <b id="lbHearts">0</b></button>
+  </div>
+</div>
+
+<!-- ───────── 신고 ───────── -->
+<div class="modal" id="reportModal" hidden>
+  <div class="modal-card narrow">
+    <header class="modal-head"><h2>신고하기</h2><button class="icon-btn" data-close aria-label="닫기">✕</button></header>
+    <div class="modal-body">
+      <div class="report-list" id="reportList">
+        <button data-reason="욕설·비방">욕설·비방</button>
+        <button data-reason="도용·무단 사용">도용·무단 사용</button>
+        <button data-reason="생일과 무관한 게시물">생일과 무관한 게시물</button>
+        <button data-reason="기타">기타</button>
+      </div>
+      <p class="modal-note">신고된 게시물은 관리자 확인 후 내려갈 수 있어요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 비밀번호 확인 ───────── -->
+<div class="modal" id="pwModal" hidden>
+  <div class="modal-card narrow">
+    <header class="modal-head"><h2>비밀번호 확인</h2><button class="icon-btn" data-close aria-label="닫기">✕</button></header>
+    <div class="modal-body">
+      <p class="modal-note" id="pwMsg">글을 올릴 때 정한 4자리 비밀번호를 입력해 주세요.</p>
+      <label class="field"><span>비밀번호</span><input type="tel" id="pwInput" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>취소</button>
+        <button class="primary-btn" id="pwSubmit">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 관리자 ───────── -->
+<div class="sheet admin" id="adminSheet" hidden>
+  <div class="sheet-card">
+    <header class="sheet-head">
+      <div><h2>⚙️ 관리자 모드</h2><p id="adminSub">사진 풀과 자랑존을 관리해요</p></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </header>
+
+    <div class="admin-lock" id="adminLock">
+      <p>관리자 비밀번호를 입력해 주세요</p>
+      <div class="lock-row">
+        <input type="tel" id="adminPw" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="관리자 비밀번호">
+        <button class="primary-btn sm" id="adminPwBtn">들어가기</button>
+      </div>
+      <small>비밀번호는 3311 입니다.</small>
+    </div>
+
+    <div class="admin-main" id="adminMain" hidden>
+      <div class="seg admin-seg">
+        <button class="seg-btn is-on" data-atab="photos">승민 사진 풀</button>
+        <button class="seg-btn" data-atab="posts">자랑존 관리</button>
+        <button class="seg-btn" data-atab="settings">설정</button>
+      </div>
+      <div class="sheet-body">
+        <section class="apane is-on" data-apane="photos">
+          <p class="pool-intro">프레임 모양마다 사진 칸이 따로예요. <b>2×2는 세로 사진</b>, <b>1×4는 가로 사진</b>이 잘 맞아요.</p>
+          <div class="admin-pools" id="adminPools">
+            <div class="pool-box" data-pool-box="grid">
+              <div class="pool-head">
+                <span class="pool-badge">2 × 2</span>
+                <b>🟩 그리드용 사진</b>
+                <small>2×2 그리드로 찍을 때 이 칸 사진이 나와요 · 세로 4:5 추천</small>
+              </div>
+              <div class="admin-count"><b id="photoCountGrid">0</b> / 30장</div>
+              <label class="drop-zone" id="dropZoneGrid">
+                <input type="file" id="adminFileGrid" accept="image/*" multiple hidden>
+                <span class="dz-emoji">🟩</span>
+                <b>그리드용 사진 올리기</b>
+                <small>최대 30장 · 여러 장 한 번에 선택 · 긴 변 1280px로 자동 압축</small>
+              </label>
+              <div class="admin-photos" id="adminPhotosGrid"></div>
+              <button type="button" class="ghost-btn sm pool-clear" id="clearPoolGrid" data-clear-pool="grid">이 칸 비우기</button>
+            </div>
+            <div class="pool-box" data-pool-box="strip">
+              <div class="pool-head">
+                <span class="pool-badge">1 × 4</span>
+                <b>🎞️ 스트립용 사진</b>
+                <small>1×4 스트립으로 찍을 때 이 칸 사진이 나와요 · 가로 3:2 추천</small>
+              </div>
+              <div class="admin-count"><b id="photoCountStrip">0</b> / 30장</div>
+              <label class="drop-zone" id="dropZoneStrip">
+                <input type="file" id="adminFileStrip" accept="image/*" multiple hidden>
+                <span class="dz-emoji">🎞️</span>
+                <b>스트립용 사진 올리기</b>
+                <small>최대 30장 · 여러 장 한 번에 선택 · 긴 변 1280px로 자동 압축</small>
+              </label>
+              <div class="admin-photos" id="adminPhotosStrip"></div>
+              <button type="button" class="ghost-btn sm pool-clear" id="clearPoolStrip" data-clear-pool="strip">이 칸 비우기</button>
+            </div>
+          </div>
+          <div class="admin-note">두 칸은 따로 저장돼요(IndexedDB). 이전 버전에서 올린 사진은 그리드용 칸에 그대로 있어요. 업로드한 사진은 이 브라우저(기기)에만 저장됩니다.</div>
+        </section>
+        <section class="apane" data-apane="posts">
+          <div class="admin-count"><b id="postCount">0</b>개의 자랑존 게시물 · 신고 <b id="reportCount">0</b>건</div>
+          <div class="admin-posts" id="adminPosts"></div>
+        </section>
+        <section class="apane" data-apane="settings">
+          <label class="toggle-row">
+            <span><b>샘플 사진도 함께 등장</b><small>끄면 올린 사진만 나와요 · 그 칸이 비면 샘플로 대신해요</small></span>
+            <input type="checkbox" id="useSamples" checked>
+          </label>
+          <div class="danger-zone">
+            <b>데이터 정리</b>
+            <div class="btn-row">
+              <button class="ghost-btn sm" id="resetPosts">자랑존 초기화</button>
+              <button class="ghost-btn sm" id="resetAll">전체 초기화</button>
+            </div>
+          </div>
+          <div class="admin-note">시뮬 버전이라 서버 없이 브라우저에 저장됩니다. 실제 오픈 때는 Supabase 같은 저장소를 연결하면 모두가 함께 볼 수 있어요.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 사용법 ───────── -->
+<div class="modal" id="howtoModal" hidden>
+  <div class="modal-card">
+    <header class="modal-head"><h2>이용 방법</h2><button class="icon-btn" data-close aria-label="닫기">✕</button></header>
+    <div class="modal-body">
+      <ol class="howto">
+        <li><b>프레임 고르기</b><span>2×2 그리드 / 1×4 스트립 중 하나와 색을 골라요.</span></li>
+        <li><b>타이밍 4컷</b><span>승민 사진이 상·하·좌·우에서 지나가요. 프레임 안에 들어온 순간 <b>STOP!</b></span></li>
+        <li><b>꾸미기</b><span>퍼핌·야구·카메라 스티커와 글씨로 꾸미고 PNG로 저장해요.</span></li>
+        <li><b>자랑존</b><span>닉네임과 4자리 비밀번호로 올리면 하트·저장·신고가 가능해요.</span></li>
+      </ol>
+      <p class="modal-note">PC는 프레임 옆에서, 모바일은 화면 아래 큰 STOP 버튼으로 찍어요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 중간에 나갔다 왔을 때: 이어서 / 처음부터 ───────── -->
+<div class="resume-overlay" id="resumeOverlay" hidden>
+  <div class="resume-card" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <span class="resume-badge">PAUSE · 잠깐 멈춰 있어요</span>
+    <h2 id="resumeTitle">하던 네컷이 남아 있어요</h2>
+    <p class="resume-desc" id="resumeDesc">나가 있는 동안 촬영이 멈춰 있었어요.<br>이어서 하거나, 처음부터 새로 시작할 수 있어요.</p>
+    <div class="resume-stats" id="resumeStats"></div>
+    <button class="primary-btn wide" id="resumeContinue">▶ 이어서 하기</button>
+    <button class="ghost-btn wide" id="resumeRestart">↻ 처음부터 다시 시작</button>
+    <small class="resume-note">처음부터 다시 시작하면 지금까지 찍은 컷과 꾸미기가 사라져요</small>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/frame.js"></script>
+<script src="js/shoot.js"></script>
+<script src="js/deco.js"></script>
+<script src="js/boast.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
