@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1B102E" />
+<title>창빈 BOSS LEVEL 0811 · 창빈 생일 기념 웹게임</title>
+<meta name="description" content="창빈 BOSS LEVEL 0811 — 창빈(08.11) 생일 기념 HTML5 아케이드 웹게임. 밤의 도시 질주부터 최종 보스전까지 4개 스테이지, BGM 창빈 ULTRA" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css?v=20261206a" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-main">BOSS</span><span class="brand-accent">LEVEL</span>
+      <em class="brand-sub">CHANGBIN · 0811</em>
+    </div>
+    <div class="hud" id="hud">
+      <div class="hud-item hearts" id="hud-hearts" aria-label="체력"></div>
+      <div class="hud-item"><span class="ico">◉</span><b id="hud-coins">0</b><small>코인</small></div>
+      <div class="hud-item score"><span class="ico">★</span><b id="hud-score">0</b><small>점수</small></div>
+      <div class="hud-item timer hidden" id="hud-timer-wrap"><span class="ico">⏱</span><b id="hud-timer">--</b></div>
+      <div class="hud-item stage" id="hud-stage">STAGE 1</div>
+    </div>
+    <div class="topbtns">
+      <button id="btn-sound" class="iconbtn" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+      <button id="btn-pause" class="iconbtn" aria-label="일시정지" title="일시정지">❚❚</button>
+    </div>
+  </header>
+
+  <div class="bossbar hidden" id="bossbar">
+    <div class="bossname" id="bossname">NOISE WARDEN</div>
+    <div class="bar"><i id="bosshp"></i></div>
+  </div>
+
+  <main class="stagewrap" id="stagewrap">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="overlay hidden" id="overlay"></div>
+  </main>
+
+  <div class="pad" id="pad">
+    <div class="pad-tip" id="pad-tip">코인 10개를 모으고 EXIT로!</div>
+    <div class="pad-main">
+      <div class="pad-left">
+        <button class="pbtn dir" data-k="left" aria-label="왼쪽">◀</button>
+        <button class="pbtn dir" data-k="right" aria-label="오른쪽">▶</button>
+      </div>
+      <div class="pad-right">
+        <div class="prow">
+          <button class="pbtn dash" data-k="dash" aria-label="대시">DASH</button>
+          <button class="pbtn jump" data-k="jump" aria-label="점프">JUMP</button>
+        </div>
+        <div class="prow end">
+          <button class="pbtn atk" data-k="attack" aria-label="공격">ATK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hintbar">
+    <span>← → / A D 이동</span><span>SPACE · W 점프</span><span>SHIFT · Z 대시(무적)</span><span>X · J · K 공격</span><span>ESC 일시정지</span>
+  </div>
+</div>
+
+<script src="js/audio.js?v=20261206a"></script>
+<script src="js/bgm.js?v=20261206a"></script>
+<script src="js/sprites.js?v=20261206a"></script>
+<script src="js/stages.js?v=20261206a"></script>
+<script src="js/game.js?v=20261206a"></script>
+<script src="js/cards.js?v=20261206a"></script>
+<script src="js/app.js?v=20261206a"></script>
+</body>
+</html>

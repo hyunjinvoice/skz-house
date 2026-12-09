@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Eight Doors, Eight Sparkling Stories · 스키즈 8인 생일카페 하우스</title>
+<meta name="description" content="스트레이 키즈 8명의 온라인 생일카페 하우스. 여덟 개의 문, 여덟 가지 반짝이는 이야기 — 생일이 오면 불이 켜지고 문이 열리는 집. made by hyunjinvoice" />
+<meta name="theme-color" content="#170f2a" />
+<meta property="og:title" content="Eight Doors, Eight Sparkling Stories" />
+<meta property="og:description" content="여덟 개의 문, 여덟 가지 반짝이는 이야기 · 생일이 오면 불이 켜지고 문이 열리는 집 · made by hyunjinvoice" />
+<meta property="og:image" content="assets/00_secret_house.jpg" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css?v=20261206a" />
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+  <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+  <span class="glow"></span>
+</div>
+
+<div class="app">
+
+  <header class="intro">
+    <p class="eyebrow">STRAY KIDS · 8 ROOMS BIRTHDAY HOUSE</p>
+    <h1 class="title">
+      <span class="t-en">Eight Doors,<br /><em>Eight Sparkling Stories</em></span>
+      <span class="t-kr">여덟 개의 문, 여덟 가지 반짝이는 이야기</span>
+    </h1>
+    <p class="lede">
+      여덟 명의 생일이 하나씩 다가오면 그 방의 불이 켜지고,<br />
+      아직 꺼진 방은 <b>비밀</b>로 남아 있어요.
+    </p>
+
+    <ul class="roomlist" id="roomList" aria-label="여덟 개의 방"></ul>
+
+    <p class="hint">방을 누르면 생일카페로 들어가요.<br />불이 꺼진 방은 D-DAY 안내가 떠요.</p>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="frame">
+      <div class="stage" id="stage">
+        <img class="base" src="assets/house_base.jpg" width="1024" height="1536"
+             alt="아직 불이 꺼진 여덟 개의 방이 있는 밤의 집" />
+        <div class="rooms" id="rooms" aria-hidden="true"></div>
+        <div class="spots" id="spots"></div>
+        <div class="pills" id="pills"></div>
+      </div>
+      <button class="keybtn" id="adminBtn" type="button" aria-label="관리자 모드 열기">🔑</button>
+    </div>
+
+    <p class="foot">생일이 오면 불이 켜지고 문이 열리는 집 · <b>made by hyunjinvoice</b></p>
+
+  </main>
+
+  <div class="bar">
+    <div class="stamp" id="stamp" aria-label="방문 스탬프"></div>
+    <p class="stamp-txt" id="stampTxt">불이 켜진 방 <b>0</b> / 8 · 방문한 방 <b>0</b></p>
+  </div>
+</div>
+
+<!-- ══════════ 잠긴 방 안내 ══════════ -->
+<div class="modal" id="lockModal" hidden>
+  <div class="modal-card lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <button class="modal-x" type="button" data-close aria-label="닫기">✕</button>
+    <p class="lock-eyebrow" id="lockDate">02.08</p>
+    <h2 class="lock-title" id="lockTitle">아직 생일이 오지 않아<br />문이 잠겨 있어요</h2>
+    <div class="lock-ring" id="lockRing"><span id="lockDday">D-64</span></div>
+    <p class="lock-body" id="lockBody">정인의 생일은 <b>2월 8일</b>이에요.<br />그날 문이 열리면 이 방으로 들어갈 수 있어요.</p>
+    <p class="lock-note">불이 켜지면 방 안이 환하게 밝아지고, 명패도 컬러로 바뀌어요 ✨</p>
+    <div class="lock-actions">
+      <button class="btn ghost" type="button" data-close>닫기</button>
+      <button class="btn preview" type="button" id="previewBtn" hidden>불 켜 보기 (미리보기)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 관리자 PIN ══════════ -->
+<div class="modal" id="pinModal" hidden>
+  <form class="modal-card pin-card" id="pinForm" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <button class="modal-x" type="button" data-close-pin aria-label="닫기">✕</button>
+    <h2 class="pin-title" id="pinTitle">🔑 관리자 모드</h2>
+    <p class="pin-sub">비밀번호 4자리를 입력해 주세요</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+           maxlength="4" autocomplete="off" aria-label="관리자 비밀번호" placeholder="••••" />
+    <p class="pin-error" id="pinError" hidden>비밀번호가 맞지 않아요</p>
+    <button class="btn primary" type="submit">들어가기</button>
+  </form>
+</div>
+
+<!-- ══════════ 관리자 패널 ══════════ -->
+<div class="modal admin" id="adminPanel" hidden>
+  <div class="modal-card admin-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <button class="modal-x" type="button" data-close-admin aria-label="관리자 모드 닫기">✕</button>
+    <header class="admin-head">
+      <h2 id="adminTitle">🏠 하우스 관리자</h2>
+      <p>방의 불을 하나씩 켜고 끌 수 있어요. 켜 둔 상태는 이 브라우저에 저장돼요.</p>
+    </header>
+
+    <section class="admin-sec">
+      <div class="admin-sec-head">
+        <h3>방별 불 켜기</h3>
+        <p class="admin-count"><b id="adminOpenCount">0</b> / 8 켜짐</p>
+      </div>
+      <ul class="admin-rooms" id="adminRooms"></ul>
+    </section>
+
+    <section class="admin-sec">
+      <h3>한 번에</h3>
+      <div class="admin-btns">
+        <button class="btn soft" type="button" data-act="seq">🕯️ 순서대로 하나씩</button>
+        <button class="btn soft" type="button" data-act="all">✨ 전부 켜기</button>
+        <button class="btn soft" type="button" data-act="none">🌙 전부 끄기</button>
+      </div>
+      <p class="admin-note" id="adminNote">불을 켜면 애니메이션과 함께 방이 환해지고, 바로 눌러서 들어갈 수 있어요.</p>
+    </section>
+
+    <section class="admin-sec">
+      <h3>열리는 방식</h3>
+      <div class="seg" role="radiogroup" aria-label="열리는 방식">
+        <label class="seg-item"><input type="radio" name="mode" value="manual" id="modeManual" />
+          <span><b>관리자 수동 제어</b><small>내가 켠 방만 열려요</small></span></label>
+        <label class="seg-item"><input type="radio" name="mode" value="auto" id="modeAuto" />
+          <span><b>생일 날짜 자동 오픈</b><small>생일이 지나면 저절로 켜져요</small></span></label>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="allowPreview" />
+        <span class="sw"></span>
+        <span class="sw-txt"><b>방문자 미리보기 허용</b><small>방문자가 잠긴 방을 잠깐 불 켜서 볼 수 있어요 (저장 안 됨)</small></span>
+      </label>
+    </section>
+
+    <footer class="admin-foot">
+      <button class="btn ghost" type="button" data-close-admin>닫기</button>
+      <p class="admin-live" id="adminLive">현재: 수동 제어 · 0개 켜짐</p>
+    </footer>
+  </div>
+</div>
+
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/app.js?v=20261206a"></script>
+<script src="js/admin.js?v=20261206a"></script>
+</body>
+</html>

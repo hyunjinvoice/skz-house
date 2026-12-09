@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#FF8A5B" />
+<meta name="description" content="HAN'S DREAM ADVENTURE : JUNGLE — 한의 꿈속 정글에서 여덟 개의 빛을 찾는 생일카페 웹게임 (09.14)" />
+<title>HAN'S DREAM ADVENTURE : JUNGLE</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ======== 플레이 영역 (PC: 왼쪽 / 모바일: 전체) ======== -->
+  <div class="play" id="play">
+    <div class="play-top">
+      <p class="play-kicker">HAN'S DREAM ADVENTURE</p>
+      <nav class="play-crumbs" id="playCrumbs"><span>JUNGLE</span></nav>
+    </div>
+
+    <div class="stage" id="stage">
+      <!-- 무대 (대화창은 이 영역 밖에 따로 붙어요) -->
+      <div class="stage-scene" id="stageScene">
+        <div class="scene-layer" id="sceneLayer" aria-hidden="true"></div>
+        <div class="atmosphere" aria-hidden="true">
+          <div class="grain"></div>
+          <div class="vignette"></div>
+          <div class="fireflies" id="fireflies"></div>
+          <div class="torch-dim"></div>
+        </div>
+
+        <!-- 상단 HUD -->
+        <header class="hud" id="hud" hidden>
+          <button class="hud-btn hud-back" id="btnBack" type="button" aria-label="정글 지도로 돌아가기" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+          </button>
+          <div class="hud-title" id="hudTitle">
+            <span class="hud-kicker">HAN'S DREAM</span>
+            <strong id="hudZoneName">JUNGLE MAP</strong>
+          </div>
+          <div class="hud-right">
+            <button class="hud-btn hud-bgm bgm-toggle" id="btnBgm" type="button" aria-label="배경음악 켜기 — 한 Hold my hand" aria-pressed="false">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/><path d="m4 4 16 16"/></svg>
+              <span class="bgm-label sr-only">BGM</span>
+            </button>
+            <button class="hud-btn" id="btnSound" type="button" aria-label="소리 켜기" aria-pressed="false">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+            </button>
+            <button class="hud-btn" id="btnHelp" type="button" aria-label="도움말">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.35-1.1.9-1.1 1.7"/><circle cx="12" cy="16.8" r="1.05" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- 도구 바 -->
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="탐험 도구">
+          <button class="tool-pill" type="button" data-tool="torch" aria-pressed="false" id="toolTorch">🔦 손전등 켜기</button>
+          <button class="tool-pill" type="button" data-tool="zoom" aria-pressed="false" id="toolZoom">🔍 돋보기</button>
+          <button class="tool-pill" type="button" data-tool="note">📓 수첩</button>
+          <button class="tool-pill" type="button" data-tool="bag">🎒 빛 <b id="hudBagCount">0</b>/8</button>
+        </div>
+
+        <main id="screens">
+
+          <!-- 타이틀 -->
+          <section class="screen screen-title" data-screen="title" aria-label="타이틀">
+            <div class="title-inner">
+              <p class="title-eyebrow">STRAY KIDS · HAN · BIRTHDAY ADVENTURE</p>
+              <h1 class="logo">
+                <span class="logo-line1">HAN'S</span>
+                <span class="logo-line2">DREAM</span>
+                <span class="logo-line3">ADVENTURE</span>
+                <span class="logo-tag">: JUNGLE</span>
+              </h1>
+              <p class="title-sub">한이의 꿈속 정글에서<br />여덟 개의 빛을 찾아줘</p>
+              <div class="title-lights" aria-hidden="true">
+                <img src="assets/skzoo/bbokari.png" alt="" /><img src="assets/skzoo/leebit.png" alt="" /><img src="assets/skzoo/dwaekki.png" alt="" /><img src="assets/skzoo/jiniret.png" alt="" /><img src="assets/skzoo/puppym.png" alt="" /><img src="assets/skzoo/foxiny.png" alt="" /><img src="assets/skzoo/wolfchan.png" alt="" /><img src="assets/skzoo/hanquokka.png" alt="" />
+              </div>
+              <div class="title-actions">
+                <button class="btn btn-primary btn-big" id="btnStart" type="button">
+                  <span class="btn-glint"></span>
+                  <span id="btnStartLabel">모험 시작하기</span>
+                </button>
+                <button class="btn btn-ghost" id="btnContinue" type="button" hidden>이어서 하기</button>
+              </div>
+              <p class="title-foot">
+                <span class="title-badge">09.14</span>
+                <span>HAPPY HAN DAY · DREAM JUNGLE</span>
+              </p>
+            </div>
+            <button class="corner-credit" id="btnCredit" type="button">made by 현진이목소리감별사</button>
+          </section>
+
+          <!-- 인트로 -->
+          <section class="screen screen-intro" data-screen="intro" aria-label="인트로">
+            <div class="intro-card" id="introCard">
+              <div class="intro-art" id="introArt"></div>
+              <p class="intro-kicker" id="introKicker">PROLOGUE 01</p>
+              <h2 id="introTitle">한이의 꿈</h2>
+              <p class="intro-text" id="introText"></p>
+              <div class="intro-dots" id="introDots"></div>
+              <button class="btn btn-primary" id="btnIntroNext" type="button">다음</button>
+              <button class="btn btn-text" id="btnIntroSkip" type="button">건너뛰기</button>
+            </div>
+          </section>
+
+          <!-- 월드맵 -->
+          <section class="screen screen-map" data-screen="map" aria-label="정글 지도">
+            <div class="map-caption" id="mapCaption">
+              <p class="map-kicker">JUNGLE WORLD MAP</p>
+              <h2>네 개의 구역, 여덟 개의 빛</h2>
+              <p id="mapProgressText">구역을 하나씩 열어 친구들을 찾아보세요.</p>
+            </div>
+            <div class="map-nodes" id="mapNodes"></div>
+          </section>
+
+          <!-- 각 구역 -->
+          <section class="screen screen-zone" data-screen="z1" aria-label="구역 1 미스터리 포레스트"></section>
+          <section class="screen screen-zone" data-screen="z2" aria-label="구역 2 로스트 리버"></section>
+          <section class="screen screen-zone" data-screen="z3" aria-label="구역 3 시크릿 템플"></section>
+          <section class="screen screen-zone" data-screen="z4" aria-label="구역 4 드림 트레저"></section>
+
+          <!-- 엔딩 -->
+          <section class="screen screen-ending" data-screen="ending" aria-label="엔딩"></section>
+        </main>
+
+        <!-- 하단 퀘스트 -->
+        <div class="quest-bar" id="questBar" hidden>
+          <p id="questText">숨은 물건을 찾아보세요</p>
+          <span class="quest-count" id="questCount">0 / 5</span>
+        </div>
+
+        <div class="hint-bubble" id="hintBubble" hidden></div>
+        <div class="toast" id="toast" hidden></div>
+        <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+      </div>
+
+      <!-- 대화창 — 무대를 가리지 않는 하단 도킹 -->
+      <div class="dialogue" id="dlgDock" role="status">
+        <button class="dlg-toggle" id="dlgToggle" type="button">대화 접기</button>
+        <div class="dlg-main">
+          <div class="dlg-portrait" id="dlgPortrait"></div>
+          <div class="dlg-body">
+            <strong class="dlg-name" id="dlgName">리차드</strong>
+            <p class="dlg-text" id="dlgText">길을 잃으면 나를 눌러. 내가 아는 만큼은 알려 줄게.</p>
+          </div>
+          <button class="dlg-next" id="dlgNext" type="button" aria-label="다음 대사">›</button>
+        </div>
+        <span class="dlg-count" id="dlgCount"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== PC 사이드 패널 ======== -->
+  <aside class="side" id="side" aria-label="가방과 단서 노트">
+    <header class="side-head">
+      <p class="side-kicker">STRAY KIDS · HAN · 09.14</p>
+      <h1 class="side-logo">DREAM<br /><em>JUNGLE</em></h1>
+      <p class="side-tag">여덟 개의 빛을 모아보세요</p>
+    </header>
+
+    <div class="side-quest">
+      <span class="sq-label">NOW EXPLORING</span>
+      <strong id="sideZone">JUNGLE MAP</strong>
+      <p id="sideQuest">구역을 골라 탐험을 시작하세요.</p>
+    </div>
+
+    <section class="side-block">
+      <h2>탐험 도구</h2>
+      <div class="side-tools">
+        <button class="side-tool" type="button" data-tool="torch" aria-pressed="false">🔦<span>손전등</span></button>
+        <button class="side-tool" type="button" data-tool="zoom" aria-pressed="false">🔍<span>돋보기</span></button>
+        <button class="side-tool" type="button" data-tool="note">📓<span>수첩</span></button>
+        <button class="side-tool" type="button" data-tool="bag">🎒<span>가방</span></button>
+      </div>
+      <div id="sideTool"></div>
+    </section>
+
+    <section class="side-block">
+      <h2>스키주 가방 <span id="sideBagCount">0 / 8</span></h2>
+      <div class="bag-grid bag-grid-pc" id="sideBag"></div>
+    </section>
+
+    <section class="side-block">
+      <h2>단서 노트 <span class="h2-right"><button class="mini-more" id="sideClueMore" type="button">자세히</button><span id="sideClueCount">0 / 3</span></span></h2>
+      <div class="side-clues" id="sideClues"></div>
+    </section>
+
+    <section class="side-block">
+      <h2>파충류 친구 수첩 <span id="sideLizCount">0 / 4</span></h2>
+      <div class="liz-list" id="sideLiz"></div>
+    </section>
+
+    <footer class="side-foot">
+      <button class="side-btn bgm-toggle" id="sideBgm" type="button" aria-label="배경음악 켜기 — 한 Hold my hand" aria-pressed="false">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/><path d="m4 4 16 16"/></svg>
+        <span class="bgm-label" data-compact="1">BGM</span>
+      </button>
+      <button class="side-btn" id="sideSound" type="button" aria-label="소리">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+        <span>SOUND</span>
+      </button>
+      <button class="side-btn" id="sideMap" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+        <span>MAP</span>
+      </button>
+      <button class="side-btn" id="sideHelp" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.35-1.1.9-1.1 1.7"/><circle cx="12" cy="16.8" r="1.05" fill="currentColor" stroke="none"/></svg>
+        <span>HELP</span>
+      </button>
+    </footer>
+    <p class="side-credit">made by hyunjinvoice</p>
+  </aside>
+
+  <div class="desk" aria-hidden="true">
+    <div class="desk-glow"></div>
+    <div class="desk-leaves" id="deskLeaves"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">×</button>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
+
+<!-- 중간에 나갔다가 다시 들어왔을 때 — 이어서 하기 / 처음부터 다시 시작 -->
+<div class="resume-gate" id="resumeGate" hidden>
+  <div class="resume-card" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <p class="resume-kicker">WELCOME BACK · DREAM JUNGLE</p>
+    <h2 id="resumeTitle">모험을 이어갈까요?</h2>
+    <p class="resume-desc" id="resumeDesc">한이의 꿈속 정글에서 잠시 멈춰 있었어요.<br />이어서 걸을지, 처음부터 다시 걸어 볼지 골라 주세요.</p>
+    <div class="resume-stats" id="resumeStats"></div>
+    <div class="resume-actions">
+      <button class="btn btn-primary" id="resumeContinue" type="button">이어서 하기</button>
+      <button class="btn btn-ghost" id="resumeRestart" type="button">처음부터 다시 시작하기</button>
+    </div>
+    <p class="resume-note">처음부터 시작하면 모은 빛 · 단서 · 소켓이 모두 사라져요.</p>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/art.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/zone1.js"></script>
+<script src="js/zone2.js"></script>
+<script src="js/zone3.js"></script>
+<script src="js/zone4.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
