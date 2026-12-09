@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PICK! 0320 · 현진 인형 뽑기방</title>
+<meta name="description" content="스트레이 키즈 현진의 2000.03.20 생일을 축하하는 온라인 생일카페, PICK! 0320 현진 인형 뽑기방. 방명록을 남기고 토큰으로 인형을 뽑아보세요!" />
+<meta name="theme-color" content="#ffe4ef" />
+<meta property="og:title" content="PICK! 0320 · 현진 인형 뽑기방" />
+<meta property="og:description" content="현진 생일 기념 온라인 인형 뽑기방 · 방명록 남기고 인형 뽑기!" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css?v=20261203b" />
+<link rel="stylesheet" href="css/views.css?v=20261203b" />
+<link rel="stylesheet" href="css/share.css?v=20261203b" />
+<link rel="stylesheet" href="css/extras.css?v=20261203b" />
+<!-- 무료 한국어 글꼴 12종 (방명록 · 생일 축하카드 꾸미기 공용) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Myeongjo:wght@400;700&family=Black+Han+Sans&family=Jua&family=Do+Hyeon&family=Song+Myung&family=Yeon+Sung&family=Sunflower:wght@300;500;700&family=Gowun+Batang:wght@400;700&family=Gamja+Flower&family=Gowun+Dodum&display=swap" />
+</head>
+<body>
+
+<!-- 배경 장식 -->
+<div class="bg-deco" aria-hidden="true">
+  <span class="deco d1">🩷</span>
+  <span class="deco d2">✦</span>
+  <span class="deco d3">🎀</span>
+  <span class="deco d4">✦</span>
+  <span class="deco d5">🧸</span>
+  <span class="deco d6">🩷</span>
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <div class="sparkle-field">
+    <i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i>
+    <i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i>
+    <i class="h"></i><i></i><i></i><i class="h"></i><i></i><i></i>
+  </div>
+</div>
+
+<header class="hero">
+  <p class="eyebrow">STRAY KIDS HYUNJIN · BIRTHDAY CAFE</p>
+  <h1 class="logo" id="logo" title="꾹꾹 눌러보세요">
+    <span class="logo-pick">PICK!</span>
+    <span class="logo-num">0320</span>
+  </h1>
+  <p class="hero-sub">현진 인형 뽑기방</p>
+  <div class="hero-badges">
+    <span class="badge badge-pink">🎂 온라인 생일카페</span>
+    <span class="badge">2000.03.20</span>
+    <span class="badge badge-dday" id="dday">D-000</span>
+  </div>
+  <p class="hero-note" id="modeNote"></p>
+</header>
+
+<main class="layout">
+  <!-- ══════════ 생일카페 배너 ══════════ -->
+  <button class="cafe-banner" id="cafeBanner" type="button" aria-label="현진이의 스페셜 데이 · 생일카페 초대장 다시 보기">
+    <span class="cb-thumb" aria-hidden="true">
+      <img src="assets/img/poster.jpg" alt="" width="900" height="1200" loading="lazy" decoding="async" />
+    </span>
+    <span class="cb-body">
+      <span class="cb-title">현진이의 스페셜 데이! <i aria-hidden="true">🎀</i></span>
+      <span class="cb-sub">2000.03.20 · HAPPY HYUNJIN DAY</span>
+    </span>
+    <span class="cb-cta"><span aria-hidden="true">💌</span> 초대장 다시 보기</span>
+  </button>
+
+  <!-- ══════════ 무대 (인형뽑기 / 메뉴 뷰) ══════════ -->
+  <section class="stage" id="stage" aria-live="polite">
+
+    <!-- ── 전체 메뉴 (격자 허브) ── -->
+    <div class="view view-hub" id="view-menu" hidden>
+      <header class="view-head hub-head">
+        <p class="view-eyebrow">ALL MENU</p>
+        <h2>🎪 어디로 갈까요?</h2>
+        <p class="view-desc">현진이의 생일카페 곳곳을 한눈에! 원하는 메뉴를 누르면 바로 들어가요.</p>
+      </header>
+      <div class="hub-grid" id="hubGrid"></div>
+      <p class="view-note">각 화면 위의 <b>🏠 홈</b> 버튼을 누르면 언제든 이 메뉴로 돌아와요 · 지금 <b id="hubToken">0</b>개의 토큰이 있어요 🎟️</p>
+    </div>
+
+    <!-- ── 인형뽑기 ── -->
+    <div class="view view-play" id="view-play">
+      <div class="machine">
+        <div class="machine-top">
+          <div class="bulbs" aria-hidden="true"></div>
+          <span class="garland" aria-hidden="true"></span>
+          <div class="sign">
+            <span class="sign-main">PICK! 0320</span>
+            <span class="sign-sub">현진 인형 뽑기방</span>
+          </div>
+          <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기" title="소리">🔔</button>
+        </div>
+
+        <div class="cabinet">
+          <div class="glass">
+            <canvas id="game" width="900" height="860" aria-label="인형뽑기 기계 화면"></canvas>
+            <!-- B안 · 뽑기통 유리 모서리 스티커 (제작자 표기) -->
+            <div class="glass-sticker" aria-hidden="true">
+              <span class="gs-top">made with <i>🩷</i> by</span>
+              <span class="gs-name">현진이목소리감별사</span>
+              <span class="gs-id">
+                <svg class="ig-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"/></svg>
+                @hyunjinvoice
+              </span>
+            </div>
+            <div class="glass-shine" aria-hidden="true"></div>
+            <div class="glass-deco" aria-hidden="true">
+              <i class="gd g1"></i><i class="gd g2"></i><i class="gd g3"></i>
+              <i class="gd g4"></i><i class="gd g5"></i><i class="gd g6"></i>
+              <i class="gd g7"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-top">
+            <div class="panel-tokens">
+              <button class="token-open" id="btnTokenOpen" type="button" aria-label="내 토큰 · 기기 ID · 충전 코드 입력">
+                <span class="token-ico" aria-hidden="true">🎟️</span>
+                <span class="token-label">내 토큰</span>
+                <b class="token-count" id="tokenCount">0</b>
+              </button>
+              <button class="token-code-btn" id="btnTokenCode" type="button">🎟️ 코드 입력</button>
+            </div>
+            <button class="pola-book-btn" id="btnPolaBook" type="button">
+              <span aria-hidden="true">📸</span> 내 도감 <b id="polaBookCnt">0/12</b>
+            </button>
+          </div>
+          <div class="controls">
+            <button class="ctrl-btn move" id="btnLeft" type="button" aria-label="집게 왼쪽으로">◀</button>
+            <button class="ctrl-btn drop" id="btnDrop" type="button">
+              <span class="drop-top">DROP</span>
+              <span class="drop-sub">집게 내리기</span>
+            </button>
+            <button class="ctrl-btn move" id="btnRight" type="button" aria-label="집게 오른쪽으로">▶</button>
+          </div>
+          <div class="panel-foot">
+            <span class="coin-slot" aria-hidden="true"></span>
+            <p class="panel-hint" id="gameHint">방명록을 남기면 토큰 1개!</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="game-help">
+        <span><b>PC</b> ← → 방향키 / Space</span>
+        <span><b>모바일</b> ◀ ▶ 꾹 누르기 / DROP</span>
+      </p>
+      <p class="game-cu"><span aria-hidden="true">📦</span> 상품은 <b>CU반택(CU반값택배)</b>으로만 배송이 가능합니다 · 인형 100개 중 상품 당첨 20명</p>
+    </div>
+
+    <!-- ── 현진이 갤러리 ── -->
+    <div class="view" id="view-gallery" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">PHOTO GALLERY</p>
+        <h2>📸 현진이 갤러리</h2>
+        <p class="view-desc">공식 채널에 공개된 현진의 사진을 모았어요. 사진을 누르면 크게 볼 수 있어요.</p>
+      </header>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- ── 무대 직캠 ── -->
+    <div class="view" id="view-cams" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">FANCAM</p>
+        <h2>🎬 무대 직캠 모음</h2>
+        <p class="view-desc">현진의 눈빛이 살아있는 무대들. 카드를 누르면 유튜브로 이어져요.</p>
+      </header>
+      <div class="cam-grid" id="camGrid"></div>
+    </div>
+
+    <!-- ── 보컬·플리 ── -->
+    <div class="view" id="view-playlist" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">VOCAL &amp; PLAYLIST</p>
+        <h2>🎧 보컬·플리 모음</h2>
+        <p class="view-desc">킬링파트부터 자작곡까지, 현진의 목소리를 모아 들을 수 있는 코너예요.</p>
+      </header>
+      <div class="play-grid" id="playGrid"></div>
+    </div>
+
+    <!-- ── 디지털 특전 ── -->
+    <div class="view" id="view-perks" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">DIGITAL GIFT</p>
+        <h2>🎁 디지털 생카 특전존</h2>
+        <p class="view-desc">흰색+핑크 감성으로 꾸민 배경화면을 바로 저장해 보세요. 공식·인스타그램 사진만 사용했어요.</p>
+      </header>
+      <div class="perk-tabs" role="tablist" aria-label="특전 종류">
+        <button class="perk-tab is-on" type="button" role="tab" aria-selected="true" data-perk="phone">📱 핸드폰 배경화면</button>
+        <button class="perk-tab" type="button" role="tab" aria-selected="false" data-perk="tablet">🖥️ 태블릿 배경화면</button>
+      </div>
+      <div class="perk-grid" id="perkGrid"></div>
+      <p class="view-note">사진 출처: JYP Entertainment 공식 채널 · 팬사이트(홈마) 사진 사용 안 함 · 개인 소장용으로만 사용해 주세요.</p>
+    </div>
+
+    <!-- ── 축하메세지 (방명록) · 토큰 받는 곳과 같은 화면 ── -->
+    <div class="view" id="view-wall" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">MESSAGE</p>
+        <h2>💌 축하메세지 (방명록)</h2>
+        <p class="view-desc">현진에게 생일 축하 한마디를 남기면 <b>토큰 1개</b>를 받아요. 스테이들이 남긴 마음도 여기서 한눈에 모아 봐요!</p>
+      </header>
+
+      <!-- 글 남기기 = 토큰 받기 (인형뽑기 화면과 같은 한 곳) -->
+      <section class="card guestbook-card wall-write" id="guestbookCard">
+        <div class="card-head">
+          <h2>💌 현진에게 생일 축하 한마디</h2>
+          <span class="gb-count" id="gbCount">0</span>
+        </div>
+        <p class="gb-jyp" role="note"><span aria-hidden="true">💌</span> 방명록과 생일축하카드는 일정 갯수 이상이 모일 경우 출력 후 JYP사옥으로 보낼 예정입니다.</p>
+        <p class="gb-desc">메시지를 남기면 <b>토큰 1개</b>가 들어와요! (하루 10번까지)</p>
+        <p class="gb-warn"><span aria-hidden="true">⚠️</span> 아티스트 비난 및 생일 축하와 무관한 글은 삭제됩니다.</p>
+        <form class="gb-form" id="gbForm" autocomplete="off">
+          <div class="gb-row">
+            <label class="sr-only" for="gbName">닉네임</label>
+            <input id="gbName" name="name" type="text" maxlength="16" placeholder="닉네임 (예: 현진이목소리감별사)" />
+            <span class="gb-char"><b id="nameLen">0</b>/16</span>
+          </div>
+          <div class="gb-row gb-row-area">
+            <label class="sr-only" for="gbMsg">메시지</label>
+            <textarea id="gbMsg" name="message" maxlength="140" rows="3" placeholder="현진아 생일 축하해! (140자까지)"></textarea>
+            <span class="gb-char"><b id="msgLen">0</b>/140</span>
+          </div>
+          <div class="gb-font-row">
+            <label class="gb-font-label" for="gbFont">✍️ 글꼴</label>
+            <select id="gbFont" class="gb-font-select" aria-label="방명록 글꼴 고르기"></select>
+          </div>
+          <button class="gb-submit" id="gbSubmit" type="submit">
+            <span>생일 축하 남기고 토큰 받기</span>
+            <b>🎟️ +1</b>
+          </button>
+          <p class="gb-limit" id="gbLimit">오늘 남은 작성 횟수 <b>10</b>번</p>
+        </form>
+      </section>
+
+      <div class="wall-tools">
+        <span class="wall-count">지금까지 <b id="wallCount">0</b>개의 마음이 모였어요 🩷</span>
+        <button class="btn-mini" id="wallWrite" type="button">✍️ 위에서 남기기</button>
+      </div>
+      <div class="wall-grid" id="wallGrid"></div>
+    </div>
+
+    <!-- ── 현진이 사진 퍼즐 (상품 없음) ── -->
+    <div class="view" id="view-puzzle" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">PHOTO PUZZLE</p>
+        <h2>🧩 현진이 사진 퍼즐</h2>
+        <p class="view-desc">좋아하는 사진을 골라 조각을 맞춰 보세요. <b>4×4부터</b> 시작하고 5×5도 있어요. 조각 두 개를 차례로 눌러 자리를 바꿀 수 있어요. <b>상품·토큰은 없는 미니게임</b>이에요!</p>
+      </header>
+      <p class="pz-notice" role="note">🧩 퍼즐 사진은 언제든 바뀔 수 있어요! 새 현진이 맞추러 수시로 놀러 오세요 🎀</p>
+      <div class="pz-wrap" id="pzWrap">
+        <div class="pz-pick">
+          <p class="pz-label">🖼️ 퍼즐 디자인 <b>8</b>가지 <small>· 현진이 4 + 현진이 그림 4</small></p>
+          <div class="pz-thumbs" id="pzThumbs" role="group" aria-label="퍼즐 사진 고르기"></div>
+        </div>
+        <div class="pz-bar">
+          <div class="pz-levels" role="group" aria-label="난이도">
+            <button class="pz-lv is-on" type="button" data-lv="4">4 × 4 · 기본</button>
+            <button class="pz-lv" type="button" data-lv="5">5 × 5 · 어려움</button>
+          </div>
+          <div class="pz-stats">
+            <span>⏱ <b id="pzTime">0:00</b></span>
+            <span>🔁 <b id="pzMoves">0</b>번</span>
+            <span>🏆 <b id="pzBest">-</b></span>
+          </div>
+        </div>
+        <div class="pz-board-wrap">
+          <div class="pz-board" id="pzBoard" role="grid" aria-label="퍼즐 조각"></div>
+          <div class="pz-done" id="pzDone" hidden>
+            <div class="pz-done-card">
+              <p class="pz-done-emoji">🎉</p>
+              <p class="pz-done-title">완성했어요!</p>
+              <p class="pz-done-sub" id="pzDoneSub"></p>
+              <div class="pz-done-btns">
+                <button class="btn-primary" type="button" id="pzAgain">한 번 더</button>
+                <button class="btn-ghost" type="button" id="pzNext">다른 사진</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pz-actions">
+          <button class="btn-ghost" type="button" id="pzShuffle">🔄 섞기</button>
+          <span class="pz-hint" id="pzHint">조각 두 개를 차례로 누르면 자리가 바뀌어요</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 생일 축하카드 꾸미기 & 포토존 ── -->
+    <div class="view" id="view-card" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">BIRTHDAY CARD MAKER</p>
+        <h2>🎨 나만의 생일축하카드 만들기</h2>
+        <p class="view-desc">스티커·내 사진·글꼴로 <b>나만의 포토카드를 직접 꾸미는 곳</b>이에요. 만든 카드는 <b>포토존(광장)</b>에 올리면 다른 스테이들이 하트를 눌러 줄 수 있어요.</p>
+      </header>
+      <p class="card-maker-badge" role="note">
+        <span class="cmb-emoji" aria-hidden="true">🎨</span>
+        <span>스티커 <b>130종</b> · 내 사진으로 <b>직접 만드는</b> 포토카드</span>
+        <span class="cmb-sep">축하메세지(방명록)와는 별개!</span>
+      </p>
+      <p class="card-jyp-notice" role="note"><span aria-hidden="true">💌</span> 방명록과 생일축하카드는 일정 갯수 이상이 모일 경우 출력 후 JYP사옥으로 보낼 예정입니다.</p>
+
+      <div class="cz-tabs" role="tablist" aria-label="축하카드 메뉴">
+        <button class="cz-tab is-on" type="button" role="tab" aria-selected="true" data-cz="make">🎨 카드 꾸미기</button>
+        <button class="cz-tab" type="button" role="tab" aria-selected="false" data-cz="zone">📸 포토존 (광장)</button>
+      </div>
+
+      <!-- 카드 꾸미기 에디터 -->
+      <section class="cz-pane" id="czMake">
+        <p class="card-warn">⚠️ 아티스트 비난 및 생일 축하와 무관한 글은 삭제됩니다.</p>
+        <div class="ed-stage">
+          <div class="ed-canvas-wrap">
+            <canvas id="edCanvas" width="1080" height="1350" aria-label="생일 축하카드 미리보기"></canvas>
+            <canvas id="edHit" class="ed-hit" width="1080" height="1350" aria-hidden="true"></canvas>
+          </div>
+          <p class="ed-op" id="edOp" hidden>
+            <span class="ed-op-label">💧 스티커 불투명도</span>
+            <input id="edOpacity" class="ed-op-range" type="range" min="10" max="100" step="5" value="100" aria-label="스티커 불투명도 조절" />
+            <b id="edOpacityVal">100%</b>
+          </p>
+          <p class="ed-sel" id="edSel" hidden>
+            <span class="ed-sel-name" id="edSelName">스티커</span>
+            <span class="ed-sel-btns">
+              <button type="button" data-ed="smaller" aria-label="작게">➖</button>
+              <button type="button" data-ed="bigger" aria-label="크게">➕</button>
+              <button type="button" data-ed="rotL" aria-label="왼쪽으로 회전">↺</button>
+              <button type="button" data-ed="rotR" aria-label="오른쪽으로 회전">↻</button>
+              <button type="button" data-ed="front" aria-label="맨 앞으로">⬆</button>
+              <button type="button" data-ed="del" class="ed-del" aria-label="삭제">🗑</button>
+            </span>
+          </p>
+        </div>
+
+        <div class="ed-tools">
+          <div class="ed-tabs" role="tablist" aria-label="카드 꾸미기 도구">
+            <button class="ed-tab is-on" type="button" role="tab" aria-selected="true" data-edp="bg">🖼️ 배경</button>
+            <button class="ed-tab" type="button" role="tab" aria-selected="false" data-edp="sticker">✨ 스티커</button>
+            <button class="ed-tab" type="button" role="tab" aria-selected="false" data-edp="text">✍️ 글씨</button>
+            <button class="ed-tab" type="button" role="tab" aria-selected="false" data-edp="save">💾 저장</button>
+          </div>
+
+          <div class="ed-pane" id="edpBg">
+            <div class="ed-row">
+              <button class="ed-upload" type="button" id="edBgPick">📁 내 사진 올리기</button>
+              <input type="file" id="edBgFile" accept="image/*" hidden />
+              <button class="ed-upload plain" type="button" id="edBgGradient">🌸 핑크 그라데이션</button>
+            </div>
+            <p class="ed-note">관리자가 등록해 둔 사진 중에서 골라도 돼요.</p>
+            <div class="ed-bgs" id="edBgs"></div>
+          </div>
+
+          <div class="ed-pane" id="edpSticker" hidden>
+            <div class="ed-cats" id="edCats" role="group" aria-label="스티커 카테고리"></div>
+            <div class="ed-stickers" id="edStickers"></div>
+          </div>
+
+          <div class="ed-pane" id="edpText" hidden>
+            <label class="ed-label" for="edText">축하 문구 <small>(40자까지)</small></label>
+            <textarea id="edText" class="ed-input" rows="2" maxlength="40" placeholder="현진아 생일 축하해! 🎂"></textarea>
+            <label class="ed-label" for="edFont">글꼴</label>
+            <select id="edFont" class="ed-input"></select>
+            <div class="ed-row ed-row-wrap">
+              <label class="ed-label" for="edSize">크기</label>
+              <input id="edSize" class="ed-range" type="range" min="24" max="72" step="2" value="44" />
+            </div>
+            <div class="ed-colors" id="edColors"></div>
+          </div>
+
+          <div class="ed-pane" id="edpSave" hidden>
+            <div class="ed-save-btns">
+              <button class="btn-primary ed-save" type="button" id="edSavePng">🖼️ PNG로 저장</button>
+              <button class="btn-ghost ed-save" type="button" id="edUpload">📤 포토존에 올리기</button>
+            </div>
+            <p class="ed-note">PNG 저장은 내 기기에 바로 내려받아요. 포토존에 올리려면 닉네임과 4자리 비밀번호가 필요해요 (기기당 하루 1장).</p>
+            <button class="btn-ghost btn-sm" type="button" id="edReset">🔄 처음부터 다시 만들기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 포토존 -->
+      <section class="cz-pane" id="czZone" hidden>
+        <div class="pz-bar zone-bar">
+          <span class="zone-count">지금 걸린 카드 <b id="zoneCount">0</b>장</span>
+          <button class="btn-mini" type="button" id="zoneMake">🎨 나도 만들기</button>
+        </div>
+        <div class="zone-grid" id="zoneGrid"></div>
+        <p class="view-note">카드에 마음을 담아 주세요 · 하트는 한 기기에서 한 번만 눌려요 · 신고된 카드는 관리자가 확인 후 삭제해요</p>
+      </section>
+    </div>
+
+    <!-- ── 현진이 그림 모음 ── -->
+    <div class="view" id="view-art" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">HYUNJIN'S ART</p>
+        <h2>🎨 현진이 그림 모음</h2>
+        <p class="view-desc">‘황화백’ 현진이 인스타그램에 직접 올린 그림과 스케치를 모은 아카이브예요. 그림을 누르면 크게 보고 저장할 수 있어요.</p>
+      </header>
+      <div class="art-grid" id="artGrid"></div>
+      <p class="view-note">작품과 사진의 저작권은 현진과 JYP Entertainment에 있어요 · 출처: <a href="https://www.instagram.com/hynjinnnn/" target="_blank" rel="noopener">@hynjinnnn</a></p>
+    </div>
+
+    <!-- ── 나눔존 ── -->
+    <div class="view" id="view-share" hidden>
+      <header class="view-head">
+        <p class="view-eyebrow">GIVE &amp; SHARE</p>
+        <h2>🎁 나눔존</h2>
+        <p class="view-desc">스테이끼리 포토카드·인형·굿즈를 나눠요. 회원가입 없이 등록하고, 관리자 확인 뒤 공개돼요.</p>
+      </header>
+
+      <!-- 면책 · 안전 나눔 공지 (가장 눈에 띄는 자리) -->
+      <div class="sh-disclaimer" role="note" aria-label="나눔존 면책 및 안전 안내">
+        <p class="sh-disc-badge"><span aria-hidden="true">⚠️</span> 나눔 전에 꼭 읽어 주세요</p>
+        <p class="sh-disc-main">나눔존에서 이루어지는 <b>모든 거래·나눔은 사이트 제작자와 무관</b>하며,<br /><b>당사자 간 책임</b> 하에 진행됩니다.</p>
+        <p class="sh-disc-sub">개인정보·금전 거래에 주의해 <b>안전한 나눔</b> 해 주세요! 🩷</p>
+        <ul class="sh-disc-tips">
+          <li>주소·계좌번호는 본문에 쓰지 말고 <b>인스타·X·스레드 DM</b>으로만 주고받아요</li>
+          <li>선입금·택배비 요구는 사기일 수 있어요 · 조금이라도 의심되면 나눔을 거절해 주세요</li>
+        </ul>
+      </div>
+
+      <div class="sh-notice" role="note">
+        <p class="sh-notice-title"><span aria-hidden="true">🎁</span> 나눔존 이용 안내</p>
+        <ul class="sh-notice-list">
+          <li><b>가입 없이 참여</b> — 닉네임과 연락 아이디만 있으면 바로 나눔 글을 올릴 수 있어요.</li>
+          <li><b>관리자 승인 후 게시</b> — 등록한 글은 바로 보이지 않고, 관리자 확인·승인 뒤에 나눔존에 올라가요.</li>
+          <li class="is-warn"><b>개인정보 기재 금지</b> — 주소·계좌번호 같은 개인정보는 본문에 절대 적지 말고, 인스타·X·스레드 DM으로만 주고받아요.</li>
+        </ul>
+      </div>
+
+      <div class="sh-bar">
+        <span class="sh-count">지금 나눔 <b id="shCount">0</b>건</span>
+        <button class="sh-write" id="shWrite" type="button"><span aria-hidden="true">🎁</span> 나눔 등록하기</button>
+      </div>
+      <p class="sh-sample-note" id="shSampleNote" hidden>‘예시’ 표시가 붙은 글은 체험용이에요 · 실제 나눔 글은 관리자 승인 후 올라가요.</p>
+
+      <div class="share-grid" id="shareGrid"></div>
+
+      <p class="view-note">나눔은 팬 사이의 자발적인 나눔이에요 · 현진과 JYP Entertainment와 무관합니다 · 사기·과장 광고에 주의해 주세요.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 사이드 ══════════ -->
+  <aside class="info-col">
+
+    <!-- 메뉴 -->
+    <nav class="menu-card" aria-label="사이트 메뉴">
+      <p class="menu-title">🎪 MENU</p>
+      <button class="menu-hub-btn" id="btnHub" type="button" data-view="menu" aria-label="전체 메뉴 격자로 보기">
+        <span class="mhb-ico" aria-hidden="true">🎪</span>
+        <b class="mhb-label">전체 메뉴</b>
+        <span class="mhb-badge">MENU</span>
+        <span class="mhb-arrow" aria-hidden="true">›</span>
+      </button>
+      <span class="menu-now" id="menuNow" aria-live="polite">인형뽑기</span>
+      <span class="menu-token-chip" id="menuTokenTop" title="내 토큰">🎟️ <b id="menuTokenNum">0</b></span>
+      <button class="menu-item menu-home" type="button" data-view="play">
+        <span class="mi-ico" aria-hidden="true" id="homeIco">🕹️</span>
+        <span class="mi-body"><b id="homeLabel">인형뽑기로 돌아가기</b><small id="homeDesc">토큰으로 인형 뽑기</small></span>
+        <span class="mi-badge" id="menuToken">0</span>
+      </button>
+      <div class="menu-list" id="menuList"></div>
+    </nav>
+
+    <!-- 재고 -->
+    <section class="card stock-card">
+      <div class="card-head">
+        <h2>🩷 실시간 인형 재고</h2>
+        <span class="live-dot" title="자동 새로고침"><i></i>LIVE</span>
+      </div>
+      <p class="stock-desc">전체 100개 · 그중 20개가 상품 당첨이에요 (참여상 80개)</p>
+      <ul class="stock-list" id="stockList">
+        <li class="stock-row r1"><span class="rank-chip">당첨</span><div class="bar"><i></i></div><span class="stock-num">20 / 20</span></li>
+        <li class="stock-row r0"><span class="rank-chip">참여상</span><div class="bar"><i></i></div><span class="stock-num">80 / 80</span></li>
+      </ul>
+      <div class="stock-foot">
+        <span class="stock-total">남은 인형 <b id="stockTotal">100</b>개</span>
+        <button class="link-btn" id="btnWinners" type="button">당첨 현황 보기</button>
+      </div>
+      <p class="stock-cu"><span aria-hidden="true">📦</span> 상품은 <b>CU반택(CU반값택배)</b>으로만 배송이 가능합니다.</p>
+      <div class="stock-foot">
+        <button class="link-btn pola-book-link" id="btnPolaBook2" type="button">📸 내 폴라로이드 도감 <b id="polaBookCnt2">0/12</b></button>
+      </div>
+      <div class="winners-box" id="winnersBox" hidden>
+        <ul class="winner-list" id="winnerList"></ul>
+        <p class="winners-empty" id="winnersEmpty" hidden>아직 상품 당첨자가 없어요. 첫 주인공이 되어보세요!</p>
+      </div>
+    </section>
+
+    <!-- 내가 뽑은 인형 -->
+    <section class="card my-card" id="myCard" hidden>
+      <div class="card-head"><h2>🎁 내가 뽑은 인형</h2></div>
+      <ul class="my-list" id="myList"></ul>
+    </section>
+  </aside>
+</main>
+
+<section class="rules card">
+  <h2>🎀 이용 안내</h2>
+  <div class="rules-grid">
+    <div class="rule">
+      <span class="rule-ico">💌</span>
+      <h3>방명록 = 토큰</h3>
+      <p>현진에게 생일 축하 메시지를 남기면 토큰 1개를 받아요. 하루 10번까지!</p>
+    </div>
+    <div class="rule">
+      <span class="rule-ico">🕹️</span>
+      <h3>토큰 1개 = 1번</h3>
+      <p>집게를 움직여 지니렛 인형을 뽑으면 결과가 바로 열려요! 상품에 당첨되면 당첨 코드, 참여상은 현진 싸인 폴라로이드.</p>
+    </div>
+    <div class="rule">
+      <span class="rule-ico">🎁</span>
+      <h3>인형 100개 · 상품 20명</h3>
+      <p>기계 안에 인형이 100개 들어 있고, 그중 20개가 상품 당첨이에요. 당첨되면 재고에서 사라져요.</p>
+    </div>
+    <div class="rule">
+      <span class="rule-ico">📦</span>
+      <h3>CU반택으로 배송</h3>
+      <p>상품은 <b>CU반택(CU반값택배)</b>으로만 배송이 가능합니다. 당첨 코드를 캡처해 <b id="dmHandle1">@hyunjinvoice</b> DM으로 보내주세요!</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p class="foot-logo">PICK! 0320 <span>현진 인형 뽑기방</span></p>
+  <p>팬이 만든 비공식 생일 이벤트입니다. STRAY KIDS · JYP Entertainment와 무관합니다.</p>
+  <p class="foot-small">
+    사진 출처: JYP Entertainment 공식 채널 ·
+    <span class="foot-credit">made with <i aria-hidden="true">🩷</i> by <b>현진이목소리감별사</b>
+      <a class="ig-link" href="https://www.instagram.com/hyunjinvoice/" target="_blank" rel="noopener" aria-label="인스타그램 @hyunjinvoice 열기">
+        <svg class="ig-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"/></svg>
+        IG @hyunjinvoice</a>
+    </span>
+    · <a href="#" id="adminLink">관리자</a>
+  </p>
+</footer>
+
+<!-- ────────── 생일카페 초대장 (첫 접속 입장 화면) ────────── -->
+<div class="invite" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" hidden>
+  <div class="invite-backdrop" data-close="invite"></div>
+  <div class="invite-card" tabindex="-1">
+    <button class="invite-x" type="button" data-close="invite" aria-label="닫기">✕</button>
+    <p class="invite-badge" id="inviteTitle"><span aria-hidden="true">💗</span> HYUNJIN BIRTHDAY CAFE <span aria-hidden="true">💗</span></p>
+    <div class="inv-chat">
+      <p class="inv-plate">바보라차 단톡방 <b>9</b></p>
+      <span class="inv-deco d1" aria-hidden="true">💗</span>
+      <span class="inv-deco d2" aria-hidden="true">✨</span>
+      <span class="inv-deco d3" aria-hidden="true">🎀</span>
+
+      <div class="inv-thread">
+        <p class="inv-date">2027년 3월 20일 토요일</p>
+
+        <div class="inv-row">
+          <img class="inv-av" src="assets/img/av_ferret.webp" alt="현진이목소리감별사 프로필" width="44" height="44" decoding="async" />
+          <div class="inv-body">
+            <p class="inv-name">현진이목소리감별사</p>
+            <div class="inv-bub tail">여러분 단체방에 죄송하지만 글 하나만 적겠습니다.</div>
+          </div>
+        </div>
+
+        <div class="inv-row same">
+          <span class="inv-av ghost" aria-hidden="true"></span>
+          <div class="inv-body">
+            <div class="inv-bub">안녕 현진아 너를 처음 본 순간부터 좋아했어... 이제는 더 숨길 수가 없어서 큰마음 먹고 용기 내어봐. 매일매일 너를 볼 때마다 두근댔고 내 눈엔 너만 보이고 스키즈 무대를 볼 때마다 계속 그랬어. 이런 내 맘을 어떻게 말할지 고민하다가 세상에서 제일 멋지게 많은 사람들 앞에서 너한테 고백해주고 싶었어. 사랑하는 현진님 내 남자가 돼줄래? 아니 나만의 태양이 되어줄래? 난 너의 달님이 될게🌜 내일 3시 반에 생카 앞에서 기다리고 있을게 너를 사랑하는 감별사가😍😝</div>
+            <p class="inv-meta">8 · 오후 3:21</p>
+          </div>
+        </div>
+
+        <div class="inv-syswrap">
+          <p class="inv-sys">황현진님이 나갔습니다.</p>
+          <p class="inv-link">채팅방으로 초대하기</p>
+        </div>
+
+        <div class="inv-row">
+          <img class="inv-av" src="assets/img/av_star.webp" alt="한지성 프로필" width="44" height="44" decoding="async" />
+          <div class="inv-body">
+            <p class="inv-name">한지성</p>
+            <div class="inv-bub tail">이제 바보라차 대장 누가하냐</div>
+            <p class="inv-meta">8 · 오후 3:22</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="invite-day">0320 BIRTHDAY EVENT · HAPPY HYUNJIN DAY</p>
+    <button class="invite-enter" id="inviteEnter" type="button">
+      <span class="ie-shine" aria-hidden="true">✨</span>
+      PICK! 0320 입장하기
+      <span class="ie-shine" aria-hidden="true">✨</span>
+    </button>
+    <p class="invite-note">현진이의 스페셜 데이 · 생일카페에 초대합니다 🎂</p>
+  </div>
+</div>
+
+<!-- ────────── 라이트박스 ────────── -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+  <div class="lb-backdrop" data-close="lightbox"></div>
+  <button class="lb-btn lb-close" type="button" data-close="lightbox" aria-label="닫기">✕</button>
+  <button class="lb-btn lb-prev" type="button" id="lbPrev" aria-label="이전 사진">‹</button>
+  <figure class="lb-figure">
+    <img id="lbImage" src="" alt="" />
+    <figcaption id="lbCapBox">
+      <strong id="lbTitle"></strong>
+      <span id="lbCaption"></span>
+      <em id="lbCredit"></em>
+      <span class="lb-count" id="lbCount"></span>
+      <button class="lb-save" id="lbSave" type="button" hidden>⤓ 이미지 저장</button>
+    </figcaption>
+  </figure>
+  <button class="lb-btn lb-next" type="button" id="lbNext" aria-label="다음 사진">›</button>
+</div>
+
+<!-- ────────── 결과 모달 ────────── -->
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+  <div class="modal-backdrop" data-close="result"></div>
+  <div class="modal-box result-box" id="resultBox">
+    <button class="modal-x" type="button" data-close="result" aria-label="닫기">✕</button>
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <p class="result-rank" id="resultRank">상품 당첨!</p>
+    <h2 class="result-title" id="resultTitle">지니렛 인형 당첨!</h2>
+    <p class="result-desc" id="resultDesc"></p>
+    <div class="pola-box" id="polaBox" hidden>
+      <div class="pola-frame">
+        <img class="pola-img" id="polaImg" alt="현진 싸인 폴라로이드" width="1080" height="1344" decoding="async" />
+      </div>
+      <span class="pola-fanmark">관리자 제작 팬메이드 · 비공식</span>
+      <button class="pola-save" id="polaSave" type="button">
+        <span aria-hidden="true">⤓</span> 폴라로이드 저장하기
+      </button>
+      <p class="pola-note" id="polaNote"></p>
+      <p class="pola-credit">이 폴라로이드는 관리자가 직접 만든 비공식 팬메이드 굿즈입니다.</p>
+    </div>
+    <div class="rv-box" id="rvBox" hidden>
+      <div class="rv-frame">
+        <video id="rvVideo" controls autoplay playsinline preload="metadata"></video>
+        <img id="rvImage" alt="드롭 미디어 이미지" hidden />
+        <div class="rv-empty" id="rvEmpty" hidden>
+          <span aria-hidden="true">🎬</span>
+          <p>드롭 미디어를 준비 중이에요</p>
+          <small>관리자가 영상이나 사진을 등록하면 여기에서 바로 보여 줘요!</small>
+        </div>
+      </div>
+      <button class="rv-sound" id="rvSound" type="button" hidden>🔊 소리 켜기</button>
+      <button class="rv-save" id="rvImageSave" type="button" hidden>⤓ 이미지 저장하기</button>
+      <p class="rv-note" id="rvNote"></p>
+    </div>
+    <div class="code-box" id="codeBox">
+      <span class="code-label">당첨 코드</span>
+      <strong class="code-value" id="codeValue">PICK0320-1ST-XXXX</strong>
+      <button class="copy-btn" id="copyBtn" type="button">코드 복사</button>
+    </div>
+    <p class="result-dm" id="resultDm">당첨 코드를 캡처해서 <b>@hyunjinvoice</b> DM으로 보내주세요!</p>
+    <p class="result-cu" id="resultCu" hidden><span aria-hidden="true">📦</span> 상품은 <b>CU반택(CU반값택배)</b>으로만 배송이 가능합니다.</p>
+    <div class="result-actions">
+      <button class="btn-primary" type="button" data-close="result">확인했어요</button>
+      <button class="btn-ghost" type="button" id="btnPlayAgain">한 번 더 뽑기</button>
+    </div>
+    <p class="result-stock" id="resultStock"></p>
+    <!-- C안 · 결과 카드 하단 제작자 표기 -->
+    <p class="result-credit">
+      <span>made with <i aria-hidden="true">🩷</i> by <b>현진이목소리감별사</b></span>
+      <span class="rc-ig">
+        <svg class="ig-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"/></svg>
+        IG @hyunjinvoice
+      </span>
+    </p>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- ────────── 폴라로이드 도감 모달 ────────── -->
+<div class="modal" id="polaBookModal" role="dialog" aria-modal="true" aria-labelledby="polaBookTitle" hidden>
+  <div class="modal-backdrop" data-close="polabook"></div>
+  <div class="modal-box pola-book-box">
+    <button class="modal-x" type="button" data-close="polabook" aria-label="닫기">✕</button>
+    <p class="pb-eyebrow">POLAROID COLLECTION</p>
+    <h2 class="pb-title" id="polaBookTitle">📸 내 폴라로이드 도감</h2>
+    <p class="pb-badge">COLLECTED <b id="pbCount">0</b> / <b id="pbTotal">12</b></p>
+    <div class="pb-grid" id="pbGrid"></div>
+    <button class="pb-save" id="pbSaveCard" type="button"><span aria-hidden="true">🖼️</span> 인증카드 저장하기</button>
+    <p class="pb-fan">모든 폴라로이드는 <b>관리자 제작 팬메이드 · 비공식</b> 굿즈입니다.</p>
+    <p class="pb-note">한 번 모은 폴라로이드는 도감에 계속 남아요 · 카드를 누르면 크게 보고 저장할 수 있어요</p>
+  </div>
+</div>
+
+<!-- ────────── 관리자 모달 ────────── -->
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle" hidden>
+  <div class="modal-backdrop" data-close="admin"></div>
+  <div class="modal-box admin-box">
+    <button class="modal-x" type="button" data-close="admin" aria-label="닫기">✕</button>
+    <h2 id="adminTitle">🔧 관리자</h2>
+    <div id="adminLogin">
+      <p class="admin-desc">관리자 비밀번호를 입력해 주세요.</p>
+      <form id="adminForm" class="admin-form">
+        <input id="adminPw" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password" />
+        <button class="btn-primary" type="submit">들어가기</button>
+      </form>
+      <p class="admin-err" id="adminErr" hidden>비밀번호가 맞지 않아요.</p>
+    </div>
+    <div id="adminPanel" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="관리자 메뉴">
+        <button class="admin-tab is-on" type="button" role="tab" aria-selected="true" data-tab="stats">📊 현황</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="guestbook">💌 축하메세지 (방명록)</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="menu">✏️ 메뉴 글씨</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="posts">🖼️ 게시글</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="share">🎁 나눔 승인 <b class="sh-tab-badge" id="shAdminBadge" hidden></b></button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="cards">🎴 축하카드 <b class="sh-tab-badge" id="admCardBadge" hidden></b></button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="reports">🚨 신고 관리 <b class="sh-tab-badge" id="admReportBadge" hidden></b></button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="puzzle">🧩 퍼즐</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="rank0">🎬 드롭 미디어 <b class="sh-tab-badge" id="admRvBadge" hidden></b></button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="tokens">🎟️ 토큰 지급</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="backup">💾 백업</button>
+      </div>
+
+      <!-- 탭 1 · 현황 -->
+      <div class="admin-pane" id="paneStats">
+        <div class="adm-prize-box" id="admPrizeBox"></div>
+        <div class="admin-stats" id="adminStats"></div>
+        <h3 class="admin-h3">이번 라운드 상품 당첨자</h3>
+        <div class="admin-table-wrap"><table class="admin-table" id="adminWins"></table></div>
+        <div class="admin-actions">
+          <button class="btn-danger" id="btnReset" type="button">🔄 재고 리셋 (100개 · 당첨 20개)</button>
+          <button class="btn-ghost" id="btnCopyCodes" type="button">코드 전체 복사</button>
+        </div>
+        <p class="admin-note">리셋하면 인형 100개(상품 당첨 20 · 참여상 80)로 돌아가고, 지금까지의 당첨 코드는 보관함으로 옮겨져요. 상품은 <b>CU반택(CU반값택배)</b>으로만 배송돼요.</p>
+      </div>
+
+      <!-- 탭 2 · 방명록 관리 -->
+      <div class="admin-pane" id="paneGuestbook" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admGbInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-ghost btn-sm" id="btnGbReload" type="button">↻ 새로고침</button>
+            <button class="btn-primary btn-sm" id="btnGbImageAll" type="button">🖼️ 전체 보드 이미지 저장</button>
+            <button class="btn-danger btn-sm" id="btnGbDelSel" type="button">선택 삭제</button>
+            <button class="btn-danger btn-sm" id="btnGbDelAll" type="button">전체 삭제</button>
+          </div>
+        </div>
+        <p class="admin-note no-top">🖼️ <b>방명록 이미지 저장은 관리자만</b> 쓸 수 있어요 — 왼쪽 목록의 🖼️ 는 한 건만, 위 버튼은 전체를 보드 이미지(PNG)로 저장해요. 일반 방문자 화면에는 저장 버튼이 없어요.</p>
+        <label class="adm-checkall"><input type="checkbox" id="gbCheckAll" /> 전체 선택</label>
+        <ul class="adm-gb-list" id="admGbList"></ul>
+      </div>
+
+      <!-- 탭 3 · 메뉴 글씨 -->
+      <div class="admin-pane" id="paneMenu" hidden>
+        <p class="admin-note no-top">오른쪽 메뉴(모바일은 위쪽 탭)와 각 보기의 제목·설명 글씨를 직접 고칠 수 있어요.</p>
+        <h3 class="admin-h3">메뉴 이름 · 부제</h3>
+        <div class="adm-rows" id="admMenuRows"></div>
+        <h3 class="admin-h3">보기 제목 · 설명</h3>
+        <div class="adm-rows" id="admViewRows"></div>
+        <div class="admin-actions">
+          <button class="btn-primary" id="btnMenuSave" type="button">💾 메뉴 글씨 저장</button>
+          <button class="btn-ghost" id="btnMenuReset" type="button">기본값으로</button>
+        </div>
+      </div>
+
+      <!-- 탭 4 · 게시글 관리 -->
+      <div class="admin-pane" id="panePosts" hidden>
+        <div class="adm-sec-tabs" id="admSecTabs"></div>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admPostInfo"></p>
+          <div class="adm-bar-btns">
+            <button class="btn-primary btn-sm" id="btnPostNew" type="button">➕ 새 글 등록</button>
+            <button class="btn-ghost btn-sm" id="btnSecReset" type="button">기본값으로</button>
+          </div>
+        </div>
+        <div class="adm-editor" id="admPostEditor" hidden></div>
+        <div class="adm-bulk-bar" id="admPostBulk">
+          <label class="adm-checkall"><input type="checkbox" id="postCheckAll" /> 전체 선택</label>
+          <button class="btn-ghost btn-sm" id="btnPostSelClear" type="button">선택 해제</button>
+          <button class="btn-danger btn-sm" id="btnPostDelSel" type="button" disabled>선택한 0개 삭제</button>
+          <span class="adm-sel-info" id="admPostSelInfo"></span>
+        </div>
+        <ul class="adm-post-list" id="admPostList"></ul>
+      </div>
+
+      <!-- 탭 · 나눔 승인 -->
+      <div class="admin-pane" id="paneShare" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="shAdminInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-ghost btn-sm" id="shAdminReload" type="button">↻ 새로고침</button>
+          </div>
+        </div>
+        <h3 class="admin-h3">🕓 승인 대기 <b id="shPendingCnt">0</b></h3>
+        <ul class="sh-admin-list" id="shPendingList"></ul>
+        <h3 class="admin-h3">✅ 게시중 <b id="shApprovedCnt">0</b></h3>
+        <ul class="sh-admin-list" id="shApprovedList"></ul>
+        <h3 class="admin-h3">🛑 나눔 마감 <b id="shClosedCnt">0</b></h3>
+        <ul class="sh-admin-list" id="shClosedList"></ul>
+        <p class="admin-note">등록한 글은 <b>승인</b>해야 나눔존에 공개되고, <b>거절</b>하면 바로 삭제돼요. 승인·마감은 이 브라우저의 나눔 데이터에 바로 반영돼요.</p>
+      </div>
+
+      <!-- 탭 · 축하카드 관리 -->
+      <div class="admin-pane" id="paneCards" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admCardInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-ghost btn-sm" id="admCardReload" type="button">↻ 새로고침</button>
+            <button class="btn-primary btn-sm" id="admCardZip" type="button">📦 전체 ZIP 저장</button>
+            <button class="btn-ghost btn-sm" id="admCardPngAll" type="button">🖼️ 일괄 PNG 저장</button>
+          </div>
+        </div>
+        <h3 class="admin-h3">🎴 게시된 축하카드 <b id="admCardCnt">0</b></h3>
+        <ul class="adm-card-list" id="admCardList"></ul>
+        <h3 class="admin-h3">🖼️ 생일축하카드 기본 배경 사진 <small id="admCardBgInfo" class="adm-sel-info"></small></h3>
+        <p class="admin-note no-top">여기에 올린 사진은 <b>카드 꾸미기 → 🖼️ 배경</b> 목록 맨 앞에 바로 보여요. 방문자가 자기 사진을 올린 것과는 따로 보관되고, 🗑 로 지우면 목록에서도 즉시 사라져요.</p>
+        <div class="adm-cardbg-bar">
+          <button class="btn-primary btn-sm" id="admCardBgAdd" type="button">📁 기본 배경 사진 등록</button>
+          <input type="file" id="admCardBgFile" accept="image/*" multiple hidden />
+        </div>
+        <ul class="adm-cardbg-list" id="admCardBgList"></ul>
+        <p class="admin-note">카드를 지우면 포토존·보관함에서 바로 사라져요. ZIP 저장은 카드 원본(PNG)을 한 파일로 묶어요.</p>
+      </div>
+
+      <!-- 탭 · 신고 관리 -->
+      <div class="admin-pane" id="paneReports" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admRepInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-ghost btn-sm" id="admRepReload" type="button">↻ 새로고침</button>
+          </div>
+        </div>
+        <h3 class="admin-h3">🚨 신고된 게시물 <b id="admRepOpenCnt">0</b></h3>
+        <ul class="adm-rep-list" id="admRepList"></ul>
+        <h3 class="admin-h3">✅ 처리한 신고 <b id="admRepDoneCnt">0</b></h3>
+        <ul class="adm-rep-list is-done" id="admRepDoneList"></ul>
+        <p class="admin-note"><b>삭제</b>는 신고된 글·카드를 바로 지우고, <b>신고 해제</b>는 글을 그대로 두고 신고 기록만 닫아요.</p>
+      </div>
+
+      <!-- 탭 · 퍼즐 사진 관리 -->
+      <div class="admin-pane" id="panePuzzle" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admPzInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-ghost btn-sm" id="admPzReload" type="button">↻ 새로고침</button>
+          </div>
+        </div>
+        <p class="admin-note no-top">퍼즐은 <b>4×4부터</b> 시작하고 5×5까지 있어요. 아래 8칸(<b>현진이 버전 4</b> · <b>현진이 그림버전 4</b>)에 사진을 올리면 퍼즐 화면에 바로 반영되고, 백업 · 복원에도 함께 담겨요.</p>
+        <h3 class="admin-h3">🖼️ 현진이 버전 <b>4</b></h3>
+        <div class="adm-pz-grid" id="admPzPhoto"></div>
+        <h3 class="admin-h3">🎨 현진이 그림버전 <b>4</b></h3>
+        <div class="adm-pz-grid" id="admPzArt"></div>
+        <input type="file" id="admPzFile" accept="image/*" hidden />
+      </div>
+
+      <!-- 탭 · 드롭 미디어 관리 -->
+      <div class="admin-pane" id="paneRank0" hidden>
+        <div class="adm-bar">
+          <p class="adm-bar-info" id="admRvInfo">불러오는 중…</p>
+          <div class="adm-bar-btns">
+            <button class="btn-primary btn-sm" id="admRvAdd" type="button">📁 미디어 등록</button>
+            <input type="file" id="admRvFile" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/gif,image/webp" multiple hidden />
+          </div>
+        </div>
+        <p class="admin-note no-top">인형이 집게에서 <b>미끄러져 떨어지거나(드롭 실패)</b> <b>허공을 놓쳤을 때</b>, 여기 올린 <b>영상·이미지 중 랜덤 1개</b>가 결과 화면에 나와요. 영상은 <b>소리와 함께</b> 재생되고, 이미지는 크게 보여 준 뒤 <b>저장 버튼</b>이 붙어요. MP4 · WebM · MOV · JPG · PNG · GIF · WEBP, <b>합쳐서 최대 10개</b>까지 등록할 수 있어요. <b>참여상(폴라로이드)과는 별개</b>예요 — 참여상은 항상 현진 싸인 폴라로이드 12종이 나옵니다.</p>
+        <ul class="adm-rv-list" id="admRvList"></ul>
+      </div>
+
+      <!-- 탭 · 기기별 토큰 지급 -->
+      <div class="admin-pane" id="paneTokens" hidden>
+        <div class="adm-dev-box">
+          <span>이 브라우저(내 기기) ID</span>
+          <b id="admDeviceCode">P0320-0000</b>
+          <button class="btn-ghost btn-sm" id="admDeviceCopy" type="button">복사</button>
+        </div>
+        <h3 class="admin-h3">🎟️ 특정 기기에 토큰 지급</h3>
+        <p class="admin-note no-top">받을 사람의 <b>기기 ID</b>와 <b>토큰 수량</b>을 넣으면, 그 기기에서만 쓸 수 있는 <b>1회용 충전 코드</b>가 만들어져요. 코드를 받은 사람이 토큰 옆 <b>🎟️ 코드 입력</b>에 넣으면 바로 충전돼요.</p>
+        <div class="adm-tk-form">
+          <label>기기 ID <input id="admTkDevice" type="text" maxlength="14" placeholder="P0320-AB12" autocomplete="off" /></label>
+          <label>지급 토큰 <input id="admTkAmount" type="number" min="1" max="999" value="3" /></label>
+          <button class="btn-primary btn-sm" id="admTkMake" type="button">🎟️ 충전 코드 만들기</button>
+        </div>
+        <div class="adm-tk-out" id="admTkOut" hidden>
+          <p>이 기기 전용 <b>1회용</b> 코드예요. 받을 사람에게 그대로 전달해 주세요.</p>
+          <code id="admTkCode"></code>
+          <button class="btn-ghost btn-sm" id="admTkCopy" type="button">코드 복사</button>
+        </div>
+        <h3 class="admin-h3">⚡ 내 기기에 바로 충전 (테스트)</h3>
+        <div class="adm-tk-form">
+          <label>토큰 <input id="admTkSelf" type="number" min="1" max="999" value="5" /></label>
+          <button class="btn-primary btn-sm" id="admTkSelfGo" type="button">내 기기에 충전</button>
+        </div>
+        <p class="admin-note">지금은 기기별 저장(로컬) 방식이라 <b>다른 사람 기기</b>에는 코드로만 넣을 수 있어요. 정식 오픈(Supabase 연결) 뒤에는 <b>기기 ID만 입력</b>하면 원격 DB에 바로 충전돼요 — <code>supabase-schema.sql</code>의 <code>pick_admin_grant_device</code> 함수를 참고하세요.</p>
+      </div>
+
+      <!-- 탭 5 · 백업 · 복원 -->
+      <div class="admin-pane" id="paneBackup" hidden>
+        <p class="admin-note no-top">갤러리·직캠·플리·특전·그림 게시글, 업로드 사진, 메뉴 글씨, 나눔존 글만 <b>파일 하나</b>에 담아 두고
+          링크가 바뀌거나 다른 브라우저·휴대폰에서도 그대로 되살릴 수 있어요.</p>
+        <p class="adm-bk-scope">💾 <b>게시글 · 사진만 백업 / 복원</b> — 관리자가 올린 <b>모든 것</b>(게시글·업로드 사진·나눔 글·퍼즐 사진·카드 배경·드롭 미디어 영상/이미지·스테이 카드)을 한 파일에 담아요. 토큰·뽑기 기록·도감·방명록·하트 같은 방문자 플레이 상태만 담지도, 복원할 때 건드리지도 않아요.</p>
+        <div class="adm-bk-stat" id="admBackupStat"></div>
+        <p class="adm-bk-play" id="admBackupPlay"></p>
+        <div class="admin-actions adm-bk-btns">
+          <button class="btn-primary" id="btnBackup" type="button">📤 게시글·사진만 백업하기</button>
+          <button class="btn-ghost" id="btnRestore" type="button">📥 게시글·사진만 복원하기</button>
+          <input type="file" accept="application/json,.json" id="admBackupFile" hidden />
+        </div>
+        <label class="adm-bk-opt"><input type="checkbox" id="bkIncludeAll" />
+          <span>토큰·뽑기·방명록까지 전체 포함 <small>(체크하면 아래 버튼이 ‘전체 백업 / 전체 복원’으로 바뀌어요)</small></span></label>
+        <p class="admin-note" id="admBackupLast">아직 백업한 기록이 없어요.</p>
+        <button class="btn-ghost btn-sm" id="btnUndoRestore" type="button" hidden>↩️ 복원 직전 상태로 되돌리기</button>
+        <p class="admin-note" id="admBackupMode" hidden></p>
+        <p class="admin-note">· 백업 파일 이름: <b>pick0320-content-날짜.json</b> (전체 포함이면 <b>pick0320-backup-날짜.json</b>) · 올린 사진·영상은 원본 화질(dataURL)로 담겨서 파일이 클 수 있어요.<br />
+          · 복원은 게시글·사진·메뉴 글씨·나눔 글·퍼즐 사진·카드 배경·드롭 미디어를 백업 내용으로 되돌려요. 토큰·뽑기 기록·방명록·하트는 지금 그대로 남아요.<br />
+          · 예전에 받아 둔 백업 파일(전체 백업)을 올려도 게시글·사진만 복원되고, 토큰·뽑기 기록은 무시해요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 나눔 등록 모달 ────────── -->
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+  <div class="modal-backdrop" data-close="share"></div>
+  <div class="modal-box share-box">
+    <button class="modal-x" type="button" data-close="share" aria-label="닫기">✕</button>
+    <form id="shareForm" class="sh-form" autocomplete="off">
+      <p class="sh-modal-eyebrow">GIVE &amp; SHARE</p>
+      <h2 class="sh-modal-title" id="shareTitle">🎁 나눔 등록하기</h2>
+      <p class="sh-modal-sub">가입 없이 바로 등록할 수 있어요.<br />관리자 확인·승인 후 나눔존에 올라가요.</p>
+      <p class="sh-form-notice">🔒 주소·계좌번호 등 개인정보는 본문에 적지 마세요.<br />연락은 인스타·X·스레드 DM으로만 주고받아요!</p>
+
+      <label class="sh-field">
+        <span class="sh-label">닉네임 <em>*</em></span>
+        <input id="shNick" class="sh-input" type="text" maxlength="16" placeholder="예: 현진이목소리감별사" />
+      </label>
+      <label class="sh-field">
+        <span class="sh-label">나눌 물품 <em>*</em></span>
+        <input id="shTitle" class="sh-input" type="text" maxlength="40" placeholder="예: 지니렛 인형 2개 나눔" />
+      </label>
+      <label class="sh-field">
+        <span class="sh-label">설명 · 수량 / 조건 <em>*</em></span>
+        <textarea id="shDesc" class="sh-input sh-textarea" rows="3" maxlength="220" placeholder="예: 중복으로 모인 포카예요!&#10;· 수량 3장 (한 분께 1장씩)&#10;· 배송비는 제가 부담할게요"></textarea>
+      </label>
+      <div class="sh-field">
+        <span class="sh-label">사진 <small>(선택)</small></span>
+        <div class="sh-photo-row">
+          <div class="sh-photo-preview" id="shPhotoPreview"><i>사진 미리보기</i></div>
+          <div class="sh-photo-btns">
+            <button class="sh-btn ghost" type="button" id="shPhotoPick">📁 사진 올리기</button>
+            <button class="sh-btn plain" type="button" id="shPhotoClear">지우기</button>
+            <input id="shPhotoFile" type="file" accept="image/*" hidden />
+          </div>
+        </div>
+      </div>
+
+      <div class="sh-field">
+        <span class="sh-label">연락 방법 <em>*</em></span>
+        <div class="sh-radio-row">
+          <label class="sh-radio"><input type="radio" name="shContactType" value="insta" checked /><span>📷 인스타</span></label>
+          <label class="sh-radio"><input type="radio" name="shContactType" value="x" /><span>✕ X</span></label>
+          <label class="sh-radio"><input type="radio" name="shContactType" value="threads" /><span>🧵 스레드</span></label>
+        </div>
+        <input id="shContact" class="sh-input" type="text" maxlength="60" placeholder="@아이디" />
+        <span class="sh-hint" id="shContactHint">인스타그램 아이디만 적어 주세요 (예: @hyunjinvoice)</span>
+      </div>
+
+      <div class="sh-pw-row">
+        <label class="sh-field">
+          <span class="sh-label">비밀번호 4자리 <em>*</em></span>
+          <input id="shPw" class="sh-input sh-pw" type="text" inputmode="numeric" maxlength="4" placeholder="0000" />
+        </label>
+        <label class="sh-field">
+          <span class="sh-label">비밀번호 확인 <em>*</em></span>
+          <input id="shPw2" class="sh-input sh-pw" type="text" inputmode="numeric" maxlength="4" placeholder="0000" />
+        </label>
+      </div>
+      <p class="sh-hint">이 4자리 숫자로 나중에 글을 [나눔 마감]으로 바꿀 수 있어요.</p>
+
+      <label class="sh-agree">
+        <input id="shAgree" type="checkbox" />
+        <span>주소·계좌번호 등 개인정보를 본문에 적지 않았어요</span>
+      </label>
+
+      <button class="sh-submit" id="shSubmit" type="submit"><span aria-hidden="true">🎁</span> 나눔 등록 신청하기</button>
+    </form>
+
+    <div class="sh-done" id="shareDone" hidden>
+      <span class="sh-done-ico" aria-hidden="true">🎁</span>
+      <h2 class="sh-modal-title">신청이 접수되었어요!</h2>
+      <p class="sh-done-text">관리자 확인 및 승인 후 나눔존에 올라갑니다.</p>
+      <p class="sh-done-sub">승인되면 내 글 카드에 연락 버튼이 생겨요.<br />나눔이 끝나면 4자리 비밀번호로 [나눔 마감]을 눌러 주세요.</p>
+      <button class="sh-submit" id="shareDoneOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ────────── 나눔 마감 (비밀번호) ────────── -->
+<div class="modal" id="shareCloseModal" role="dialog" aria-modal="true" aria-labelledby="shareCloseTitle" hidden>
+  <div class="modal-backdrop" data-close="shareclose"></div>
+  <div class="modal-box share-close-box">
+    <button class="modal-x" type="button" data-close="shareclose" aria-label="닫기">✕</button>
+    <p class="sh-modal-eyebrow">CLOSE SHARE</p>
+    <h2 class="sh-modal-title" id="shareCloseTitle">🔒 나눔 마감하기</h2>
+    <p class="sh-close-item" id="shCloseItem"></p>
+    <p class="sh-modal-sub">등록할 때 정한 숫자 4자리를 넣어 주세요.</p>
+    <form id="shareCloseForm" class="sh-close-form">
+      <input id="shClosePw" class="sh-input sh-pw" type="text" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="비밀번호 4자리" />
+      <button class="sh-submit" type="submit">나눔 마감하기</button>
+    </form>
+    <p class="sh-close-err" id="shCloseErr" hidden>비밀번호가 맞지 않아요.</p>
+  </div>
+</div>
+
+<!-- ────────── 신고 모달 ────────── -->
+<div class="modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+  <div class="modal-backdrop" data-close="report"></div>
+  <div class="modal-box report-box">
+    <button class="modal-x" type="button" data-close="report" aria-label="닫기">✕</button>
+    <form id="reportForm">
+      <p class="rp-eyebrow">REPORT</p>
+      <h2 class="rp-title" id="reportTitle">🚨 신고하기</h2>
+      <p class="rp-target" id="rpTarget"></p>
+      <div class="rp-reasons" id="rpReasons" role="radiogroup" aria-label="신고 이유">
+        <label class="rp-chip"><input type="radio" name="rpReason" value="아티스트 비난" checked /><span>아티스트 비난</span></label>
+        <label class="rp-chip"><input type="radio" name="rpReason" value="생일 축하와 무관" /><span>생일 축하와 무관</span></label>
+        <label class="rp-chip"><input type="radio" name="rpReason" value="욕설·비방" /><span>욕설·비방</span></label>
+        <label class="rp-chip"><input type="radio" name="rpReason" value="개인정보 노출" /><span>개인정보 노출</span></label>
+        <label class="rp-chip"><input type="radio" name="rpReason" value="광고·도배" /><span>광고·도배</span></label>
+        <label class="rp-chip"><input type="radio" name="rpReason" value="기타" /><span>기타</span></label>
+      </div>
+      <label class="rp-label" for="rpNote">자세한 내용 <small>(선택)</small></label>
+      <textarea id="rpNote" class="rp-input" rows="2" maxlength="120" placeholder="관리자가 확인할 내용을 적어 주세요"></textarea>
+      <button class="sh-submit rp-submit" type="submit">신고 접수하기</button>
+      <p class="rp-note">신고된 글은 관리자가 확인 후 삭제할 수 있어요 · 허위 신고는 삭제될 수 있어요</p>
+    </form>
+  </div>
+</div>
+
+<!-- ────────── 생일 축하카드 포토존 올리기 ────────── -->
+<div class="modal" id="cardUpModal" role="dialog" aria-modal="true" aria-labelledby="cardUpTitle" hidden>
+  <div class="modal-backdrop" data-close="cardup"></div>
+  <div class="modal-box card-up-box">
+    <button class="modal-x" type="button" data-close="cardup" aria-label="닫기">✕</button>
+    <form id="cardUpForm">
+      <p class="rp-eyebrow">PHOTO ZONE</p>
+      <h2 class="rp-title" id="cardUpTitle">📤 포토존에 올리기</h2>
+      <div class="cu-preview" id="cuPreview"><img id="cuThumb" alt="올릴 카드 미리보기" /></div>
+      <label class="rp-label" for="cuNick">닉네임 <em>*</em></label>
+      <input id="cuNick" class="rp-input" type="text" maxlength="16" placeholder="예: 현진이목소리감별사" />
+      <label class="rp-label" for="cuPw">비밀번호 4자리 <em>*</em></label>
+      <input id="cuPw" class="rp-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" />
+      <label class="rp-label" for="cuMsg">한마디 <small>(선택 · 카드 아래에 보여요)</small></label>
+      <input id="cuMsg" class="rp-input" type="text" maxlength="40" placeholder="현진아 생일 축하해!" />
+      <p class="cu-limit" id="cuLimit"></p>
+      <button class="sh-submit" type="submit">포토존에 걸기</button>
+      <p class="rp-note">4자리 비밀번호로 나중에 수정하거나 삭제할 수 있어요 · 기기당 하루 1장만 올릴 수 있어요</p>
+    </form>
+  </div>
+</div>
+
+<!-- ────────── 축하카드 비밀번호 확인 ────────── -->
+<div class="modal" id="cardPwModal" role="dialog" aria-modal="true" aria-labelledby="cardPwTitle" hidden>
+  <div class="modal-backdrop" data-close="cardpw"></div>
+  <div class="modal-box card-pw-box">
+    <button class="modal-x" type="button" data-close="cardpw" aria-label="닫기">✕</button>
+    <form id="cardPwForm">
+      <p class="rp-eyebrow">MY CARD</p>
+      <h2 class="rp-title" id="cardPwTitle">🔒 비밀번호 확인</h2>
+      <p class="rp-target" id="cardPwTarget"></p>
+      <input id="cardPwInput" class="rp-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="비밀번호 4자리" />
+      <button class="sh-submit" type="submit">확인</button>
+      <p class="rp-err" id="cardPwErr" hidden>비밀번호가 맞지 않아요.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ────────── 내 토큰 · 기기 ID · 충전 코드 ────────── -->
+<div class="modal" id="tokenModal" role="dialog" aria-modal="true" aria-labelledby="tokenTitle" hidden>
+  <div class="modal-backdrop" data-close="token"></div>
+  <div class="modal-box token-box">
+    <button class="modal-x" type="button" data-close="token" aria-label="닫기">✕</button>
+    <p class="tk-eyebrow">MY TOKEN</p>
+    <h2 class="tk-title" id="tokenTitle">🎟️ 내 토큰</h2>
+    <p class="tk-count"><b id="tkCount">0</b>개</p>
+    <div class="tk-device">
+      <span>내 기기 ID</span>
+      <b id="tkDevice">P0320-0000</b>
+      <button class="tk-copy" id="tkCopy" type="button">복사</button>
+    </div>
+    <p class="tk-hint">기기 ID를 관리자에게 보내면 토큰을 받을 수 있어요.<br />받은 <b>충전 코드</b>는 아래에 넣어 주세요.</p>
+    <form class="tk-form" id="tkCodeForm" autocomplete="off">
+      <label for="tkCode">🎟️ 충전 코드 입력</label>
+      <div class="tk-form-row">
+        <input id="tkCode" type="text" maxlength="40" placeholder="예: TOKEN-AB12-3-7K2M-9QX4" />
+        <button type="submit">충전하기</button>
+      </div>
+    </form>
+    <p class="tk-msg" id="tkMsg" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="js/config.js?v=20261203b"></script>
+<script src="js/content.js?v=20261203b"></script>
+<script src="js/custom-assets.js?v=20261203b"></script>
+<script src="js/cms.js?v=20261203b"></script>
+<script src="js/audio.js?v=20261203b"></script>
+<script src="js/store.js?v=20261203b"></script>
+<script src="js/game.js?v=20261203b"></script>
+<script src="js/views.js?v=20261203b"></script>
+<script src="js/share.js?v=20261203b"></script>
+<script src="js/zipmini.js?v=20261203b"></script>
+<script src="js/reports.js?v=20261203b"></script>
+<script src="js/puzzle.js?v=20261203b"></script>
+<script src="js/card.js?v=20261203b"></script>
+<script src="js/gb-image.js?v=20261203b"></script>
+<script src="js/device-token.js?v=20261203b"></script>
+<script src="js/drop-media.js?v=20261204a"></script>
+<script src="js/admin.js?v=20261203b"></script>
+<script src="js/app.js?v=20261203b"></script>
+</body>
+</html>
