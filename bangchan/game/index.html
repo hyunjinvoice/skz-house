@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A0D0C">
+<title>CHAN'S BACKSTAGE MISSION · 방찬 1003 생일카페</title>
+<meta name="description" content="방찬 생일카페 〈CHAN'S BACKSTAGE MISSION〉 — 제한 시간 안에 백스테이지를 자유롭게 탐험하고 무대를 완성하세요.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=20261206a">
+</head>
+<body>
+<div class="g-app" id="app">
+
+  <!-- ══════════════ 타이틀 ══════════════ -->
+  <section class="g-title" id="titleScreen">
+    <div class="g-title-inner">
+      <p class="g-eyebrow">BANG CHAN · 1997.10.03 · ONLINE BIRTHDAY CAFE</p>
+      <h1 class="g-title-h">CHAN'S<br><span>BACKSTAGE</span> MISSION<small>1003</small></h1>
+      <p class="g-sub">공연 시작 전, 백스테이지를 자유롭게 누비며 흩어진 장비와 소품을 찾아<br>찬이의 무대를 완성하세요. 일곱 개의 방, 서랍·커튼·상자 속이 전부 열려 있어요.</p>
+
+      <div class="g-title-art" id="titleArt" aria-hidden="true">
+        <img class="g-title-banner" src="assets/title-banner.png" alt="">
+      </div>
+
+      <div class="g-actions">
+        <button class="g-btn primary" id="startNormal" type="button" data-testid="start-normal">🎤 5분 미션 시작</button>
+        <button class="g-btn ghost" id="startQuick" type="button" data-testid="start-quick">⏱ 2분 30초 빠른 체험</button>
+      </div>
+      <div class="g-actions sub">
+        <button class="g-chip" id="titleSound" type="button" aria-pressed="true">🔊 소리 켜짐</button>
+        <button class="g-chip" id="titleHelp" type="button">❓ 게임 방법</button>
+      </div>
+
+      <ol class="g-how">
+        <li><b>1</b><span><em>복도 지도와 방 이동 칩</em>으로 일곱 방(대기실·녹음실·조명실·소품 보관실·의상실·컨트롤룸·연습실)을 자유롭게 둘러보세요.</span></li>
+        <li><b>2</b><span>서랍·커튼·상자·옷걸이는 <em>한 번 더</em> 눌러 안쪽을 확인해요. 헛손질하면 <em>−5초</em>!</span></li>
+        <li><b>3</b><span>미션·가방·힌트는 <em>아래 버튼</em>을 눌러 필요할 때만 펼쳐요. 화면은 드래그로 옮기고 ＋/－로 확대할 수 있어요.</span></li>
+        <li><b>4</b><span>물건 8개를 모두 모으면 <em>공연장</em>이 열려요. 무대 실루엣에 맞춰 하나씩 올려 공연을 시작하세요.</span></li>
+      </ol>
+
+      <p class="g-credit">for BANG CHAN's birthday · made by hyunjinvoice</p>
+      <button class="g-home-link" type="button" id="titleHome">🏠 생일카페 홈으로</button>
+    </div>
+  </section>
+
+  <!-- ══════════════ 플레이 ══════════════ -->
+  <section class="g-play" id="playScreen" hidden>
+    <header class="g-top">
+      <button class="g-round" id="homeBtn" type="button" aria-label="생일카페 홈" title="생일카페 홈">🏠</button>
+      <div class="g-title-min">
+        <b>CHAN'S BACKSTAGE</b>
+        <span id="locName">BACKSTAGE HALL · 복도</span>
+      </div>
+      <div class="g-stats">
+        <div class="g-prog">
+          <span>MISSION</span>
+          <b id="progText">0/8</b>
+          <i><u id="progBar"></u></i>
+        </div>
+        <div class="g-clock" id="clock">
+          <b id="timeText">05:00</b>
+          <span>LIMIT</span>
+        </div>
+      </div>
+      <div class="g-topbtns">
+        <button class="g-round" id="soundBtn" type="button" aria-label="소리 끄기" aria-pressed="true">🔊</button>
+        <button class="g-round" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
+      </div>
+    </header>
+
+    <nav class="g-rail" id="roomRail" aria-label="방 이동"></nav>
+
+    <div class="g-viewport" id="viewport">
+      <div class="g-stage" id="stageBox">
+        <div class="g-art" id="sceneArt"></div>
+        <div class="g-hots" id="hotLayer"></div>
+      </div>
+
+      <div class="g-toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+
+      <div class="g-bubble-wrap" id="bubbleWrap" hidden>
+        <span class="g-avatar"><img src="assets/wolfchan.png" alt="울프찬 매니저"></span>
+        <div class="g-bubble" id="bubble">
+          <span class="g-bub-name">WOLF CHAN · 매니저</span>
+          <p id="bubbleText"></p>
+          <span class="g-bub-next" id="bubbleNext">잠시 뒤 사라져요</span>
+          <button class="g-bub-x" id="bubbleClose" type="button" aria-label="말풍선 닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="g-select" id="selectChip" hidden>
+        <span><b id="selectName">마이크</b> 선택됨 · 놓을 자리를 탭!</span>
+        <button type="button" id="selectCancel">취소</button>
+      </div>
+
+      <div class="g-scrim" id="scrim" hidden></div>
+
+      <aside class="g-panel" id="panel" hidden aria-label="미션 패널">
+        <div class="g-panel-head">
+          <div class="g-tabs" role="tablist">
+            <button class="g-tab on" type="button" role="tab" aria-selected="true" data-tab="mission">미션 <b id="tabMission">0/8</b></button>
+            <button class="g-tab" type="button" role="tab" aria-selected="false" data-tab="bag">가방 <b id="tabBag">0</b></button>
+            <button class="g-tab" type="button" role="tab" aria-selected="false" data-tab="hint">힌트</button>
+          </div>
+          <button class="g-x" id="panelClose" type="button" aria-label="패널 닫기">✕</button>
+        </div>
+        <div class="g-panel-body" id="panelBody">
+          <section class="g-pane on" data-pane="mission">
+            <h3 class="g-pane-t"><span>수집 미션 리스트</span><em>8개를 모두 모아야 공연장이 열려요</em></h3>
+            <ol class="g-mission" id="missionList"></ol>
+          </section>
+          <section class="g-pane" data-pane="bag">
+            <h3 class="g-pane-t"><span>인벤토리</span><em id="bagEm">찾은 물건이 여기에 담겨요</em></h3>
+            <div class="g-bag" id="bagGrid"></div>
+            <p class="g-bag-tip" id="bagTip">물건을 찾으면 이 가방에 담겨요.</p>
+          </section>
+          <section class="g-pane" data-pane="hint">
+            <h3 class="g-pane-t"><span>힌트</span><em>막힐 때만 살짝 · 힌트는 무료예요</em></h3>
+            <div id="hintBox"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+      <div class="g-dock" id="dock">
+        <button class="g-dock-btn" type="button" data-panel="mission">📋 <span>미션</span><b id="dockMission">0/8</b></button>
+        <button class="g-dock-btn" type="button" data-panel="bag">🎒 <span>가방</span><b id="dockBag">0</b></button>
+        <button class="g-dock-btn" type="button" data-panel="hint">💡 <span>힌트</span></button>
+        <button class="g-dock-btn" type="button" id="zoomToggle" title="전체 보기 / 확대">⤢ <span>화면</span></button>
+        <button class="g-dock-btn stage" type="button" id="stageBtn" hidden>🎭 <span>무대</span></button>
+      </div>
+  </section>
+
+  <!-- ══════════════ 결과 ══════════════ -->
+  <section class="g-result" id="resultScreen" hidden>
+    <div class="g-result-inner">
+      <p class="g-eyebrow" id="resultKicker">CURTAIN UP · 1003</p>
+      <h2 id="resultTitle">무대 완성!</h2>
+      <p class="g-result-summary" id="resultSummary"></p>
+      <div class="g-grade" id="gradePill">오늘의 등급 · <b>PERFECT</b></div>
+
+      <div class="g-card-wrap">
+        <img id="cardImg" alt="CHAN'S BACKSTAGE MISSION 결과 카드" width="1080" height="1350">
+      </div>
+      <div class="g-result-actions">
+        <button class="g-btn primary" id="saveCard" type="button" data-testid="save-card">🖼️ 결과 카드 PNG 저장</button>
+        <button class="g-btn ghost" id="retryBtn" type="button" data-testid="retry">🔁 다시 하기</button>
+        <button class="g-btn ghost" id="resultHome" type="button">🏠 생일카페 홈</button>
+      </div>
+      <p class="g-result-tip" id="saveNote">카드를 길게 눌러 저장해도 돼요.</p>
+
+      <div class="g-yt">
+        <h3>NOW PLAYING · Bang Chan “Eternity”</h3>
+        <div class="g-yt-frame" id="ytFrame">
+          <div class="g-yt-ph">
+            <img src="assets/wolfchan.png" alt="">
+          </div>
+        </div>
+        <div class="g-result-actions">
+          <button class="g-btn dark" id="ytPlay" type="button">▶ Eternity 듣기</button>
+          <a class="g-btn light" href="https://www.youtube.com/watch?v=b4zq-KJLUf0" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>
+        </div>
+      </div>
+      <p class="g-result-tip">made by <b>hyunjinvoice</b> · for BANG CHAN's birthday · 팬메이드 생일카페</p>
+    </div>
+    <div class="g-curtain" id="curtain" aria-hidden="true"><i></i><i></i></div>
+    <div class="g-countdown" id="countdown" hidden aria-hidden="true"><span>3</span></div>
+  </section>
+
+  <!-- ══════════════ 일시정지 ══════════════ -->
+  <div class="g-modal" id="pauseModal" hidden>
+    <div class="g-modal-box">
+      <p class="kicker">PAUSE</p>
+      <h2>잠깐 숨 고르기</h2>
+      <p>타이머가 멈춰 있어요. 준비되면 다시 시작하세요.</p>
+      <div class="g-modal-actions">
+        <button class="g-btn primary" id="resumeBtn" type="button">계속하기</button>
+        <button class="g-btn light" id="restartBtn" type="button">처음부터</button>
+        <button class="g-btn light" id="pauseHome" type="button">🏠 홈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 하던 판이 있을 때 (이어서 / 처음부터) ══════════════ -->
+  <div class="g-modal" id="resumeModal" hidden>
+    <div class="g-modal-box g-resume-box">
+      <p class="kicker">WELCOME BACK · 1003</p>
+      <h2>하던 미션이 남아 있어요</h2>
+      <p><b>이어서 하기</b>는 나가기 전 그대로예요. <b>처음부터 다시 시작</b>하면 모은 소품과 남은 시간이 모두 초기화돼요.</p>
+      <ul class="g-resume-stats">
+        <li><b id="resumeCollected">0 / 8</b><span>모은 소품</span></li>
+        <li><b id="resumeTime">05:00</b><span>남은 시간</span></li>
+        <li><b id="resumeRoom">복도</b><span>있던 곳</span></li>
+      </ul>
+      <div class="g-modal-actions g-resume-actions">
+        <button class="g-btn primary" id="resumeContinue" type="button">▶ 이어서 하기</button>
+        <button class="g-btn light" id="resumeRestart" type="button">↺ 처음부터 다시 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 확대 / 쪽지 ══════════════ -->
+  <div class="g-modal" id="infoModal" hidden>
+    <div class="g-modal-box">
+      <p class="kicker" id="infoKicker">CLOSE UP</p>
+      <div class="g-modal-art" id="infoArt"></div>
+      <h2 id="infoTitle">물건</h2>
+      <div class="g-note-text" id="infoText"></div>
+      <div class="g-modal-actions">
+        <button class="g-btn primary" id="infoTake" type="button">가져가기</button>
+        <button class="g-btn light" id="infoClose" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 배치 안내 ══════════════ -->
+  <div class="g-modal" id="guideModal" hidden>
+    <div class="g-modal-box">
+      <p class="kicker">STAGE PLOT</p>
+      <h2>무대 배치 안내</h2>
+      <p>가방에서 물건을 고른 뒤, 무대의 같은 실루엣 자리를 탭하세요.</p>
+      <ul class="g-slot-list" id="slotList"></ul>
+      <div class="g-modal-actions">
+        <button class="g-btn primary" id="guideClose" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 게임 방법 ══════════════ -->
+  <div class="g-modal" id="helpModal" hidden>
+    <div class="g-modal-box">
+      <p class="kicker">HOW TO PLAY</p>
+      <h2>게임 방법</h2>
+      <div class="g-note-text">· 복도의 방 문이나 위쪽 이동 칩을 눌러 방을 옮겨 다녀요.
+· 방 안의 반짝이는 곳을 누르면 서랍·상자·커튼이 열리고, 쪽지를 읽을 수 있어요.
+· 헛손질(장식만 눌렀을 때)은 −5초! 대신 벽시계·응원봉·메모는 시간을 늘려 줘요.
+· 미션 8개를 다 모으면 공연장이 열려요. 가방에서 물건을 골라 무대의 맞는 자리에 놓으세요.
+· 미션·가방·힌트 패널은 아래 버튼으로 접고 펼쳐요. 화면은 드래그로 이동, ＋/－로 확대!</div>
+      <div class="g-modal-actions">
+        <button class="g-btn primary" id="helpClose" type="button">알겠어요</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/data.js?v=20261206a"></script>
+<script src="js/art.js?v=20261206a"></script>
+<script src="js/audio.js?v=20261206a"></script>
+<script src="js/cards.js?v=20261206a"></script>
+<script src="js/app.js?v=20261206a"></script>
+</body>
+</html>
