@@ -26,10 +26,10 @@ IN.CFG = {
   },
   DM_HANDLE: '@hyunjinvoice',
 
-  /* 정식 오픈 때 Supabase 를 연결하면 나눔존·방명록이 모든 기기에서 공유됩니다.
-     비워 두면 이 브라우저에만 저장되는 로컬 모드로 동작합니다. */
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  /* 위 주소·키는 8개 방이 함께 쓰는 프로젝트입니다. 이 방은 아직 DB 연결 코드가 없어서
+     지금도 브라우저 저장(로컬) 방식으로 동작합니다. 이 방의 테이블 접두어는 cb_ 입니다. */
+  SUPABASE_URL: 'https://prklnseapbbblufzghup.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_LMsfYBHS0JYStGoshkOueA_K_JIDvJY',
 
   LIMITS: {
     NAME: 16,

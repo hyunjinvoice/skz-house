@@ -14,9 +14,12 @@ window.PICK_CONFIG = {
   /* 당첨 코드를 받을 DM 계정 */
   DM_HANDLE: '@hyunjinvoice',
 
-  /* ── Supabase (선택) ────────────────────────────────── */
-  SUPABASE_URL: '',        // 예: 'https://abcdefghijkl.supabase.co'
-  SUPABASE_ANON_KEY: '',   // 예: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
+  /* ── Supabase (연결됨) ────────────────────────────────
+     · 새 방식의 Publishable 키(sb_publishable_…)입니다. 브라우저 공개용 키예요.
+     · 테이블은 pick_ 접두어를 씁니다(다른 방과 겹치지 않음).
+     · 둘 중 하나라도 비우면 자동으로 "로컬 데모 모드"로 돌아갑니다. */
+  SUPABASE_URL: 'https://prklnseapbbblufzghup.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_LMsfYBHS0JYStGoshkOueA_K_JIDvJY',
 
   /* ── 운영 규칙 ──────────────────────────────────────── */
   DAILY_LIMIT: 10,         // 방명록(토큰) 하루 최대 횟수

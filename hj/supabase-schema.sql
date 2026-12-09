@@ -1,20 +1,9 @@
 -- ============================================================================
---  PICK! 0320 · 현진 인형 뽑기방 — Supabase 스키마
---  --------------------------------------------------------------------------
---  사용법
---   1) Supabase 프로젝트를 만들고 SQL Editor 를 연다.
---   2) 이 파일 전체를 붙여 넣고 RUN.
---   3) js/config.js 의 SUPABASE_URL / SUPABASE_ANON_KEY 를 채우면
---      사이트가 자동으로 "실시간 공유 모드"로 동작한다.
---
---  관리자 비밀번호 기본값: 3311
---   → 바꾸려면 아래 insert 문의 digest('3311', ...) 값을 바꾸거나
---     update pick_settings set admin_pw_hash = encode(digest('새비번','sha256'),'hex') where id = 1;
+--  PICK! 0320 인형 뽑기방 · Supabase 스키마 (테이블 접두어 pick_)
+--  · 이 방은 Supabase 와 실제로 연결되어 있습니다(config.js 의 URL·키).
+--  · 여러 번 실행해도 안전합니다(멱등).
+--  전체 8개 방을 한 번에 만들려면 downloads/skz_house_supabase_setup.sql 을 쓰세요.
 -- ============================================================================
-
-create extension if not exists pgcrypto;
-
--- ── 설정 ────────────────────────────────────────────────────────────────────
 create table if not exists public.pick_settings (
   id            int primary key default 1 check (id = 1),
   admin_pw_hash text not null,
@@ -24,8 +13,8 @@ create table if not exists public.pick_settings (
 );
 
 insert into public.pick_settings (id, admin_pw_hash)
-values (1, encode(digest('3311', 'sha256'), 'hex'))
-on conflict (id) do update set admin_pw_hash = encode(digest('3311', 'sha256'), 'hex');
+values (1, encode(sha256(convert_to('3311','UTF8')), 'hex'))
+on conflict (id) do nothing;
 
 -- ── 재고(라운드) ────────────────────────────────────────────────────────────
 create table if not exists public.pick_state (
@@ -79,21 +68,21 @@ create index if not exists pick_wins_round_idx on public.pick_wins (round, creat
 -- ============================================================================
 
 -- 메뉴 글씨 · 보기 제목 등 작은 설정값 (key: home | menu | views)
-create table if not exists public.site_config (
+create table if not exists public.pick_site_config (
   key        text primary key,
   value      jsonb not null,
   updated_at timestamptz not null default now()
 );
 
 -- 각 메뉴의 게시글 (view: gallery | cams | playlist | perks_phone | perks_tablet | art)
-create table if not exists public.site_posts (
+create table if not exists public.pick_site_posts (
   id         text primary key,
   view       text not null,
   pos        int  not null default 0,
   data       jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-create index if not exists site_posts_view_idx on public.site_posts (view, pos);
+create index if not exists pick_pick_site_posts_view_idx on public.pick_site_posts (view, pos);
 
 -- ============================================================================
 --  함수 (모두 security definer — anon 은 테이블을 직접 건드리지 못한다)
@@ -265,7 +254,7 @@ begin
     when 3 then 'PICK0320-3RD-'
     else 'PICK0320-LUCKY-'
   end;
-  v_code := v_prefix || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 4));
+  v_code := v_prefix || upper(substr(gen_random_uuid()::text, 1, 4));
 
   insert into pick_wins (guest_id, name, rank, code, round)
   values (p_guest_id, coalesce(v_guest.nickname, '익명의 스테이'), v_rank, v_code, v_state.round);
@@ -289,7 +278,7 @@ set search_path = public
 as $$
   select exists (
     select 1 from pick_settings
-     where id = 1 and admin_pw_hash = encode(digest(coalesce(p_pw, ''), 'sha256'), 'hex')
+     where id = 1 and admin_pw_hash = encode(sha256(convert_to(coalesce(p_pw, ''),'UTF8')), 'hex')
   );
 $$;
 
@@ -351,10 +340,10 @@ begin
 
   update pick_state
      set round = round + 1,
-         stock_1 = 1,
-         stock_2 = 3,
-         stock_3 = 5,
-         stock_0 = 41,
+         stock_1 = 20,
+         stock_2 = 0,
+         stock_3 = 0,
+         stock_0 = 80,
          updated_at = now()
    where id = 1
    returning * into v_state;
@@ -434,15 +423,15 @@ begin
   end if;
 
   if p_home is not null then
-    insert into site_config (key, value, updated_at) values ('home', p_home, now())
+    insert into pick_site_config (key, value, updated_at) values ('home', p_home, now())
     on conflict (key) do update set value = excluded.value, updated_at = now();
   end if;
   if p_menu is not null then
-    insert into site_config (key, value, updated_at) values ('menu', p_menu, now())
+    insert into pick_site_config (key, value, updated_at) values ('menu', p_menu, now())
     on conflict (key) do update set value = excluded.value, updated_at = now();
   end if;
   if p_views is not null then
-    insert into site_config (key, value, updated_at) values ('views', p_views, now())
+    insert into pick_site_config (key, value, updated_at) values ('views', p_views, now())
     on conflict (key) do update set value = excluded.value, updated_at = now();
   end if;
 
@@ -471,11 +460,11 @@ begin
     p_items := '[]'::jsonb;
   end if;
 
-  delete from site_posts where view = p_view;
+  delete from pick_site_posts where view = p_view;
 
   for i in 0 .. jsonb_array_length(p_items) - 1 loop
     v_id := coalesce(nullif(btrim(coalesce((p_ids)[i + 1], '')), ''), gen_random_uuid()::text);
-    insert into site_posts (id, view, pos, data, updated_at)
+    insert into pick_site_posts (id, view, pos, data, updated_at)
     values (v_id, p_view, i, p_items -> i, now())
     on conflict (id) do update
        set view = excluded.view, pos = excluded.pos, data = excluded.data, updated_at = now();
@@ -495,8 +484,8 @@ alter table public.pick_entries  enable row level security;
 alter table public.pick_wins     enable row level security;
 alter table public.pick_guests   enable row level security;
 alter table public.pick_settings enable row level security;
-alter table public.site_config   enable row level security;
-alter table public.site_posts    enable row level security;
+alter table public.pick_site_config   enable row level security;
+alter table public.pick_site_posts    enable row level security;
 
 drop policy if exists pick_state_read on public.pick_state;
 create policy pick_state_read on public.pick_state for select using (true);
@@ -507,22 +496,22 @@ create policy pick_entries_read on public.pick_entries for select using (true);
 drop policy if exists pick_wins_read on public.pick_wins;
 create policy pick_wins_read on public.pick_wins for select using (true);
 
-drop policy if exists site_config_read on public.site_config;
-create policy site_config_read on public.site_config for select using (true);
+drop policy if exists pick_pick_site_config_read on public.pick_site_config;
+create policy pick_pick_site_config_read on public.pick_site_config for select using (true);
 
-drop policy if exists site_posts_read on public.site_posts;
-create policy site_posts_read on public.site_posts for select using (true);
+drop policy if exists pick_pick_site_posts_read on public.pick_site_posts;
+create policy pick_pick_site_posts_read on public.pick_site_posts for select using (true);
 
 revoke all on public.pick_settings from anon, authenticated;
 revoke all on public.pick_guests   from anon, authenticated;
 revoke all on public.pick_state    from anon, authenticated;
 revoke all on public.pick_entries  from anon, authenticated;
 revoke all on public.pick_wins     from anon, authenticated;
-revoke all on public.site_config   from anon, authenticated;
-revoke all on public.site_posts    from anon, authenticated;
+revoke all on public.pick_site_config   from anon, authenticated;
+revoke all on public.pick_site_posts    from anon, authenticated;
 
 grant select on public.pick_state, public.pick_entries, public.pick_wins to anon, authenticated;
-grant select on public.site_config, public.site_posts to anon, authenticated;
+grant select on public.pick_site_config, public.pick_site_posts to anon, authenticated;
 
 revoke all on function public.pick_status(text) from public;
 revoke all on function public.pick_give_token(text, text, text) from public;
@@ -627,7 +616,7 @@ begin
     v_nonce := v_nonce || substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1);
   end loop;
   v_code := 'TOKEN-' || substr(v_device from 7) || '-' || v_tokens || '-' || v_nonce || '-' ||
-            upper(substr(encode(digest('PICK0320|' || v_device || ':' || v_tokens || ':' || v_nonce, 'sha256'), 'hex'), 1, 4));
+            upper(substr(encode(sha256(convert_to('PICK0320|' || v_device || ':' || v_tokens || ':' || v_nonce,'UTF8')), 'hex'), 1, 4));
   insert into pick_token_codes (code, device_code, tokens) values (v_code, v_device, v_tokens);
   return jsonb_build_object('ok', true, 'code', v_code, 'device', v_device, 'tokens', v_tokens);
 end $$;

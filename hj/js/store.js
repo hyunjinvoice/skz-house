@@ -402,11 +402,14 @@
     guestId: localStorage.getItem(LS_GUEST) || '',
 
     headers(extra) {
-      return Object.assign({
+      const h = {
         apikey: this.key,
-        Authorization: 'Bearer ' + this.key,
         'Content-Type': 'application/json'
-      }, extra || {});
+      };
+      /* 새 Supabase 키(sb_publishable_…)는 apikey 헤더만으로 인증됩니다.
+         예전 anon JWT(eyJ…)는 Authorization 헤더도 함께 보내야 합니다. */
+      if (/^eyJ/.test(this.key)) h.Authorization = 'Bearer ' + this.key;
+      return Object.assign(h, extra || {});
     },
 
     async rest(path, opts) {
@@ -580,8 +583,8 @@
     /* ── 콘텐츠(관리자 편집) ──────────────────────────── */
     async contentGet() {
       const [cfgRows, postRows] = await Promise.all([
-        this.rest('site_config?select=key,value'),
-        this.rest('site_posts?select=id,view,pos,data&order=view.asc,pos.asc')
+        this.rest('pick_site_config?select=key,value'),
+        this.rest('pick_site_posts?select=id,view,pos,data&order=view.asc,pos.asc')
       ]);
       const out = {};
       (cfgRows || []).forEach(function (r) {
