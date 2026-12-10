@@ -8,7 +8,7 @@ window.HOUSE_CFG = {
   adminPin: '3311',
 
   /* 방문 기록·불 켜짐 상태를 저장하는 키 (사이트마다 달라야 함) */
-  storageKey: 'skz8house.v1',
+  storageKey: 'skz8house.v2',
 
   /* 8개 방 → 멤버 생일카페 사이트 주소 */
   sites: {
@@ -22,14 +22,26 @@ window.HOUSE_CFG = {
     lk:  './leeknow/'
   },
 
-  /* 기본값: 아무것도 불 안 켜진 비밀의 집 / 관리자 수동 제어 */
+  /* 기본값: 아무것도 불 안 켜진 비밀의 집 / 관리자 수동 제어
+     (실제로 보이는 상태는 아래 remote 공유 저장소의 값이 기준입니다) */
   defaults: {
     /* auto = 생일 날짜가 지나면 모든 방문자에게 그 방이 열림 (지금은 cycleStart 이후라 전부 비밀)
-       manual = 관리자가 켠 방만 (저장한 브라우저에서만 보임) */
-    mode: 'auto',             // 'manual' | 'auto'
+       manual = 관리자가 켠 방만 (공유 저장소에 저장돼 모든 방문자에게 똑같이 보임) */
+    mode: 'manual',           // 'manual' | 'auto'
     opened: [],               // 열어 둔 방 id 목록 (manual 모드)
     allowPreview: true,       // 방문자 미리보기 체험 허용
     cycleStart: '2026-12-06'  // 이 날부터 1년을 한 주기로 보고, 지난 생일 방은 자동 오픈
+  },
+
+  /* 공유 저장소(Supabase) — 관리자가 켠 방을 모든 방문자 화면에 똑같이 보여 줍니다.
+     sb_publishable_… 키는 apikey 헤더만으로 인증됩니다(Authorization 헤더는 붙이면 401).
+     서버에 닿지 않으면 이 브라우저(localStorage)에 저장된 상태로 조용히 동작합니다. */
+  remote: {
+    url: 'https://prklnseapbbblufzghup.supabase.co',
+    key: 'sb_publishable_LMsfYBHS0JYStGoshkOueA_K_JIDvJY',
+    table: 'house_state',        // 오픈 상태 행 (id = 1)
+    rpc: 'house_set_state',      // 관리자 저장 함수 (PIN 3311 검증)
+    pollMs: 20000                // 다른 사람이 켠 방을 다시 확인하는 간격
   },
 
   /* 포스터(1024×1536) 위 방 좌표 — 이미지 에셋과 1:1로 맞춰 둔 값 */

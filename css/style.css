@@ -160,6 +160,8 @@ a{color:inherit}
 /* 하단 문구 */
 .foot{margin:0;text-align:center;font-size:11.5px;line-height:1.7;color:rgba(255,240,220,.55);letter-spacing:.01em}
 .foot b{color:rgba(255,240,220,.8);font-weight:700}
+.foot .sync{display:block;margin-top:5px;font-size:10.5px;color:rgba(255,240,220,.36);letter-spacing:.02em}
+.foot .sync:empty{display:none}
 
 /* 스탬프 */
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;

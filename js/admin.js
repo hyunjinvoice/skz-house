@@ -70,6 +70,7 @@
     const st = H.state;
     const auto = st.mode === 'auto';
     const open = H.openSet();
+    const live = !!(H.remote && H.remote.live && H.remote.live());
 
     const rooms = $('#adminRooms');
     rooms.innerHTML = '';
@@ -99,9 +100,12 @@
     $$('.admin-btns .btn').forEach((b) => { b.disabled = false; b.style.opacity = 1; });
 
     $('#adminNote').textContent = auto
-      ? '지금은 생일 날짜 자동 오픈 모드예요 — 생일이 지나면 모든 방문자에게 그 방이 열려요. 방을 직접 켜고 끄면 수동 제어로 바뀌고, 그 상태는 이 브라우저에서만 보여요.'
-      : '수동 제어는 지금 이 브라우저에서만 보여요. 방문자에게도 열어 주려면 자동 오픈으로 두거나 config.js에 넣고 다시 배포해요.';
-    $('#adminLive').textContent = '현재: ' + (auto ? '생일 날짜 자동 오픈' : '관리자 수동 제어') + ' · ' + open.length + '개 켜짐';
+      ? '지금은 생일 날짜 자동 오픈 모드예요 — 생일이 지나면 모든 방문자에게 그 방이 열려요. 방을 직접 켜고 끄면 수동 제어로 바뀌어요.'
+      : (live
+        ? '수동 제어예요. 방을 켜고 끄 때마다 공유 저장소에 저장돼 모든 방문자 화면에 똑같이 보여요(20초 안에 반영).'
+        : '공유 저장소에 연결하지 못해 지금은 이 브라우저에만 보여요. 연결되면 자동으로 서버 상태로 바뀌어요.');
+    $('#adminLive').textContent = '현재: ' + (auto ? '생일 날짜 자동 오픈' : '관리자 수동 제어') + ' · ' + open.length + '개 켜짐 · ' +
+      (live ? '공유 저장소 연결됨' : '공유 저장소 연결 전');
   }
 
   H.onchange(() => { if (!panel.hidden) renderPanel(); });

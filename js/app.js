@@ -63,6 +63,145 @@
   }
   function byId(id) { return CFG.members.find((m) => m.id === id); }
 
+  /* ── 공유 저장소 (Supabase) ─────────────────────────────
+     관리자(3311)가 켠 방 상태를 서버에 저장해 모든 방문자 화면에 똑같이 보여 줍니다.
+     서버에 닿지 않으면 지금처럼 이 브라우저(localStorage)에 저장된 상태로 동작합니다. */
+  const REMOTE = Object.assign({
+    url: '', key: '', table: 'house_state', rpc: 'house_set_state', pollMs: 20000
+  }, CFG.remote || {});
+  const remoteReady = !!(REMOTE.url && REMOTE.key);
+  let remoteLive = false;      /* 서버에서 상태를 읽어 왔는지 */
+  let remoteErr = '';
+  let pushTimer = 0, pollTimer = 0, holdUntil = 0;
+
+  function remoteHeaders() {
+    /* sb_publishable_… 키는 apikey 헤더만으로 인증됩니다 (Authorization 을 붙이면 401) */
+    const h = { apikey: REMOTE.key, 'Content-Type': 'application/json' };
+    return h;
+  }
+  const remoteRoot = () => REMOTE.url.replace(/\/$/, '');
+
+  function rowToState(row) {
+    if (!row || typeof row !== 'object') return null;
+    return {
+      mode: row.mode === 'auto' ? 'auto' : 'manual',
+      opened: Array.isArray(row.opened) ? row.opened.filter((id) => byId(id)) : [],
+      allowPreview: row.allow_preview !== false
+    };
+  }
+  function sameState(a, b) {
+    if (!a || !b) return false;
+    return a.mode === b.mode && a.allowPreview === b.allowPreview &&
+      a.opened.slice().sort().join(',') === b.opened.slice().sort().join(',');
+  }
+
+  /* 서버 값을 화면에 적용 (처음 받아올 때는 깜빡임 없이) */
+  function applyRemote(row) {
+    const next = rowToState(row);
+    if (!next) return false;
+    const first = !remoteLive;
+    remoteLive = true;
+    remoteErr = '';
+    if (!sameState(state, next)) {
+      state = next;
+      save();
+      render(first ? { silent: true } : undefined);
+      syncNote();
+      return true;
+    }
+    syncNote();
+    return false;
+  }
+
+  /* 서버에서 지금 상태 읽기 */
+  function pullRemote() {
+    if (!remoteReady) { syncNote(); return Promise.resolve(null); }
+    const url = remoteRoot() + '/rest/v1/' + REMOTE.table + '?id=eq.1&select=id,mode,opened,allow_preview,updated_at';
+    return fetch(url, { headers: remoteHeaders(), cache: 'no-store' })
+      .then((res) => res.text().then((txt) => {
+        if (!res.ok) throw new Error('GET ' + res.status + ' ' + String(txt).slice(0, 140));
+        let rows = null;
+        try { rows = txt ? JSON.parse(txt) : null; } catch (e) { rows = null; }
+        const row = Array.isArray(rows) ? (rows[0] || null) : rows;
+        if (!row) { remoteLive = false; syncNote(); return null; }
+        applyRemote(row);
+        return row;
+      }))
+      .catch((err) => {
+        remoteErr = String((err && err.message) || err);
+        remoteLive = false;
+        syncNote();
+        return null;
+      });
+  }
+
+  /* 관리자 상태를 서버에 저장 (PIN 검증은 서버 함수가 합니다) */
+  function pushRemote(pin) {
+    if (!remoteReady) return Promise.reject(new Error('공유 저장소 설정이 없어요'));
+    const body = {
+      p_pin: String(pin == null ? (CFG.adminPin || '') : pin),
+      p_mode: state.mode,
+      p_opened: state.opened.slice(),
+      p_allow_preview: !!state.allowPreview
+    };
+    clearTimeout(pushTimer); pushTimer = 0;
+    holdUntil = Date.now() + 6000;          /* 저장 직후 폴링이 덮어쓰지 않게 */
+    return fetch(remoteRoot() + '/rest/v1/rpc/' + REMOTE.rpc, {
+      method: 'POST', headers: remoteHeaders(), body: JSON.stringify(body)
+    }).then((res) => res.text().then((txt) => {
+      if (!res.ok) throw new Error('RPC ' + res.status + ' ' + String(txt).slice(0, 160));
+      let row = null;
+      try { row = txt ? JSON.parse(txt) : null; } catch (e) { row = null; }
+      if (Array.isArray(row)) row = row[0] || null;
+      if (row) applyRemote(row);
+      else { remoteLive = true; remoteErr = ''; syncNote(); }
+      return row;
+    }));
+  }
+
+  /* 관리자 조작이 끝난 뒤 한 번만 서버에 저장 (연속 클릭·순서대로 켜기 대비) */
+  function schedulePush(delay) {
+    if (!remoteReady) return;
+    clearTimeout(pushTimer);
+    const d = delay == null ? 700 : delay;
+    holdUntil = Date.now() + d + 6000;
+    pushTimer = setTimeout(() => {
+      pushTimer = 0;
+      pushRemote(CFG.adminPin).then(() => {
+        toast('서버에 저장했어요 · 모든 방문자 화면에도 똑같이 보여요 ✨');
+      }).catch((err) => {
+        console.warn('[HOUSE] 공유 저장소 저장 실패', err);
+        toast('서버에 저장하지 못했어요 · 지금은 이 브라우저에만 보여요');
+      });
+    }, d);
+  }
+
+  /* 관리자 화면에만 보이는 연결 상태 한 줄 */
+  function syncNote() {
+    const el = document.getElementById('syncNote');
+    if (!el) return;
+    let admin = false;
+    try { admin = sessionStorage.getItem(KEY + '.admin') === '1'; } catch (e) { admin = false; }
+    el.textContent = !admin ? '' : (!remoteReady ? '공유 저장소 설정 없음 · 이 브라우저에만 저장'
+      : remoteLive ? '공유 저장소 연결됨 · 켜 둔 방이 모든 방문자에게 똑같이 보여요'
+      : '공유 저장소 연결 전 · 지금은 이 브라우저에 저장된 상태로 보여요');
+  }
+
+  function startSync() {
+    syncNote();
+    if (!remoteReady) return;
+    pullRemote();
+    if (pollTimer) return;
+    pollTimer = setInterval(() => {
+      if (document.hidden || Date.now() < holdUntil) return;
+      pullRemote();
+    }, REMOTE.pollMs || 20000);
+    window.addEventListener('focus', () => { if (Date.now() >= holdUntil) pullRemote(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() >= holdUntil) pullRemote();
+    });
+  }
+
   /* 실제로 불이 켜진 방 = 자동이면 날짜, 수동이면 저장된 목록 */
   function openSet() {
     if (state.mode === 'auto') {
@@ -278,7 +417,7 @@
     if (state.mode === 'auto') {
       state.mode = 'manual';
       save();
-      toast('수동 제어로 바꿨어요 · 이 브라우저에서만 보여요');
+      toast('수동 제어로 바꿨어요');
     }
   }
 
@@ -288,18 +427,18 @@
     today, dday, isOpen, openSet, byId,
     setMode(mode) {
       state.mode = mode === 'auto' ? 'auto' : 'manual';
-      save(); render();
+      save(); render(); schedulePush();
     },
     toggle(id) {
       ensureManual();
       const i = state.opened.indexOf(id);
       if (i > -1) state.opened.splice(i, 1); else state.opened.push(id);
-      save(); render();
+      save(); render(); schedulePush();
     },
     setOpened(ids) {
       ensureManual();
       state.opened = ids.filter((id, i, a) => byId(id) && a.indexOf(id) === i);
-      save(); render();
+      save(); render(); schedulePush();
     },
     allOn() { this.setOpened(CFG.members.map((m) => m.id)); },
     allOff() { this.setOpened([]); },
@@ -311,9 +450,18 @@
         const cur = state.opened.slice(); cur.push(id); this.setOpened(cur);
       }, 620 * i));
     },
-    setAllowPreview(v) { state.allowPreview = !!v; save(); render(); },
+    setAllowPreview(v) { state.allowPreview = !!v; save(); render(); schedulePush(); },
     render, toast,
-    onchange(fn) { window.HOUSE_ON_CHANGE = fn; }
+    onchange(fn) { window.HOUSE_ON_CHANGE = fn; },
+    /* 공유 저장소 상태 (관리자 패널·확인용) */
+    remote: {
+      ready: remoteReady,
+      live() { return remoteLive; },
+      error() { return remoteErr; },
+      pull: pullRemote,
+      push: pushRemote,
+      syncNow() { holdUntil = 0; return pullRemote(); }
+    }
   };
 
   /* ── 이벤트 바인딩 ───────────────────────────────── */
@@ -324,6 +472,7 @@
   });
 
   build();
+  startSync();          /* 관리자가 켠 방 상태를 서버에서 받아 옵니다 */
 
   /* 이미지 미리 받아 두기 */
   window.addEventListener('load', () => {
