@@ -145,18 +145,12 @@
     if (!el || shouldSkip(el)) return;
     var raw = node.nodeValue;
     if (!raw || !raw.trim()) return;
-    var key = norm(raw);
-    /* 사전에 없고, 이전에 우리가 번역해 넣은 값이면 그대로 둔다 */
-    var out = lang && lang !== 'ko' ? (dict[key] != null || patterns.length ? t(raw) : raw) : raw;
-    if (out === raw) {
-      if (lang && lang !== 'ko') return;
-      if (!orig.has(node)) return;
-      var back = orig.get(node);
-      if (back != null && back !== raw) { node.nodeValue = back; }
-      return;
-    }
-    /* 원문 보관 (번역문을 원문으로 착각하지 않게) */
+    /* 번역은 항상 «처음 한국어 원문»을 기준으로 합니다.
+       (EN → JA 처럼 언어를 바꿔도 영어 문장을 다시 일본어로 찾는 일이 없도록) */
     if (!orig.has(node)) orig.set(node, raw);
+    var src = orig.get(node);
+    var out = (lang && lang !== 'ko') ? t(src) : src;
+    if (out === raw) return;
     /* 문장이 인라인 태그로 잘린 경우 앞뒤 공백을 유지해야 단어가 붙지 않아요 */
     var lead = (raw.match(/^\s*/) || [''])[0];
     var trail = (raw.match(/\s*$/) || [''])[0];
