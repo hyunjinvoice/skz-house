@@ -1,0 +1,78 @@
+/* ==========================================================================
+   SKZ HOUSE · 공통 추가 스타일 (방명록 이벤트 안내 · 내 글 수정/삭제 등)
+   각 방의 테마 색은 .gb-event 요소의 인라인 변수(--ev, --ev-bg, --ev-ink)로 받습니다.
+   ========================================================================== */
+
+/* ── 방명록 이벤트 안내 박스 ─────────────────────────────── */
+.gb-event {
+  position: relative;
+  margin: 14px 0 12px;
+  padding: 20px 15px 14px;
+  border: 2px solid var(--ev, #ff5c9d);
+  border-radius: 16px;
+  background: var(--ev-bg, #fff2f7);
+  color: var(--ev-ink, #8c2d55);
+  font-size: 12.8px;
+  line-height: 1.62;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
+}
+.gb-event-badge {
+  position: absolute;
+  top: -12px;
+  left: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ev, #ff5c9d);
+  color: #fff;
+  font: 800 10.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .09em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .16);
+}
+.gb-event p { margin: 0; }
+.gb-event b { font-weight: 800; }
+.gb-event a { color: inherit; font-weight: 800; text-decoration: underline; }
+
+@media (max-width: 520px) {
+  .gb-event { font-size: 12.2px; padding: 19px 13px 13px; }
+  .gb-event-badge { font-size: 10px; padding: 5px 10px; }
+}
+
+/* ── 현진 방 방명록: 내 글 수정/삭제 버튼 ─────────────────── */
+.n-own {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, .12);
+  background: #fff;
+  color: #6b5c7a;
+  font: 700 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.n-own:hover { border-color: #ff5c9d; color: #d63f7c; }
+.n-own-del { color: #c0392b; }
+.n-own-del:hover { border-color: #c0392b; color: #c0392b; }
+.n-own[disabled] { opacity: .5; cursor: default; }
+
+
+
+/* ── 언어 전환 바가 맨 위에 떠 있어서, 위에 붙는 메뉴 바는 그 아래로 ── */
+@media (max-width: 1080px) {
+  .menu-card { top: 40px; }
+}
+
+/* ── 영어·일본어·중국어는 단어가 길어져 카드 밖으로 넘치는 경우가 있어 줄바꿈 허용 ── */
+html:not([lang="ko"]) .hub-tile,
+html:not([lang="ko"]) .menu-item,
+html:not([lang="ko"]) .menu-card { min-width: 0; }
+html:not([lang="ko"]) .hub-tile .ht-label,
+html:not([lang="ko"]) .hub-tile .ht-desc,
+html:not([lang="ko"]) .hub-tile .ht-sub,
+html:not([lang="ko"]) .menu-item b,
+html:not([lang="ko"]) .menu-item small {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
