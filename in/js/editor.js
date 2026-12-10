@@ -221,6 +221,13 @@ window.IN = window.IN || {};
 
   function bindCanvas() {
     const c = el('edCanvas');
+    /* 손가락으로 빈 곳을 위아래로 밀면 페이지가 그대로 스크롤되고(css touch-action: pan-y),
+       스티커·사진을 잡았을 때만 스크롤을 막고 드래그합니다. */
+    c.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1 || !e.cancelable) return;
+      const pt = pos(e.touches[0]);
+      if (stickerHit(pt) >= 0 || TPL.hit(state[cur], cur, pt) >= 0) e.preventDefault();
+    }, { passive: false });
     c.addEventListener('pointerdown', (e) => {
       try { c.setPointerCapture(e.pointerId); } catch (err) { /* 합성 이벤트 등 캡처 불가 시 무시 */ }
       ptr.set(e.pointerId, pos(e));
@@ -269,15 +276,7 @@ window.IN = window.IN || {};
         requestDraw();
         return;
       }
-      /* 빈 곳을 손가락으로 문지르면 페이지를 그대로 스크롤 (미리보기가 멈춘 느낌 방지) */
-      if (mode === null && !other && e.pointerType === 'touch') {
-        const dy = downClientY - e.clientY;
-        downClientY = e.clientY;
-        if (Math.abs(dy) > 0) {
-          window.scrollBy(0, dy);
-          touchScroll += Math.abs(dy);
-        }
-      }
+      /* 빈 곳은 브라우저가 알아서 스크롤합니다 (css touch-action: pan-y) */
     });
     const up = (e) => ptr.delete(e.pointerId);
     c.addEventListener('pointerup', up);

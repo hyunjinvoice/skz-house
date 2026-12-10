@@ -29,7 +29,7 @@ body{
   color:var(--ink);
   font:16px/1.6 var(--font-body);
   -webkit-text-size-adjust:100%;
-  overflow-x:hidden;
+  overflow-x: clip;
 }
 body.modal-open{overflow:hidden}
 img{max-width:100%;display:block}
@@ -280,7 +280,7 @@ input,textarea,select{font:inherit;color:inherit}
   width:min(100%, calc((100dvh - 150px) * 0.5625), 420px);
   margin:0 auto;
 }
-#edCanvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab;border-radius:15px}
+#edCanvas{width:100%;height:auto;display:block;touch-action:pan-y;cursor:grab;border-radius:15px}
 .ed-status{margin:0;text-align:center;font-size:11px;line-height:1.45;color:var(--ink-3);max-width:420px}
 #edStTools{scroll-margin-top:var(--ed-sticky,0px)}
 #edStickers,#edCats,.ed-strip{overscroll-behavior:contain}

@@ -500,6 +500,12 @@ window.PickCard = (function () {
   function bindCanvas() {
     const hit = el('edHit');
     if (!hit) return;
+    /* 손가락으로 빈 곳을 밀면 페이지가 그대로 스크롤되고(css touch-action: pan-y),
+       스티커를 잡았을 때만 스크롤을 막고 드래그합니다. */
+    hit.addEventListener('touchstart', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1 || !ev.cancelable) return;
+      if (hitTest(toCard(ev.touches[0])) >= 0) ev.preventDefault();
+    }, { passive: false });
     hit.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       const pt = toCard(ev);

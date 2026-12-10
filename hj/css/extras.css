@@ -279,10 +279,10 @@
   overflow: hidden;
   box-shadow: var(--shadow);
   background: #fff;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .ed-canvas-wrap canvas { width: 100%; height: auto; display: block; }
-.ed-hit { position: absolute; inset: 0; touch-action: none; }
+.ed-hit { position: absolute; inset: 0; touch-action: pan-y; }
 .ed-sel {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   margin: 0 auto;

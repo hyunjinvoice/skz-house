@@ -57,8 +57,13 @@ body {
     radial-gradient(900px 520px at 92% 8%, #fff1e6 0%, rgba(255, 241, 230, 0) 62%),
     linear-gradient(180deg, #fffaf7 0%, #fff4f8 46%, #fff9f4 100%);
   background-attachment: fixed;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
+}
+
+/* 모바일에서는 background-attachment: fixed 가 스크롤을 툭툭 끊기게 만들어서 scroll 로 바꿉니다 */
+@media (max-width: 900px) {
+  body { background-attachment: scroll; }
 }
 
 img, canvas { display: block; max-width: 100%; }
@@ -396,7 +401,7 @@ a { color: var(--rose); text-underline-offset: 3px; }
   transition: transform .08s ease, box-shadow .08s ease;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  touch-action: manipulation;
 }
 .ctrl-btn:active, .ctrl-btn.pressed {
   transform: translateY(4px);

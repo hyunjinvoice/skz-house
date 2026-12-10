@@ -30,7 +30,7 @@ body{
     radial-gradient(1200px 760px at 50% -12%, #4a3168 0%, rgba(74,49,104,0) 62%),
     radial-gradient(900px 700px at 82% 12%, rgba(255,168,196,.16) 0%, rgba(255,168,196,0) 60%),
     linear-gradient(170deg, var(--night-1) 0%, var(--night-2) 46%, #2a1a3c 74%, #3a2340 100%);
-  overflow-x:hidden;
+  overflow-x: clip;
 }
 img{display:block;max-width:100%}
 button{font-family:inherit}
