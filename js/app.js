@@ -9,6 +9,18 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const P = CFG.poster;
 
+  /* ── 공유 저장소 (Supabase) ─────────────────────────────
+     관리자(3311)가 켠 방 상태를 서버(house_state)에서 읽어 모든 방문자 화면에 똑같이 보여 줍니다.
+     공유 저장소를 쓰는 동안에는 이 브라우저에 열림 상태를 저장하지 않아,
+     계속 다시 들어와도 항상 서버의 최신 상태만 보입니다. (방문 스탬프만 브라우저에 남김) */
+  const REMOTE = Object.assign({
+    url: '', key: '', table: 'house_state', rpc: 'house_set_state', pollMs: 20000
+  }, CFG.remote || {});
+  const remoteReady = !!(REMOTE.url && REMOTE.key);
+  let remoteLive = false;      /* 서버에서 상태를 읽어 왔는지 */
+  let remoteErr = '';
+  let pushTimer = 0, pollTimer = 0, holdUntil = 0;
+
   /* ── 날짜 도우미 (한국 시간 기준) ─────────────────── */
   function kstYmd(d) {
     const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -45,6 +57,8 @@
   let state = load();
 
   function load() {
+    /* 공유 저장소 모드: 브라우저에 저장된 옛 상태를 쓰지 않고 항상 서버 값을 기다립니다 */
+    if (remoteReady) return { mode: DEF.mode, opened: [], allowPreview: !!DEF.allowPreview };
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return { mode: DEF.mode, opened: (DEF.opened || []).slice(), allowPreview: !!DEF.allowPreview };
@@ -59,20 +73,10 @@
     }
   }
   function save() {
+    if (remoteReady) return;      /* 공유 저장소가 기준 — 브라우저에 굳어 남는 값이 없도록 */
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
   function byId(id) { return CFG.members.find((m) => m.id === id); }
-
-  /* ── 공유 저장소 (Supabase) ─────────────────────────────
-     관리자(3311)가 켠 방 상태를 서버에 저장해 모든 방문자 화면에 똑같이 보여 줍니다.
-     서버에 닿지 않으면 지금처럼 이 브라우저(localStorage)에 저장된 상태로 동작합니다. */
-  const REMOTE = Object.assign({
-    url: '', key: '', table: 'house_state', rpc: 'house_set_state', pollMs: 20000
-  }, CFG.remote || {});
-  const remoteReady = !!(REMOTE.url && REMOTE.key);
-  let remoteLive = false;      /* 서버에서 상태를 읽어 왔는지 */
-  let remoteErr = '';
-  let pushTimer = 0, pollTimer = 0, holdUntil = 0;
 
   function remoteHeaders() {
     /* sb_publishable_… 키는 apikey 헤더만으로 인증됩니다 (Authorization 을 붙이면 401) */
@@ -116,7 +120,9 @@
   /* 서버에서 지금 상태 읽기 */
   function pullRemote() {
     if (!remoteReady) { syncNote(); return Promise.resolve(null); }
-    const url = remoteRoot() + '/rest/v1/' + REMOTE.table + '?id=eq.1&select=id,mode,opened,allow_preview,updated_at';
+    /* 브라우저·중간 프록시 캐시를 타지 않도록 매번 다른 주소로 요청합니다 */
+    const url = remoteRoot() + '/rest/v1/' + REMOTE.table +
+      '?id=eq.1&select=id,mode,opened,allow_preview,updated_at&_ts=' + Date.now();
     return fetch(url, { headers: remoteHeaders(), cache: 'no-store' })
       .then((res) => res.text().then((txt) => {
         if (!res.ok) throw new Error('GET ' + res.status + ' ' + String(txt).slice(0, 140));
