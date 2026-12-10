@@ -275,6 +275,8 @@
       '.skz-langpick button[aria-pressed="true"]{background:#2a1640;border-color:#2a1640;color:#fff}',
       '.skz-langpick button:hover{border-color:#2a1640}',
       noBar ? '' : 'body{padding-top:var(--skz-bar-h)}',
+      /* 해시(#메뉴)로 이동하거나 scrollIntoView 할 때도 바 높이만큼 여백을 두고 내려옵니다 */
+      'html{scroll-padding-top:calc(var(--skz-bar-h) + 8px)}',
       '@media (max-width:520px){.skz-langbar{height:var(--skz-bar-h)}',
         '.skz-langbar button{padding:0 8px;font-size:10.5px;min-width:29px;height:28px}}',
       '@media print{.skz-langbar{display:none}}',
@@ -386,6 +388,18 @@
     window.prompt = function (msg, def) { return p.call(window, t(msg), def); };
   }
 
+  /* 해시(#cake·#game 등)로 바로 들어왔을 때, 그 화면이 상단 언어 바 뒤로 숨지 않게
+     한 번만 살짝 내려 줍니다. (앱이 자기 스크롤을 마친 뒤 실행) */
+  function alignHashTarget() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id || id === 'admin') return;
+    var el = document.getElementById(id) || document.getElementById('view-' + id);
+    if (!el) return;
+    var barH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--skz-bar-h')) || 36;
+    var top = el.getBoundingClientRect().top;
+    if (top < barH - 2) window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + top - barH));
+  }
+
   /* ── 시작 ──────────────────────────────────────────────── */
   function init() {
     base = scriptBase();
@@ -399,6 +413,11 @@
     mountPicker();
     syncBar();
     applyTitle();
+    setTimeout(alignHashTarget, 700);
+    window.addEventListener('hashchange', function () {
+      setTimeout(alignHashTarget, 80);
+      setTimeout(alignHashTarget, 600);
+    });
     load(lang || 'ko').then(function () {
       apply();
       syncPicker();

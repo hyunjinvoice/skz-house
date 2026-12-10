@@ -350,7 +350,7 @@
       z.seqOk = true;
       HD.data.save();
       HD.audio.play('unlock');
-      ui.toast('벽화의 이야기 순서를 맞췄어요!');
+      ui.toast('석판의 수수께끼를 맞췄어요!');
       if (board) board.classList.add('order-ok');
       renderBoard(root);
       maybeOpen(root);
@@ -366,7 +366,7 @@
       return;
     }
     HD.audio.play('wrong');
-    ui.toast('이야기 순서와 달라요 — 석판을 다시 봐요');
+    ui.toast('수수께끼와 달라요 — 석판을 다시 봐요');
     if (board) {
       board.classList.add('wrong');
       board.querySelectorAll('.mb-slot').forEach((n) => n.classList.add('shake'));
