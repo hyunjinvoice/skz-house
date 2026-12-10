@@ -35,7 +35,7 @@ window.LK = window.LK || {};
       S.Reports.add({ type: 'wall', targetId: g.id, label: g.name + ' · ' + g.text.slice(0, 30), reason: '방명록 신고' });
       LK.App.toast('신고를 접수했어요. 관리자가 확인할게요.');
     }));
-    if (window.SKZGB) SKZGB.attach(box, { store: S.Guest, after: render, toast: LK.App.toast, maxLen: CFG.LIMITS.WALL });
+    if (window.SKZGB) SKZGB.attach(box, { store: S.Guest, after: render, toast: LK.App.toast, maxLen: CFG.LIMITS.WALL, allow: () => !window.SKZDB || SKZDB.canEditGuest() });
   }
 
   function submit(e) {

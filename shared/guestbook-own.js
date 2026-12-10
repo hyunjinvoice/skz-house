@@ -72,9 +72,11 @@
   }
 
   /* ── 렌더된 방명록에 수정/삭제 버튼 붙이기 ──────────────────
-     opts: { store, after, toast, maxLen }                        */
+     opts: { store, after, toast, maxLen, allow }                  */
   function attach(box, opts) {
     if (!box || !opts || !opts.store) return;
+    /* 공유 서버 모드에서 서버가 수정·삭제를 아직 허용하지 않으면 버튼을 붙이지 않는다 */
+    if (opts.allow && !opts.allow()) return;
     injectStyle();
     var store = opts.store;
     var after = opts.after || function () {};
@@ -103,7 +105,15 @@
       edit.addEventListener('click', function () { startEdit(card, id); });
       del.addEventListener('click', function () {
         if (!confirm('정말 삭제할까요?\n삭제한 글은 되돌릴 수 없어요.')) return;
-        store.del(id);
+        var res = store.del(id);
+        /* 서버 저장(비동기)이면 서버 응답을 받고 나서 화면을 갱신한다 */
+        if (res && typeof res.then === 'function') {
+          res.then(function (r) {
+            if (r && r.ok === false) return;      /* 실패 안내는 저장소가 띄웁니다 */
+            forget(id); after(); toast('글을 삭제했어요.');
+          });
+          return;
+        }
         forget(id);
         after();
         toast('글을 삭제했어요.');
@@ -147,12 +157,20 @@
       save.addEventListener('click', function () {
         var v = ta.value.trim();
         if (!v) { ta.focus(); toast('내용을 적어 주세요.'); return; }
-        if (store.update) store.update(id, v);
+        var res = null;
+        if (store.update) res = store.update(id, v);
         else {
           var arr = store.all().map(function (g) {
             return String(g.id) === String(id) ? Object.assign({}, g, { text: v }) : g;
           });
-          if (store.save) store.save(arr);
+          if (store.save) res = store.save(arr);
+        }
+        if (res && typeof res.then === 'function') {
+          res.then(function (r) {
+            if (r && r.ok === false) return;      /* 실패 안내는 저장소가 띄웁니다 */
+            close(); after(); toast('글을 수정했어요.');
+          });
+          return;
         }
         close();
         after();

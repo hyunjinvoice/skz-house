@@ -621,7 +621,7 @@ begin
   for i in 1..4 loop
     v_nonce := v_nonce || substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1);
   end loop;
-  v_code := 'TOKEN-' || substr(v_device from 7) || '-' || v_tokens || '-' || v_nonce || '-' ||
+  v_code := 'TOKEN-' || substr(v_device, 7) || '-' || v_tokens || '-' || v_nonce || '-' ||
             upper(substr(encode(sha256(convert_to('PICK0320|' || v_device || ':' || v_tokens || ':' || v_nonce,'UTF8')), 'hex'), 1, 4));
   insert into pick_token_codes (code, device_code, tokens) values (v_code, v_device, v_tokens);
   return jsonb_build_object('ok', true, 'code', v_code, 'device', v_device, 'tokens', v_tokens);

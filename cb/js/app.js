@@ -239,7 +239,22 @@ window.IN = window.IN || {};
   }
 
   /* ── 초기화 ──────────────────────────────────────────── */
+  /* 공유 서버(Supabase)의 글이 바뀌면 화면을 다시 그립니다 */
+  function dataChanged() {
+    try { V.renderAll(); } catch (e) { console.warn(e); }
+    try { IN.Wall.render(); } catch (e) { console.warn(e); }
+    try { if (IN.Zone) IN.Zone.render(); } catch (e) { console.warn(e); }
+    try {
+      const m = el('adminModal');
+      if (m && !m.hidden && IN.Admin) IN.Admin.renderTab();
+    } catch (e) { console.warn(e); }
+  }
+
+
   function init() {
+    /* 공유 저장소(Supabase) 연결 — 방문자끼리 글을 나눕니다 (shared/db.js) */
+    if (window.SKZDB) SKZDB.boot({ room: 'cb', store: S, cfg: CFG, onChange: dataChanged });
+
     setDday();
     V.init();
     IN.Wall.init();
