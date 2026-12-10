@@ -479,7 +479,8 @@
     if (!Array.isArray(likedRaw)) likedRaw = [];
     const likedSet = new Set(likedRaw.map(String));
     const likeCounts = readJSON(LS_LIKES, {}) || {};
-    const sig = entries.map((e) => e.id).join(',');
+    /* 수정된 글도 다시 그리도록 id 뿐 아니라 내용도 서명에 넣어요 */
+    const sig = entries.map((e) => [e.id, e.name, e.message, e.created_at].join('|')).join(',');
     if (sig === lastWallSig) return;
     lastWallSig = sig;
 
@@ -505,9 +506,79 @@
             <span class="n-heart" aria-hidden="true">${liked ? '♥' : '♡'}</span><b class="n-like-n">${n}</b>
           </button>
           <button class="n-report" type="button" data-report="gb" data-id="${esc(id)}" data-name="${esc(e.name || '익명의 스테이')}" aria-label="이 메시지 신고">🚨 신고</button>
+          ${mine.has(String(id)) ? `<button class="n-own" type="button" data-gb-edit="${esc(id)}" aria-label="내 글 수정">✏️ 수정</button>
+          <button class="n-own n-own-del" type="button" data-gb-del="${esc(id)}" aria-label="내 글 삭제">🗑 삭제</button>` : ''}
         </div>
       </article>`;
     }).join('');
+  }
+
+  /* ── 내가 쓴 방명록 글 수정 / 삭제 ─────────────────────── */
+  function gbToast(msg, kind) {
+    if (window.PickApp && window.PickApp.toast) window.PickApp.toast(msg, kind || 'good');
+  }
+
+  function startEntryEdit(btn) {
+    const id = btn && btn.dataset ? btn.dataset.gbEdit : '';
+    const card = btn.closest('article') || btn.closest('.note-card');
+    if (!id || !card) return;
+    if (card.querySelector('.gb-edit')) return;
+    const textEl = card.querySelector('.n-text');
+    if (!textEl) return;
+    if (window.SKZGB && window.SKZGB.injectStyle) window.SKZGB.injectStyle();
+
+    const before = textEl.textContent;
+    const ta = document.createElement('textarea');
+    ta.className = 'gb-edit';
+    ta.maxLength = 140;
+    ta.value = before;
+    const acts = document.createElement('div');
+    acts.className = 'gb-edit-acts';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'gb-save'; save.textContent = '저장';
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'gb-cancel'; cancel.textContent = '취소';
+    acts.appendChild(save); acts.appendChild(cancel);
+
+    textEl.style.display = 'none';
+    textEl.parentNode.insertBefore(ta, textEl.nextSibling);
+    ta.parentNode.insertBefore(acts, ta.nextSibling);
+    ta.focus();
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+
+    function close() { ta.remove(); acts.remove(); textEl.style.display = ''; }
+    cancel.addEventListener('click', close);
+    save.addEventListener('click', async function () {
+      const v = ta.value.trim();
+      if (!v) { ta.focus(); gbToast('내용을 적어 주세요.', 'warn'); return; }
+      save.disabled = true;
+      const res = await window.PickStore.editEntry(id, v);
+      save.disabled = false;
+      if (!res || !res.ok) {
+        gbToast(res && res.error === 'not_mine' ? '내가 쓴 글만 수정할 수 있어요.' : '수정이 안 됐어요. 잠시 뒤 다시 해 주세요.', 'warn');
+        return;
+      }
+      close();
+      gbToast('글을 수정했어요.');
+    });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save.click();
+    });
+  }
+
+  async function removeEntry(btn) {
+    const id = btn && btn.dataset ? btn.dataset.gbDel : '';
+    if (!id) return;
+    if (!confirm('정말 삭제할까요?\n삭제한 글은 되돌릴 수 없어요.')) return;
+    btn.disabled = true;
+    const res = await window.PickStore.deleteEntry(id);
+    if (!res || !res.ok) {
+      btn.disabled = false;
+      gbToast(res && res.error === 'not_mine' ? '내가 쓴 글만 삭제할 수 있어요.' : '삭제가 안 됐어요. 잠시 뒤 다시 해 주세요.', 'warn');
+      return;
+    }
+    gbToast('글을 삭제했어요.');
   }
 
   /* ── 하트 토글 (내가 누른 메시지 ID · 좋아요 수를 브라우저에 저장) ── */
@@ -778,6 +849,10 @@
         if (window.PickReports) window.PickReports.open({ type: 'gb', id: rep.dataset.id, name: rep.dataset.name, from: '축하메세지 (방명록)' });
         return;
       }
+      const edit = ev.target.closest('[data-gb-edit]');
+      if (edit) { startEntryEdit(edit); return; }
+      const del = ev.target.closest('[data-gb-del]');
+      if (del) { removeEntry(del); return; }
       const btn = ev.target.closest('[data-like]');
       if (btn) toggleLike(btn);
     });

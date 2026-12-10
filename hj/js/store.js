@@ -275,6 +275,33 @@
       return { ok: true, tokens: g.tokens, todayCount: g.todayCount, limit: limit, entry: entry };
     },
 
+    /* ── 내가 쓴 글 수정 / 삭제 (로컬 데모 모드) ─────────────── */
+    _isMine(id) {
+      return readJSON(LS_MY_ENTRIES, []).map(String).indexOf(String(id)) >= 0;
+    },
+    async editEntry(id, message) {
+      const clean = String(message || '').trim();
+      if (!clean) return { ok: false, error: 'empty_message' };
+      if (clean.length > 140) return { ok: false, error: 'too_long' };
+      if (!this._isMine(id)) return { ok: false, error: 'not_mine' };
+      const s = this._read();
+      const e = (s.entries || []).find(function (x) { return String(x.id) === String(id); });
+      if (!e) return { ok: false, error: 'not_found' };
+      e.message = clean;
+      e.edited_at = new Date().toISOString();
+      this._write(s);
+      return { ok: true, entry: e };
+    },
+    async deleteEntry(id) {
+      if (!this._isMine(id)) return { ok: false, error: 'not_mine' };
+      const s = this._read();
+      const before = (s.entries || []).length;
+      s.entries = (s.entries || []).filter(function (x) { return String(x.id) !== String(id); });
+      this._write(s);
+      writeJSON(LS_MY_ENTRIES, readJSON(LS_MY_ENTRIES, []).filter(function (x) { return String(x) !== String(id); }));
+      return { ok: true, deleted: before - s.entries.length };
+    },
+
     async draw(rank) {
       const s = this._read();
       const g = this._guest(s);
@@ -494,12 +521,38 @@
           todayCount: (res && res.today_count) || 0
         };
       }
+      /* 내가 쓴 글 id 를 남겨 두면 그 글에만 수정·삭제 버튼이 붙어요 */
+      if (res.entry_id) {
+        const mineIds = readJSON(LS_MY_ENTRIES, []);
+        mineIds.unshift(String(res.entry_id));
+        writeJSON(LS_MY_ENTRIES, mineIds.slice(0, 300));
+      }
       return {
         ok: true,
         tokens: res.tokens,
         todayCount: res.today_count,
-        limit: res.limit || CFG.DAILY_LIMIT
+        limit: res.limit || CFG.DAILY_LIMIT,
+        entry_id: res.entry_id || null
       };
+    },
+
+    /* ── 내가 쓴 글 수정 / 삭제 (Supabase 모드 · guest_id 로 소유 확인) ── */
+    async editEntry(id, message) {
+      const clean = String(message || '').trim();
+      if (!clean) return { ok: false, error: 'empty_message' };
+      const res = await this.rpc('pick_guestbook_edit', {
+        p_guest_id: this.guest(), p_entry_id: id, p_message: clean
+      });
+      return res || { ok: false, error: 'server' };
+    },
+    async deleteEntry(id) {
+      const res = await this.rpc('pick_guestbook_delete', {
+        p_guest_id: this.guest(), p_entry_id: id
+      });
+      if (res && res.ok) {
+        writeJSON(LS_MY_ENTRIES, readJSON(LS_MY_ENTRIES, []).filter(function (x) { return String(x) !== String(id); }));
+      }
+      return res || { ok: false, error: 'server' };
     },
 
     async draw(rank) {
@@ -688,6 +741,18 @@
       const res = await this._impl().submitEntry(name, message, font);
       if (res.ok) await this.refresh();
       return res;
+    },
+
+    async editEntry(id, message) {
+      const res = await this._impl().editEntry(id, message);
+      if (res && res.ok) await this.refresh();
+      return res || { ok: false, error: 'server' };
+    },
+
+    async deleteEntry(id) {
+      const res = await this._impl().deleteEntry(id);
+      if (res && res.ok) await this.refresh();
+      return res || { ok: false, error: 'server' };
     },
 
     async draw(rank) {

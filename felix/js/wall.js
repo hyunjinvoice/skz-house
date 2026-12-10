@@ -34,6 +34,7 @@ window.IN = window.IN || {};
       S.Reports.add({ type: 'wall', targetId: g.id, label: g.name + ' · ' + g.text.slice(0, 30), reason: '방명록 신고' });
       IN.App.toast('신고를 접수했어요. 관리자가 확인할게요.');
     }));
+    if (window.SKZGB) SKZGB.attach(box, { store: S.Guest, after: render, toast: IN.App.toast, maxLen: CFG.LIMITS.WALL });
   }
 
   function submit(e) {
@@ -41,7 +42,8 @@ window.IN = window.IN || {};
     const name = el('gbName').value.trim();
     const text = el('gbMsg').value.trim();
     if (!name || !text) { IN.App.toast('닉네임과 메시지를 모두 적어 주세요.'); return; }
-    S.Guest.add(name.slice(0, CFG.LIMITS.NAME), text.slice(0, CFG.LIMITS.WALL));
+    const added = S.Guest.add(name.slice(0, CFG.LIMITS.NAME), text.slice(0, CFG.LIMITS.WALL));
+    if (window.SKZGB && added && added.id) SKZGB.remember(added.id);
     el('gbMsg').value = '';
     el('msgLen').textContent = '0';
     render();

@@ -204,6 +204,8 @@ window.LK = window.LK || {};
       list.unshift(item);
       write(K.guest, list);
       return item;
+    },    update(id, text) {
+      write(K.guest, Guest.all().map((g) => (g.id === id ? Object.assign({}, g, { text: String(text || '').slice(0, 400), editedAt: new Date().toISOString() }) : g)));
     },
     del(id) { write(K.guest, Guest.all().filter((g) => g.id !== id)); },
     delMany(ids) { write(K.guest, Guest.all().filter((g) => ids.indexOf(g.id) < 0)); },

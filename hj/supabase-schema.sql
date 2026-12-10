@@ -52,6 +52,7 @@ create table if not exists public.pick_entries (
 );
 create index if not exists pick_entries_created_idx on public.pick_entries (created_at desc);
 create index if not exists pick_entries_guest_idx on public.pick_entries (guest_id, created_at desc);
+alter table public.pick_entries add column if not exists edited_at timestamptz;
 
 -- ── 당첨 기록 ───────────────────────────────────────────────────────────────
 create table if not exists public.pick_wins (
@@ -136,6 +137,7 @@ declare
   v_count int;
   v_name text;
   v_msg text;
+  v_entry_id uuid;
 begin
   if p_guest_id is null or length(p_guest_id) < 8 then
     return jsonb_build_object('ok', false, 'error', 'bad_guest');
@@ -168,7 +170,8 @@ begin
   end if;
 
   insert into pick_entries (guest_id, name, message, round)
-  values (p_guest_id, v_name, v_msg, coalesce(v_state.round, 1));
+  values (p_guest_id, v_name, v_msg, coalesce(v_state.round, 1))
+  returning id into v_entry_id;
 
   update pick_guests
      set tokens = tokens + 1,
@@ -182,7 +185,8 @@ begin
     'ok', true,
     'tokens', v_guest.tokens,
     'today_count', v_guest.today_count,
-    'limit', v_limit
+    'limit', v_limit,
+    'entry_id', v_entry_id
   );
 end $$;
 
@@ -705,3 +709,82 @@ grant execute on function public.pick_device_register(text, text) to anon, authe
 grant execute on function public.pick_redeem_code(text, text) to anon, authenticated;
 grant execute on function public.pick_admin_issue_code(text, text, int) to anon, authenticated;
 grant execute on function public.pick_admin_grant_device(text, text, int) to anon, authenticated;
+
+-- ============================================================================
+--  ✏️ 방명록: 내가 쓴 글 수정 / 삭제 (guest_id 로 소유 확인)
+--     · 사이트에 로그인이 없어서, 브라우저가 만든 guest_id 를 신분증처럼 씁니다.
+--     · 내가 쓴 방명록 카드에만 [수정] [삭제] 버튼이 보이고, 이 함수들이
+--       guest_id 가 같은 글인지 확인한 뒤에만 고치거나 지웁니다.
+-- ============================================================================
+create or replace function public.pick_guestbook_edit(p_guest_id text, p_entry_id uuid, p_message text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_msg text;
+  v_row public.pick_entries;
+begin
+  if p_guest_id is null or length(p_guest_id) < 8 then
+    return jsonb_build_object('ok', false, 'error', 'bad_guest');
+  end if;
+  if p_entry_id is null then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+
+  v_msg := btrim(coalesce(p_message, ''));
+  if v_msg = '' then
+    return jsonb_build_object('ok', false, 'error', 'empty_message');
+  end if;
+  if length(v_msg) > 140 then
+    v_msg := left(v_msg, 140);
+  end if;
+
+  update pick_entries
+     set message = v_msg,
+         edited_at = now()
+   where id = p_entry_id
+     and guest_id = p_guest_id
+  returning * into v_row;
+
+  if v_row.id is null then
+    return jsonb_build_object('ok', false, 'error', 'not_mine');
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'entry', jsonb_build_object(
+      'id', v_row.id, 'message', v_row.message,
+      'created_at', v_row.created_at, 'edited_at', v_row.edited_at
+    )
+  );
+end $$;
+
+create or replace function public.pick_guestbook_delete(p_guest_id text, p_entry_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_id uuid;
+begin
+  if p_guest_id is null or length(p_guest_id) < 8 then
+    return jsonb_build_object('ok', false, 'error', 'bad_guest');
+  end if;
+
+  delete from pick_entries
+   where id = p_entry_id
+     and guest_id = p_guest_id
+  returning id into v_id;
+
+  if v_id is null then
+    return jsonb_build_object('ok', false, 'error', 'not_mine');
+  end if;
+
+  return jsonb_build_object('ok', true, 'deleted', 1);
+end $$;
+
+grant execute on function public.pick_guestbook_edit(text, uuid, text) to anon, authenticated;
+grant execute on function public.pick_guestbook_delete(text, uuid) to anon, authenticated;
