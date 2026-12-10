@@ -43,7 +43,8 @@
     cfg: null, store: null, orig: null, onChange: null,
     url: '', key: '',
     caps: {},                 /* 추가 SQL(extras) 로 켜지는 기능들 */
-    started: false, loading: null, lastSnap: '', pollTimer: 0, busy: 0, imgMap: {}, imgMapKey: ''
+    started: false, loading: null, lastSnap: '', pollTimer: 0, busy: 0, imgMap: {}, imgMapKey: '',
+    lastError: ''
   };
 
   /* ── 작은 도구들 ──────────────────────────────────────── */
@@ -351,6 +352,17 @@
     }
     if (!jobs.length) return Promise.resolve(false);
     return Promise.all(jobs).then(function () { return true; });
+  }
+
+  /* 서버가 잠깐 튕길 때(네트워크 오류·일시 429) 한 번은 다시 시도합니다 */
+  function loadWithRetry(attempt) {
+    return loadAll({ force: true }).catch(function (err) {
+      R.lastError = String((err && err.message) || err || '');
+      if (attempt < 1) {
+        return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return loadWithRetry(attempt + 1); });
+      }
+      throw err;
+    });
   }
 
   /* ── 화면 새로 그리기 ─────────────────────────────────── */
@@ -766,7 +778,7 @@
     R.ready = rpc(R.t + '_skz_caps', {}).then(function (caps) {
       R.caps = caps && typeof caps === 'object' ? caps : {};
     }).catch(function () { R.caps = {}; }).then(function () {
-      return loadAll({ force: true });
+      return loadWithRetry(0);
     }).then(function () {
       R.mode = 'supabase';
       return loadAdminLists();
@@ -776,6 +788,7 @@
       return 'supabase';
     }).catch(function (err) {
       R.mode = 'local';
+      R.lastError = String((err && err.message) || err || '');
       warn('공유 서버에 연결하지 못해 이 브라우저에만 저장하는 모드로 실행합니다.', err);
       try { toast('공유 서버에 연결하지 못해 이 브라우저에만 저장되는 모드예요.'); } catch (e) { /* 무시 */ }
       return 'local';
@@ -811,6 +824,7 @@
     caps: function () { return Object.assign({}, R.caps); },
     canEditGuest: function () { return !on() || !!R.caps.guest_edit; },
     canManageShare: function () { return !on() || !!R.caps.share_admin; },
+    lastError: function () { return R.lastError || ''; },
     ready: function () { return R.ready || Promise.resolve(R.mode); }
   };
 })();
