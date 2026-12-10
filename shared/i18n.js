@@ -90,6 +90,11 @@
     readyPromise = fetchJson(base + 'lang/common.' + l + '.json').then(function (d) {
       if (d) Object.keys(d).forEach(function (k) { dict[k] = d[k]; });
       buildPatterns();
+      /* 언어를 오갈 때도 쓸 수 있게 번역문 → 원문 표를 계속 쌓아 둡니다 */
+      Object.keys(dict).forEach(function (k) {
+        var v = dict[k];
+        if (typeof v === 'string' && v) rev[norm(v)] = k;
+      });
       apply();
     });
     return readyPromise;
@@ -120,6 +125,12 @@
 
   /* ── DOM 적용 ──────────────────────────────────────────── */
   var orig = new WeakMap();   /* TextNode → 원문 */
+  var rev = Object.create(null);   /* 번역문 → 원문 (앱이 번역된 글자를 다시 복사해 그릴 때 대비) */
+
+  function sourceOf(text) {
+    var k = norm(text);
+    return rev[k] != null ? rev[k] : text;
+  }
 
   var ATTR_SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
 
@@ -147,8 +158,10 @@
     if (!raw || !raw.trim()) return;
     /* 번역은 항상 «처음 한국어 원문»을 기준으로 합니다.
        (EN → JA 처럼 언어를 바꿔도 영어 문장을 다시 일본어로 찾는 일이 없도록) */
-    if (!orig.has(node)) orig.set(node, raw);
+    if (!orig.has(node)) orig.set(node, sourceOf(raw));
     var src = orig.get(node);
+    /* 예전에 번역문을 원문으로 잘못 기억한 경우 되돌리기 */
+    if (lang !== 'ko' && rev[norm(src)] != null) src = rev[norm(src)];
     var out = (lang && lang !== 'ko') ? t(src) : src;
     if (out === raw) return;
     /* 문장이 인라인 태그로 잘린 경우 앞뒤 공백을 유지해야 단어가 붙지 않아요 */
@@ -167,7 +180,7 @@
       if (!v || !v.trim()) return;
       var store = orig.get(el);
       if (!store) { store = {}; orig.set(el, store); }
-      if (!(a in store)) store[a] = v;
+      if (!(a in store)) store[a] = sourceOf(v);
       var src = store[a];
       var out = lang && lang !== 'ko' ? t(src) : src;
       if (el.getAttribute(a) !== out) el.setAttribute(a, out);
