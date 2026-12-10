@@ -120,9 +120,10 @@
   /* 서버에서 지금 상태 읽기 */
   function pullRemote() {
     if (!remoteReady) { syncNote(); return Promise.resolve(null); }
-    /* 브라우저·중간 프록시 캐시를 타지 않도록 매번 다른 주소로 요청합니다 */
+    /* 브라우저·중간 캐시를 타지 않게 cache: 'no-store' 로 요청합니다.
+       (PostgREST 는 모르는 쿼리 파라미터를 필터로 읽어 400 을 내므로 _ts 파라미터는 쓸 수 없습니다) */
     const url = remoteRoot() + '/rest/v1/' + REMOTE.table +
-      '?id=eq.1&select=id,mode,opened,allow_preview,updated_at&_ts=' + Date.now();
+      '?id=eq.1&select=id,mode,opened,allow_preview,updated_at';
     return fetch(url, { headers: remoteHeaders(), cache: 'no-store' })
       .then((res) => res.text().then((txt) => {
         if (!res.ok) throw new Error('GET ' + res.status + ' ' + String(txt).slice(0, 140));
@@ -196,6 +197,8 @@
   function startSync() {
     syncNote();
     if (!remoteReady) return;
+    /* 예전 버전이 이 브라우저에 남겨 둔 열림 상태가 있으면 지웁니다 (방문 스탬프는 그대로) */
+    try { localStorage.removeItem(KEY); } catch (e) {}
     pullRemote();
     if (pollTimer) return;
     pollTimer = setInterval(() => {
