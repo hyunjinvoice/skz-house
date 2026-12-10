@@ -462,3 +462,23 @@ artworks: [
 6. **메뉴·뒤로가기** — 전체 메뉴 버튼을 핑크 그라데이션·배지 스타일로 확대. 각 화면에 `← 뒤로가기` 추가, 브라우저/모바일 뒤로가기(popstate)와 `Backspace`(글씨 입력 중 제외)로 직전 화면·허브 이동.
 7. **참여상 랜덤 미디어(영상 + 이미지)** — 관리자 `🎬 참여상 미디어` 탭에서 영상(MP4·WebM·MOV)과 이미지(JPG·PNG·GIF·WEBP)를 합쳐 최대 10개 등록. 참여상 결과에서 랜덤 1개가 나오고, 영상은 소리 켜짐(`muted=false`)으로 자동 재생, 이미지는 크게 보여 주고 `⤓ 이미지 저장하기` 제공. 미디어는 IndexedDB(`pick0320.rank0videos.v1`)에 Blob 으로 보관하며 0개일 때는 안내 문구만 표시.
 8. **기기별 토큰 지급** — 브라우저마다 `P0320-XXXX` 기기 ID 자동 발급(토큰 창에서 복사). 관리자 `🎟️ 토큰 지급` 탭에서 [기기 ID + 수량]으로 **1회용 서명 충전 코드** 발급, 사용자는 `🎟️ 코드 입력`에 넣어 충전(기기 불일치·재사용 차단). 내 기기 즉시 충전 테스트도 제공. 정식 오픈(Supabase)용 `pick_devices`·`pick_token_codes`·`pick_token_grants` 테이블과 `pick_admin_grant_device`·`pick_redeem_code` 함수를 `supabase-schema.sql` 에 추가.
+
+## 2026-12-10 · 방명록 «내가 쓴 글» 수정·삭제 (Supabase)
+
+방명록에 남긴 내 글을 스스로 수정하거나 삭제할 수 있게 되었습니다.
+사이트에 로그인이 없어서, 브라우저가 만든 `guest_id`를 신분증처럼 씁니다.
+
+**Supabase SQL Editor 에서 아래를 한 번 실행해 주세요.**
+(`supabase-schema.sql` 아래쪽에 같은 내용이 들어 있습니다. 전체를 다시 실행해도 안전합니다.)
+
+```sql
+alter table public.pick_entries add column if not exists edited_at timestamptz;
+
+create or replace function public.pick_guestbook_edit(p_guest_id text, p_entry_id uuid, p_message text) ...
+create or replace function public.pick_guestbook_delete(p_guest_id text, p_entry_id uuid) ...
+grant execute on function public.pick_guestbook_edit(text, uuid, text) to anon, authenticated;
+grant execute on function public.pick_guestbook_delete(text, uuid) to anon, authenticated;
+```
+
+또한 `pick_give_token` 이 글을 남길 때 `entry_id` 를 함께 돌려주도록 바뀌었습니다.
+이 함수를 다시 만들어 주셔야 방금 쓴 글에 [수정]·[삭제] 버튼이 붙습니다.

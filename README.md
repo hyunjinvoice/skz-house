@@ -27,3 +27,10 @@
 - Jekyll 처리를 끄기 위해 `.nojekyll`을 두었습니다.
 
 made by hyunjinvoice · IG `hyunjinvoice`
+
+## 다국어 (KO · EN · JA · ZH)
+
+- 모든 페이지가 `shared/i18n.js` 하나를 씁니다. 선택 언어는 `localStorage('skz_house_lang')`에 저장됩니다.
+- 사전: `shared/lang/common.<lang>.json` (한국어 원문 → 번역)
+- 방 입장 초대장 안에서 언어를 먼저 고르고, 이후에는 화면 오른쪽 위 KO/EN/JA/ZH 버튼으로 바꿉니다.
+- 게임 iframe(`*/game/`)도 같은 사전을 씁니다.
