@@ -7,9 +7,20 @@
   const el = U.el;
   const $ = (id) => document.getElementById(id);
 
-  const ORDER = ['sun', 'tree', 'water', 'moon'];
+  /* 정답 순서 — 석판 수수께끼를 읽어야만 알 수 있는, 직관적이지 않은 순서 */
+  const ORDER = ['water', 'moon', 'sun', 'tree'];
+  /* 화면에 놓이는 벽화 카드 순서는 정답과 다르게 섞어 둡니다 */
+  const CARD_ORDER = ['tree', 'sun', 'moon', 'water'];
   const NAME = { sun: '해', tree: '생명의 나무', water: '맑은 물', moon: '고요한 달' };
   const SHORT = { sun: '해', tree: '나무', water: '물', moon: '달' };
+  /* 석판 수수께끼 — ORDER 와 1:1로 대응하지만 이름을 직접 말하지 않아요.
+     그림 속 단서(별 4개 · 불꽃 8갈래 · 열매 3개)를 세면 풀립니다. */
+  const RIDDLE = [
+    '① 소리 없이 굽이치며 대지를 적시는 맑은 흐름이 깨어나고',
+    '② 그 위로 고요한 어둠 속에 네 개의 별을 품은 은빛 조각이 떠오른다',
+    '③ 밤이 걷히면 여덟 갈래 불꽃 같은 황금빛 눈이 하늘을 비추고',
+    '④ 마지막으로 그 빛을 머금은 세 개의 황금 열매가 초록 가지 끝에 맺힌다',
+  ];
 
   const LAYOUT = {
     tall: { statues: { jiniret: [150, 1180], puppym: [850, 1180] } },
@@ -137,13 +148,13 @@
         <button class="mb-read" id="mbRead" type="button">🔍 석판 크게 읽기</button>
       </div>
 
-      <button class="mb-stele" id="mbStele" type="button" aria-label="고대 석판 — 벽화 이야기 읽기">
-        <span class="mb-stele-cap">고대 석판 · 벽화가 말하는 이야기</span>
-        <p class="mb-stele-text">해가 뜨면 <b>나무</b>가 자라고,<br /><b>맑은 물</b>이 흘러 <b>달빛</b>을 비춘다</p>
+      <button class="mb-stele" id="mbStele" type="button" aria-label="고대 석판 — 벽화 수수께끼 읽기">
+        <span class="mb-stele-cap">고대 석판 · 벽화가 말하는 수수께끼</span>
+        <p class="mb-stele-text">${RIDDLE.join('<br />')}</p>
         <span class="mb-stele-order">
-          <i>${sym('sun')}</i><em>→</em><i>${sym('tree')}</i><em>→</em><i>${sym('water')}</i><em>→</em><i>${sym('moon')}</i>
+          <i class="mb-stele-q">1 · ?</i><i class="mb-stele-q">2 · ?</i><i class="mb-stele-q">3 · ?</i><i class="mb-stele-q">4 · ?</i>
         </span>
-        <span class="mb-stele-foot">벽화 4장을 이 순서대로 1~4번 자리에 놓아요</span>
+        <span class="mb-stele-foot">수수께끼를 풀어 벽화 4장을 1~4번 자리에 놓아요</span>
       </button>
 
       <div class="mb-slots" id="mbSlots" aria-label="벽화 순서 자리"></div>
@@ -173,7 +184,7 @@
   }
 
   function cardsHTML(z) {
-    return ORDER.map((id) => {
+    return CARD_ORDER.map((id) => {
       const used = z.seq.includes(id);
       return `<button class="mb-card${used ? ' used' : ''}" type="button" data-mural="${id}" aria-label="${NAME[id]} 벽화${used ? ' — 다시 누르면 빼기' : ' 놓기'}">
         ${muralArt(id)}
@@ -192,7 +203,7 @@
 
     root.insertAdjacentHTML(
       'beforeend',
-      `<div class="zone-banner"><h2>SECRET TEMPLE</h2><p>석판의 이야기대로 벽화를 놓고, 숨은 스위치로 고대 문을 여세요</p></div>`
+      `<div class="zone-banner"><h2>SECRET TEMPLE</h2><p>석판의 수수께끼를 풀어 벽화를 놓고, 숨은 스위치로 고대 문을 열어요</p></div>`
     );
 
     const board = el('div', { class: 'mural-board' + (z.opened ? ' solved' : ''), id: 'muralBoard' });
@@ -212,11 +223,16 @@
       z.greeted = true;
       HD.data.save();
       HD.data.meetReptile('ggomul');
-      ui.say([
-        { who: 'ggomul', text: '여긴 옛날 꿈을 지키던 사원이야. 저 석판에 벽화 이야기가 새겨져 있어.' },
-        { who: 'ggomul', text: '해가 뜨고, 나무가 자라고, 물이 흘러, 달이 뜬다… 그 순서대로 벽화를 1~4번 자리에 놓아 봐.' },
-        { who: 'richard', text: '순서를 맞추면 왼쪽 기둥 아래 숨은 스위치가 깨어날 거야. 그걸 누르면 문이 열려!' },
-      ]);
+      ui.notice({
+        kicker: 'ZONE 03 · SECRET TEMPLE',
+        who: 'ggomul',
+        title: '시크릿 템플 안내',
+        lines: [
+          { who: 'ggomul', text: '여긴 옛날 꿈을 지키던 사원이야. 석판에 새겨진 수수께끼를 읽고 1~4번 자리에 벽화를 놓아 봐.' },
+          { who: 'ggomul', text: '석판이 순서를 바로 말해 주진 않아. 그림 속 단서를 세어 보면 길이 보일 거야.' },
+          '순서를 맞추면 왼쪽 기둥 아래 숨은 스위치가 깨어날 거야. 그걸 누르면 문이 열려!',
+        ],
+      });
     }
   }
 
@@ -343,7 +359,7 @@
       setTimeout(() => {
         ui.clearDialogue();
         ui.say([
-          { who: 'ggomul', text: '정확해! 해 → 나무 → 물 → 달. 석판의 이야기 그대로야.' },
+          { who: 'ggomul', text: '정확해! 물 → 달 → 해 → 나무. 석판의 수수께끼 그대로야.' },
           { who: 'richard', text: '이제 왼쪽 기둥 아래 숨은 스위치가 빛날 거야. 눌러 봐!' },
         ]);
       }, 220);
@@ -362,7 +378,7 @@
       if (board) board.classList.remove('wrong');
       renderBoard(root);
     }, 950);
-    ui.say([{ who: 'ggomul', text: '순서가 달라. 석판을 다시 읽어 봐 — 해, 나무, 물, 달 순서야.' }]);
+    ui.say([{ who: 'ggomul', text: '순서가 달라. 석판의 수수께끼를 다시 읽어 봐 — 그림 속 단서를 세어 보면 알 수 있어.' }]);
   }
 
   function pressSwitch(root) {
@@ -443,13 +459,13 @@
     if (st.z3.cleared) return;
     st.z3.cleared = true;
     HD.data.save();
-    HD.data.addJournal('달빛 벽화의 별', '벽화는 해 → 나무 → 물 → 달. 제단 아래 숨은 스위치를 눌러 고대 문을 열었다. 달 옆에 별이 4개 그려져 있었다. 지니렛과 퍼핌이 합류했다.');
+    HD.data.addJournal('달빛 벽화의 별', '벽화는 물 → 달 → 해 → 나무. 석판의 수수께끼(네 개의 별·여덟 갈래 불꽃·세 개의 열매)를 풀어 순서를 맞추고, 제단 아래 숨은 스위치를 눌러 고대 문을 열었다. 지니렛과 퍼핌이 합류했다.');
     setTimeout(() => {
       if (ui.current !== 'z3') return;
       ui.zoneClear({
         kicker: 'ZONE 03 CLEAR',
         title: '고대 문이 열렸어요',
-        text: '석판의 이야기대로 벽화를 놓고, 숨은 스위치로 문을 열었어요.<br />단서 <b>4</b>와 빛 <b>지니렛 · 퍼핌</b>을 손에 넣었어요!',
+        text: '석판의 수수께끼를 풀어 벽화를 놓고, 숨은 스위치로 문을 열었어요.<br />단서 <b>4</b>와 빛 <b>지니렛 · 퍼핌</b>을 손에 넣었어요!',
         items: ['jiniret', 'puppym'],
         clue: '달빛 벽화의 별 (4)',
         nextLabel: '4R · 드림 트레저로 이동',
@@ -463,20 +479,23 @@
 
   /* ---------- 석판 읽기 ---------- */
   function steleSheetHTML() {
-    return `<h2>고대 석판</h2><p class="sheet-kicker">THE MURAL STORY</p>
+    return `<h2>고대 석판</h2><p class="sheet-kicker">THE MURAL RIDDLE</p>
       <div class="stele-sheet">
-        <p class="stele-sheet-quote">“해가 뜨면 나무가 자라고,<br />맑은 물이 흘러 달빛을 비춘다”</p>
+        <p class="stele-sheet-quote">벽화가 말하는 수수께끼 네 줄</p>
+        <ul class="stele-riddle">
+          ${RIDDLE.map((t) => `<li>${t}</li>`).join('')}
+        </ul>
         <div class="stele-sheet-order">
-          <figure>${sym('sun')}<figcaption>1 · 해</figcaption></figure>
+          <figure><span class="stele-q">1<br />?</span><figcaption>첫째 그림</figcaption></figure>
           <span>→</span>
-          <figure>${sym('tree')}<figcaption>2 · 나무</figcaption></figure>
+          <figure><span class="stele-q">2<br />?</span><figcaption>둘째 그림</figcaption></figure>
           <span>→</span>
-          <figure>${sym('water')}<figcaption>3 · 물</figcaption></figure>
+          <figure><span class="stele-q">3<br />?</span><figcaption>셋째 그림</figcaption></figure>
           <span>→</span>
-          <figure>${sym('moon')}<figcaption>4 · 달</figcaption></figure>
+          <figure><span class="stele-q">4<br />?</span><figcaption>넷째 그림</figcaption></figure>
         </div>
-        <p class="stele-sheet-note">① 벽화 4장을 이 순서대로 <b>1~4번 자리</b>에 놓아요.<br />② 순서를 맞추면 <b>왼쪽 기둥 아래 숨은 스위치</b>가 빛나요. 눌러요.<br />③ 고대 문이 열리면 <b>빛 두 개</b>를 주워요.</p>
-        <p class="stele-sheet-star">달 옆에 별이 <b>4개</b> — 단서가 될지도?</p>
+        <p class="stele-sheet-note">① 벽화마다 그림 속 단서가 하나씩 숨겨 두었어요.<br />② 수수께끼 줄과 그림 속 단서를 짝지어 1~4번 자리에 놓아요.<br />③ 순서를 맞추면 왼쪽 기둥 아래 숨은 스위치가 빛나요. 눌러요.</p>
+        <p class="stele-sheet-star">은빛 조각 옆의 별 개수 · 하늘을 비추는 불꽃 갈래 · 초록 가지 끝 열매 개수를 세어 보세요.</p>
       </div>
       <div class="sheet-actions"><button class="btn btn-primary" id="steleClose">석판 외웠어요</button></div>`;
   }
@@ -494,7 +513,7 @@
   function updateQuest() {
     const z = HD.data.state.z3;
     HD.ui.setHud({ show: true, zone: 'SECRET TEMPLE', back: true });
-    let t = '① 석판의 이야기 순서대로 벽화를 1~4번 자리에 놓아요';
+    let t = '① 석판의 수수께끼를 풀어 벽화를 1~4번 자리에 놓아요';
     let c = `${z.seq.length} / 4`;
     if (z.seqOk && !z.plate) { t = '② 왼쪽 기둥 아래 숨은 스위치를 눌러요'; c = '2 / 3'; }
     else if (z.seqOk) { c = '2 / 3'; }
@@ -508,8 +527,8 @@
     if (z.opened) return ['문이 열렸어! 수호상 옆에 내려앉은 빛을 눌러서 주워 봐.'];
     const lines = [];
     if (!z.seqOk) {
-      lines.push(`석판 이야기는 「해 → 나무 → 물 → 달」이야. 지금은 ${z.seq.length}번째 자리까지 놓았어.`);
-      lines.push(`다음은 「${NAME[ORDER[z.seq.length]] || '해'}」 벽화를 누르면 돼. 잘못 놓았으면 그 벽화를 다시 누르면 빠져.`);
+      lines.push(`석판의 수수께끼 네 줄과 벽화 그림 속 단서를 하나씩 짝지어 봐. 지금은 ${z.seq.length}번째 자리까지 놓았어.`);
+      lines.push('단서는 그림 안의 개수야 — 은빛 조각 옆 별 몇 개, 하늘을 비추는 불꽃 몇 갈래, 초록 가지 끝 열매 몇 개. 잘못 놓았으면 그 벽화를 다시 누르면 빠져.');
     } else if (!z.plate) {
       lines.push('순서를 맞췄어! 왼쪽 기둥 아래, 이끼 낀 숨은 스위치를 눌러 봐.');
       lines.push('아래쪽 「숨은 스위치」 칸도 눌러도 돼. 이제 열려 있어!');

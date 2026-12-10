@@ -2278,6 +2278,119 @@ button:focus-visible,
   animation: fadeIn 0.25s ease both;
 }
 
+/* ===================== 리차드 공지 (안내 카드) ===================== */
+.hud-guide {
+  padding: 0;
+  overflow: hidden;
+  background: #DFF7EC;
+  border-color: rgba(63, 160, 127, 0.5);
+}
+.hud-guide svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  fill: none;
+}
+
+.notice-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(40, 22, 12, 0.34), rgba(40, 22, 12, 0.58));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.22s ease both;
+}
+.notice-gate[hidden] {
+  display: none;
+}
+.notice-card {
+  position: relative;
+  width: min(520px, 94vw);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 26px;
+  padding: 20px 20px 16px;
+  background: linear-gradient(180deg, #fffef9 0%, #fff3e6 100%);
+  border: 2px solid rgba(224, 101, 47, 0.28);
+  box-shadow: 0 30px 70px rgba(40, 20, 10, 0.45);
+  animation: cardIn 0.3s cubic-bezier(0.2, 1, 0.4, 1) both;
+}
+.notice-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.notice-face {
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(122, 66, 36, 0.18);
+  background: #DFF7EC;
+}
+.notice-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.notice-head-text {
+  min-width: 0;
+}
+.notice-kicker {
+  margin: 0 0 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  color: #C0471F;
+}
+.notice-head-text h2 {
+  margin: 0;
+  font-family: var(--title, inherit);
+  font-size: clamp(19px, 5.2vw, 24px);
+  line-height: 1.25;
+  color: #4a2a1c;
+  word-break: keep-all;
+}
+.notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.notice-p {
+  margin: 0;
+  font-size: clamp(14.5px, 4vw, 16.5px);
+  line-height: 1.62;
+  color: #4a2a1c;
+  word-break: keep-all;
+}
+.notice-who {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #DFF7EC;
+  color: #2E7D63;
+  font-size: 11.5px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.notice-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+.notice-ok {
+  min-width: 132px;
+}
+
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -3392,7 +3505,22 @@ body[data-screen="z4"] .toolbar { display: flex; }
 .stele-sheet-order > span { color: #A98457; font-size: 11px; }
 .stele-sheet-note { font-size: 11.5px; line-height: 1.85; color: #4a2a1c; }
 .stele-sheet-note b { color: #B94A1D; }
+/* 수수께끼 줄(①~④) — 석판 작은 화면용 */
+.mb-stele-q {
+  width: auto; min-width: 42px; height: 22px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
+  font-style: normal; font-size: 9.5px; font-weight: 800; color: #8a6244;
+  background: rgba(255,252,246,.8); border: 1.5px dashed rgba(169,132,87,.7); border-radius: 7px; padding: 0 5px;
+}
+
+/* 석판 읽기 시트 — 수수께끼 목록 */
+.stele-riddle { margin: 0 0 10px; padding: 10px 12px 10px 26px; border-radius: 12px; background: rgba(255,252,246,.85);
+  border: 1.5px dashed rgba(169,132,87,.6); }
+.stele-riddle li { font-family: var(--serif); font-size: 13px; line-height: 1.72; color: #4a2a1c; word-break: keep-all; }
+.stele-sheet-order .stele-q { display: grid; place-items: center; width: 42px; height: 42px; margin: 0 auto;
+  font-size: 11px; font-weight: 800; line-height: 1.15; color: #8e6a48; background: rgba(255,252,246,.85);
+  border: 1.5px dashed rgba(169,132,87,.75); border-radius: 12px; }
 .stele-sheet-star { margin-top: 8px; font-size: 11px; color: #2E7D63; text-align: center; }
+
 
 /* =====================================================================
    V3 — BGM (한 「Hold my hand」) 토글 · 숨은 유튜브 플레이어
@@ -3735,3 +3863,14 @@ body[data-screen="z4"] .toolbar { display: flex; }
   color: var(--ink2);
 }
 .socket-lead b { color: var(--rust); }
+
+/* 좁은 화면: 리차드 안내 버튼이 늘어도 제목이 잘리지 않게 버튼을 조금 줄입니다 */
+@media (max-width: 430px) {
+  .hud { gap: 5px; padding: calc(8px + env(safe-area-inset-top)) 9px 0; }
+  .hud-btn { width: 37px; height: 37px; }
+  .hud-btn svg { width: 18px; height: 18px; }
+  .hud-title { min-width: 0; }
+  .hud-title strong { font-size: 13.5px; letter-spacing: 0; white-space: nowrap; }
+  .hud-kicker { display: none; }
+}
+

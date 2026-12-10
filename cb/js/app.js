@@ -113,7 +113,7 @@ window.IN = window.IN || {};
     const fr = el('gameIframe');
     if (!fr) return;
     if (!gameLoaded) {
-      fr.src = 'game/index.html?v=20261206a';
+      fr.src = 'game/index.html?v=20261210g';
       gameLoaded = true;
     }
   }
@@ -273,7 +273,7 @@ window.IN = window.IN || {};
     el('btnFull').addEventListener('click', toggleFull);
     el('btnGameReload').addEventListener('click', () => {
       const fr = el('gameIframe');
-      if (fr) { fr.src = 'game/index.html?r=' + Date.now() + '&v=20261206a'; gameLoaded = true; }
+      if (fr) { fr.src = 'game/index.html?r=' + Date.now() + '&v=20261210g'; gameLoaded = true; }
       toast('게임을 처음부터 다시 불러왔어요');
     });
 

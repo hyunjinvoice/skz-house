@@ -43,6 +43,7 @@
     cfg: null, store: null, orig: null, onChange: null,
     url: '', key: '',
     caps: {},                 /* 추가 SQL(extras) 로 켜지는 기능들 */
+    dbViews: {},              /* 서버에 저장된 site_config.views 원본(화면에 안 보이는 __empty 포함) */
     started: false, loading: null, lastSnap: '', pollTimer: 0, busy: 0, imgMap: {}, imgMapKey: '',
     lastError: ''
   };
@@ -266,8 +267,7 @@
       /* 메뉴 · 화면 제목 (비어 있으면 기본 콘텐츠를 그대로 씁니다) */
       var cfgRow = cfgRows[0] || null;
       var sections = ['gallery', 'cams', 'playlist', 'perksPhone', 'perksTablet'];
-      var bySec = {};
-      postRows.forEach(function (r) {
+      var bySec = {};      postRows.forEach(function (r) {
         var s = r.section;
         if (sections.indexOf(s) < 0) return;
         if (!bySec[s]) bySec[s] = [];
@@ -276,11 +276,28 @@
       var imgJobs = [];
       var content = clone(read(keys().content, {}) || {});
       if (cfgRow && cfgRow.menu && Object.keys(cfgRow.menu).length) content.menu = cfgRow.menu; else delete content.menu;
-      if (cfgRow && cfgRow.views && Object.keys(cfgRow.views).length) content.views = cfgRow.views; else delete content.views;
+      /* views 안의 __empty 는 “관리자가 전부 지운 섹션” 표식이라 화면에는 넘기지 않습니다 */
+      var dbViews = (cfgRow && cfgRow.views && typeof cfgRow.views === 'object') ? clone(cfgRow.views) : {};
+      R.dbViews = dbViews;
+      var emptySec = (dbViews.__empty && typeof dbViews.__empty === 'object') ? dbViews.__empty : {};
+      if (cfgRow && cfgRow.views && Object.keys(cfgRow.views).length) {
+        var viewForScreen = clone(cfgRow.views);
+        delete viewForScreen.__empty;
+        if (Object.keys(viewForScreen).length) content.views = viewForScreen; else delete content.views;
+      } else {
+        delete content.views;
+      }
       content.posts = content.posts || {};
       sections.forEach(function (sec) {
         var rows = bySec[sec] || [];
-        if (!rows.length) { delete content.posts[sec]; return; }      /* 서버에 없으면 기본(예시) 콘텐츠 유지 */
+        if (!rows.length) {
+          /* 서버에 이 섹션 글이 0줄일 때
+             · 관리자가 직접 전부 지운 섹션(__empty) → 빈 배열로 두어 예시가 되살아나지 않게
+             · 한 번도 저장한 적 없는 섹션 → 기본(예시) 콘텐츠 유지 */
+          if (emptySec[sec]) content.posts[sec] = [];
+          else delete content.posts[sec];
+          return;
+        }
         content.posts[sec] = rows.map(postFrom);
         content.posts[sec].forEach(function (p, i) {
           var src = rows[i].src || '';
@@ -629,10 +646,37 @@
     if (!on()) return res;
     var c;
     try { c = api().content(); } catch (e) { c = next || {}; }
-    rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: c.menu || {}, p_views: c.views || {} })
-      .then(function (okRes) { if (okRes !== true) toast('메뉴 글씨를 서버에 저장하지 못했어요.'); })
+    /* 화면용 views 에는 __empty 표식이 빠져 있으므로, 서버의 표식을 다시 붙여 저장합니다.
+       (안 그러면 메뉴 글씨를 한 번 저장할 때마다 “전부 지움” 표식이 지워져 예시가 되살아나요) */
+    var views = clone((c && c.views) || {});
+    var emp = (R.dbViews && R.dbViews.__empty) || null;
+    if (emp && typeof emp === 'object' && Object.keys(emp).length) views.__empty = clone(emp);
+    else delete views.__empty;
+    rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: (c && c.menu) || {}, p_views: views })
+      .then(function (okRes) {
+        if (okRes !== true) toast('메뉴 글씨를 서버에 저장하지 못했어요.');
+        else R.dbViews = views;
+      })
       .catch(function (e) { warn('메뉴 저장 실패', e); toast('메뉴 글씨를 서버에 저장하지 못했어요.'); });
     return res;
+  }
+
+  /* 섹션을 전부 지웠다는 표식을 site_config.views.__empty 에 남깁니다.
+     이 표식이 있어야 새로고침·폴링 때 예시 게시글이 다시 살아나지 않아요. */
+  function saveEmptyFlag(section, isEmpty) {
+    if (!on()) return Promise.resolve(false);
+    var views = clone(R.dbViews || {});
+    var emp = Object.assign({}, (views.__empty && typeof views.__empty === 'object') ? views.__empty : {});
+    if (isEmpty) emp[section] = true; else delete emp[section];
+    if (Object.keys(emp).length) views.__empty = emp; else delete views.__empty;
+    var menu = {};
+    try { menu = (api().content() || {}).menu || {}; } catch (e) { menu = {}; }
+    return rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: menu, p_views: views })
+      .then(function (okRes) {
+        if (okRes === true) R.dbViews = views;
+        return okRes === true;
+      })
+      .catch(function (e) { warn('빈 목록 표식을 저장하지 못했어요', e); return false; });
   }
 
   function setPosts(section, list) {
@@ -642,8 +686,11 @@
     exportPosts(arr).then(function (items) {
       return rpc(R.t + '_admin_post_save', { p_pw: pw(), p_section: String(section), p_posts: items });
     }).then(function (okRes) {
-      if (okRes === true) { R.lastSnap = ''; refresh({ force: true }); }
-      else toast('게시글을 서버에 저장하지 못했어요.');
+      if (okRes === true) {
+        R.lastSnap = '';
+        return saveEmptyFlag(String(section), arr.length === 0).then(function () { refresh({ force: true }); });
+      }
+      toast('게시글을 서버에 저장하지 못했어요.');
     }).catch(function (e) { warn('게시글 저장 실패', e); toast('게시글을 서버에 저장하지 못했어요.'); });
     return res;
   }

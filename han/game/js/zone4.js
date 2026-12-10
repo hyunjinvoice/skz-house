@@ -79,11 +79,16 @@
       z.greeted = true;
       HD.data.save();
       HD.data.meetReptile('munui');
-      ui.say([
-        { who: 'munui', text: '드디어 왔구나. 나는 이 꿈의 색을 지키는 카멜레온, 무늬야.' },
-        { who: 'munui', text: '상자에는 네 자리 암호가 걸려 있어. 네가 모은 단서가 그대로 암호가 돼.' },
-        { who: 'richard', text: '서두르지 마. 수첩을 펼쳐서 어느 구역에서 어떤 숫자를 만났는지 떠올려 보자.' },
-      ]);
+      ui.notice({
+        kicker: 'ZONE 04 · DREAM TREASURE',
+        who: 'munui',
+        title: '드림 트레저 안내',
+        lines: [
+          { who: 'munui', text: '드디어 왔구나. 나는 이 꿈의 색을 지키는 카멜레온, 무늬야.' },
+          { who: 'munui', text: '상자에는 네 자리 암호가 걸려 있어. 네가 모은 단서가 그대로 암호가 돼.' },
+          '서두르지 마. 수첩을 펼쳐서 어느 구역에서 어떤 숫자를 만났는지 떠올려 보자.',
+        ],
+      });
     }
   }
 

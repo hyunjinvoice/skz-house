@@ -147,6 +147,10 @@ window.LK = window.LK || {};
   function renderPerks() {
     const sec = perkTab === 'phone' ? 'perksPhone' : 'perksTablet';
     const posts = S.content().posts[sec] || [];
+    if (!posts.length) {
+      el('perkGrid').innerHTML = `<div class="empty">🎁<b>아직 특전이 없어요</b><span>관리자 → 🖼️ 게시글에서 배경화면을 올리면 여기에 보여요.</span></div>`;
+      return;
+    }
     el('perkGrid').innerHTML = posts.map((p, i) => `
       <figure class="perk-card">
         <button class="perk-view" type="button" data-i="${i}" aria-label="${U.esc(p.title || '배경화면')} 크게 보기">

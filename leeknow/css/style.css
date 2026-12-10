@@ -841,8 +841,8 @@ body.is-game .cafe-banner,
 body.is-game > .layout > .stage > .view > .view-head,
 body.is-game > .layout > .stage > .view > .view-top{display:none!important}
 body.is-game .layout{display:block;max-width:none;margin:0;padding:0}
-body.is-game .stage{height:100dvh}
-#view-game{height:100dvh}
+body.is-game .stage{height:calc(100dvh - var(--skz-bar-h, 36px))}
+#view-game{height:calc(100dvh - var(--skz-bar-h, 36px))}
 #view-game:not([hidden]){display:flow-root}  /* 결과 화면 margin이 밖으로 새지 않게 */
 
 /* ── ship.page 무료 배지가 하단 UI를 가리지 않게 ────────── */

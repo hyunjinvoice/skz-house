@@ -315,7 +315,7 @@ window.PickAdmin = (function () {
       </div>`).join('');
 
     const views = data.views || {};
-    el('admViewRows').innerHTML = Object.keys(views).map((v) => `
+    el('admViewRows').innerHTML = Object.keys(views).filter((v) => v !== '__empty' && !/^__/.test(v)).map((v) => `
       <div class="adm-view-row" data-view-key="${esc(v)}">
         <p class="adm-view-name">#${esc(v)}</p>
         <div class="adm-view-grid">

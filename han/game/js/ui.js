@@ -557,12 +557,82 @@
     });
   };
 
+  /* ---------- 리차드 공지 (구역 설명을 한 번에 크게) ---------- */
+  /* 여러 번 눌러 넘기는 하단 대화 대신, 화면 가운데 큰 카드로 한 번에 읽고 닫습니다.
+     매 구역·지도마다 마지막 공지를 기억해 두었다가 HUD 의 리차드 얼굴 버튼으로 다시 볼 수 있어요. */
+  ui.noticeMemory = {};
+  ui.notice = function (p) {
+    p = p || {};
+    const key = p.screen || ui.current;
+    ui.noticeMemory[key] = p;
+    const gate = $('noticeGate');
+    if (!gate) return;
+    const who = p.who || 'richard';
+    const info = PORTRAITS[who] || PORTRAITS.richard;
+    $('noticeFace').innerHTML = ui.portraitSVG(who);
+    $('noticeKicker').textContent = p.kicker || 'RICHARD’S GUIDE';
+    $('noticeTitle').textContent = p.title || '안내';
+    const lines = (p.lines || []).map((l) => {
+      const line = typeof l === 'string' ? { who: p.who || 'richard', text: l } : l;
+      const nm = (PORTRAITS[line.who] || info).name;
+      return `<p class="notice-p">${nm && line.who !== who ? `<b class="notice-who">${nm}</b>` : ''}${line.text}</p>`;
+    }).join('');
+    $('noticeBody').innerHTML = lines || `<p class="notice-p">${p.text || ''}</p>`;
+    gate.hidden = false;
+    document.body.classList.add('notice-open');
+    HD.audio.play('unlock');
+    setTimeout(() => { const b = $('noticeOk'); if (b) b.focus({ preventScroll: true }); }, 60);
+  };
+
+  ui.closeNotice = function () {
+    const gate = $('noticeGate');
+    if (!gate || gate.hidden) return;
+    gate.hidden = true;
+    document.body.classList.remove('notice-open');
+    HD.audio.play('tap');
+  };
+
+  ui.isNoticeOpen = function () {
+    const gate = $('noticeGate');
+    return !!(gate && !gate.hidden);
+  };
+
+  ui.reopenNotice = function () {
+    const cur = ui.current;
+    const p = ui.noticeMemory[cur] || ui.noticeMemory.map;
+    if (p) { ui.notice(p); return; }
+    ui.notice({
+      title: '리차드의 안내',
+      lines: [
+        '길을 잃으면 언제든 나를 눌러. 내가 아는 만큼은 알려 줄게.',
+        '지도에서는 빛나는 구역을, 구역 안에서는 도구와 단서를 차례로 확인해 봐.',
+      ],
+    });
+  };
+
+  ui.bindNotice = function () {
+    const gate = $('noticeGate');
+    if (!gate) return;
+    const ok = $('noticeOk');
+    if (ok) ok.addEventListener('click', () => ui.closeNotice());
+    gate.addEventListener('click', (e) => { if (e.target === gate) ui.closeNotice(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ui.isNoticeOpen()) ui.closeNotice();
+    });
+    const guide = $('btnGuide');
+    if (guide) {
+      guide.innerHTML = ui.portraitSVG('richard');
+      guide.addEventListener('click', () => { HD.audio.play('tap'); ui.reopenNotice(); });
+    }
+  };
+
   ui.init = function () {
     ui.stage = $('stageScene');
     ui.sceneLayer = $('sceneLayer');
     document.querySelectorAll('.screen').forEach((s) => { ui.screens[s.dataset.screen] = s; });
     ui.fireflies(14);
     ui.bindDock();
+    ui.bindNotice();
     window.addEventListener('resize', () => ui.updateCoords());
     window.addEventListener('orientationchange', () => setTimeout(ui.updateCoords, 260));
     $('sheetClose').addEventListener('click', ui.closeSheet);

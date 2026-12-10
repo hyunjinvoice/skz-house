@@ -104,10 +104,14 @@
       st.z1.greeted = true;
       HD.data.save();
       HD.data.meetReptile('richard');
-      ui.say([
-        { who: 'richard', text: '여기가 미스터리 포레스트야. 빛 두 개 중 하나는 이 숲에 숨어 있어.' },
-        { who: 'richard', text: '🔦 손전등을 켜 봐. 숨은 물건이 반짝일 거야. 안내판에 다섯 개의 흔적도 적어 뒀어!' },
-      ]);
+      ui.notice({
+        kicker: 'ZONE 01 · MYSTERY FOREST',
+        title: '미스터리 포레스트 안내',
+        lines: [
+          '여기가 미스터리 포레스트야. 빛 두 개 중 하나는 이 숲에 숨어 있어.',
+          '🔦 손전등을 켜 봐. 숨은 물건이 반짝일 거야. 안내판에 다섯 개의 흔적도 적어 뒀어!',
+        ],
+      });
     }
 
     /* 다섯 개를 이미 다 찾은 상태로 다시 들어와도 반드시 클리어로 이어진다 */

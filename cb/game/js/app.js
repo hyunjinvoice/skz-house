@@ -108,7 +108,7 @@
       window.SFX.init();
       window.SFX.play('select');
       if (window.BGM) window.BGM.start();
-      startNewRun();
+      showControlsGuide(function () { startNewRun(); });
     });
   }
 
@@ -475,6 +475,47 @@
     });
   }
 
+  /* ---------------- 조작 안내 (게임 시작 전 크게 한 번) ---------------- */
+  function controlsHTML() {
+    return (
+      '<div class="panel guide-panel">' +
+        '<p class="subtitle">HOW TO PLAY</p>' +
+        '<h3 class="ovh">조작 키 위치 안내</h3>' +
+        '<p class="ovp">버튼 위치만 익히면 바로 달릴 수 있어요!</p>' +
+        '<div class="guide-stage" aria-hidden="true">' +
+          '<div class="guide-side left">' +
+            '<span class="guide-key">◀</span><span class="guide-key">▶</span>' +
+            '<em>왼쪽 아래 · 이동</em>' +
+          '</div>' +
+          '<div class="guide-sky"><span class="guide-runner">🏃</span></div>' +
+          '<div class="guide-side right">' +
+            '<span class="guide-key jump">JUMP</span>' +
+            '<span class="guide-key dash">DASH</span>' +
+            '<span class="guide-key atk">ATK</span>' +
+            '<em>오른쪽 아래 · 점프 · 대시 · 공격</em>' +
+          '</div>' +
+        '</div>' +
+        '<div class="guide-rows">' +
+          '<div class="guide-row"><b>📱 모바일</b><span>◀ ▶ 이동 · JUMP 점프 · DASH 대시(무적) · ATK 공격</span></div>' +
+          '<div class="guide-row"><b>⌨️ 키보드</b><span>← → 이동 · SPACE 점프 · SHIFT 대시 · X 공격 · ESC 일시정지</span></div>' +
+        '</div>' +
+        '<button class="bigbtn" id="btn-guide-start">준비됐어요 · 시작!</button>' +
+      '</div>'
+    );
+  }
+
+  function showControlsGuide(onReady) {
+    show(controlsHTML(), 'center');
+    var b = $('#btn-guide-start');
+    if (b) {
+      b.addEventListener('click', function () {
+        window.SFX.play('select');
+        hide();
+        onReady();
+      });
+    }
+  }
+
   /* ---------------- pause / sound ---------------- */
   function togglePause() {
     if (BL.state === 'play') {
@@ -488,12 +529,17 @@
           '<p class="ovp">돼끼가 간식 먹고 있어요 🍠</p>' +
           '<div class="btnrow">' +
             '<button class="bigbtn" id="btn-resume">계속하기</button>' +
+            '<button class="bigbtn ghost" id="btn-guide">조작 안내</button>' +
             '<button class="bigbtn ghost" id="btn-restart">스테이지 다시</button>' +
           '</div>' +
         '</div>',
         'center'
       );
       $('#btn-resume').addEventListener('click', function () { hide(); app.paused = false; BL.resume(); if (window.BGM) window.BGM.resume(); window.SFX.play('select'); });
+      $('#btn-guide').addEventListener('click', function () {
+        window.SFX.play('select');
+        showControlsGuide(function () { hide(); app.paused = false; BL.resume(); if (window.BGM) window.BGM.resume(); });
+      });
       $('#btn-restart').addEventListener('click', function () { hide(); app.paused = false; retryStage(); });
     } else if (app.paused) {
       hide();

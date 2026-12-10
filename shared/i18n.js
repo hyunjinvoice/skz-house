@@ -251,13 +251,20 @@
     var st = document.createElement('style');
     st.id = 'skz-i18n-style';
     st.textContent = [
-      '.skz-langbar{position:fixed;top:6px;right:8px;z-index:9000;display:flex;align-items:center;gap:2px;',
-        'background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.10);border-radius:999px;',
-        'padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.13);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);',
+      /* ── 상단 언어 바 ─────────────────────────────────────────────
+         화면 맨 위에 얇은 띠(--skz-bar-h)로 자리를 차지하고, 그 아래에 페이지 내용이
+         시작합니다. 예전에는 우측 상단에 떠 있는 알약이라 방·게임의 BGM 버튼과
+         같은 자리에 겹쳤어요(2026-12-10 피드백). 이제 띠 높이만큼 본문을 내려
+         어떤 화면에서도 겹치지 않습니다. */
+      ':root{--skz-bar-h:36px}',
+      '.skz-langbar{position:fixed;top:0;left:0;right:0;height:var(--skz-bar-h);z-index:9000;display:flex;align-items:center;justify-content:flex-end;gap:2px;',
+        'background:rgba(255,255,255,.94);border-bottom:1px solid rgba(0,0,0,.09);border-radius:0;',
+        'padding:0 max(8px,env(safe-area-inset-right)) 0 8px;box-shadow:0 1px 8px rgba(20,10,40,.07);',
+        'backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);',
         'font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1}',
       '.skz-langbar button{appearance:none;border:0;background:transparent;color:#4a4458;cursor:pointer;',
-        'font:600 10.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em;padding:6px 7px;border-radius:999px;',
-        'min-width:26px;text-align:center;transition:background .15s,color .15s}',
+        'font:600 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.03em;padding:0 9px;border-radius:999px;',
+        'height:30px;min-width:31px;text-align:center;transition:background .15s,color .15s}',
       '.skz-langbar button[aria-pressed="true"]{background:#2a1640;color:#fff}',
       '.skz-langbar button:hover{background:rgba(42,22,64,.10)}',
       '.skz-langbar button[aria-pressed="true"]:hover{background:#2a1640}',
@@ -267,9 +274,9 @@
         'font:600 12px/1 system-ui,-apple-system,sans-serif;padding:7px 12px;border-radius:999px;transition:all .15s}',
       '.skz-langpick button[aria-pressed="true"]{background:#2a1640;border-color:#2a1640;color:#fff}',
       '.skz-langpick button:hover{border-color:#2a1640}',
-      noBar ? '' : 'body{padding-top:34px}',
-      '@media (max-width:520px){.skz-langbar{top:max(6px,env(safe-area-inset-top));right:6px}',
-        '.skz-langbar button{padding:6px 6px;font-size:10px;min-width:24px}}',
+      noBar ? '' : 'body{padding-top:var(--skz-bar-h)}',
+      '@media (max-width:520px){.skz-langbar{height:var(--skz-bar-h)}',
+        '.skz-langbar button{padding:0 8px;font-size:10.5px;min-width:29px;height:28px}}',
       '@media print{.skz-langbar{display:none}}',
       /* CSS 로 그리는 글자(지금 · , 현재 화면 표시)도 언어에 맞게 */
       'html[lang="en"] .menu-now::before{content:"Now · "}',

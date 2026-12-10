@@ -155,12 +155,20 @@ window.PickCMS = (function () {
         if (d.views[v]) out.views[v] = Object.assign({}, base.views[v], d.views[v]);
       });
     }
+    /* 관리자가 한 섹션을 전부 지웠다는 표식(__empty)은 서버에만 두고 화면 데이터에는 안 보이게 유지합니다.
+       이 표식이 없으면 아래 기본값 채우기 때문에 예시 게시글이 다시 살아나요. */
+    const emptyMap = (d.views && d.views.__empty && typeof d.views.__empty === 'object') ? d.views.__empty : null;
+    if (emptyMap) out.views.__empty = Object.assign({}, emptyMap);
     SECTION_ORDER.forEach((id) => {
       const p = pathOf(id);
       const src = p.length === 2 ? (d.perks && d.perks[p[1]]) : d[p[0]];
       if (Array.isArray(src)) {
         const list = src.map((it) => Object.assign({ id: uuid() }, it));
         if (p.length === 2) { out.perks[p[1]] = list; } else { out[p[0]] = list; }
+      }
+      if (emptyMap && emptyMap[id]) {
+        /* 서버에 이 섹션이 “전부 지움”으로 찍혀 있으면 예시를 채우지 않고 빈 목록으로 */
+        if (p.length === 2) { out.perks[p[1]] = []; } else { out[p[0]] = []; }
       }
     });
     return out;
@@ -272,15 +280,41 @@ window.PickCMS = (function () {
     /** 한 섹션(게시글 목록) 통째로 저장 */
     async saveSection(id, pw) {
       let items = this.list(id);
+      const isEmpty = !items || !items.length;
       if (this.mode === 'supabase') {
         // IndexedDB 에 있는 업로드 이미지는 dataURL 로 펼쳐서 서버에 저장합니다.
         if (window.PickMedia) items = await window.PickMedia.expand(items);
         const res = await window.PickStore.contentSaveSection(pw, id, items);
         if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
+        await this._saveEmptyFlag(id, isEmpty, pw);
         return true;
       }
       this._writeLocal();
+      this._saveEmptyFlagLocal(id, isEmpty);
       return true;
+    },
+
+    /* “이 섹션은 관리자가 전부 지움” 표식을 views.__empty 에 남깁니다.
+       (새로고침·폴링 뒤에 예시 게시글이 다시 살아나는 것을 막는 열쇠) */
+    _emptyMap() {
+      this.data.views = this.data.views || {};
+      const m = this.data.views.__empty;
+      return (m && typeof m === 'object') ? Object.assign({}, m) : {};
+    },
+    _saveEmptyFlagLocal(id, isEmpty) {
+      const emp = this._emptyMap();
+      if (isEmpty) emp[id] = true; else delete emp[id];
+      if (Object.keys(emp).length) this.data.views.__empty = emp; else delete this.data.views.__empty;
+      this._writeLocal();
+    },
+    async _saveEmptyFlag(id, isEmpty, pw) {
+      this._saveEmptyFlagLocal(id, isEmpty);
+      try {
+        const res = await window.PickStore.contentSaveMeta(pw, this.data.home, this.data.menu, this.data.views);
+        if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
+      } catch (err) {
+        console.warn('[PICK] 빈 목록 표식을 서버에 저장하지 못했어요:', err);
+      }
     },
 
     /** 기본값으로 되돌리기 (메뉴 글씨 전체) */
@@ -297,6 +331,10 @@ window.PickCMS = (function () {
       const p = pathOf(id);
       const src = p.length === 2 ? d.perks[p[1]] : d[p[0]];
       this.setList(id, clone(src));
+      /* 기본값으로 되돌렸으니 “전부 지움” 표식도 지워요 */
+      const emp = this._emptyMap();
+      delete emp[id];
+      if (Object.keys(emp).length) this.data.views.__empty = emp; else delete this.data.views.__empty;
     }
   };
 

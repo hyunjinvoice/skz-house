@@ -280,6 +280,13 @@ body.cg-ending-open{overflow:hidden}
 }
 
 /* 게임 화면은 머리를 최소화해 케이크가 한 화면에 들어오게 */
+/* 홈 · BGM · 처음부터 줄은 언어 바 바로 아래에 붙여 둔다(겹치지 않고 늘 닿게) */
+#view-cake .view-top{
+  position:sticky;top:var(--skz-bar-h, 36px);z-index:60;
+  background:rgba(255,252,243,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-radius:14px;padding:6px 8px;margin:-6px -8px 8px;
+  box-shadow:0 4px 14px rgba(180,130,30,.10);
+}
 #view-cake .view-head{text-align:left;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #view-cake .view-eyebrow{display:none}
 #view-cake .view-head h2{margin:0;font-size:clamp(17px,3.6vw,21px)}

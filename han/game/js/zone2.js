@@ -150,11 +150,15 @@
       z.greeted = true;
       HD.data.save();
       HD.data.meetReptile('richard');
-      ui.say([
-        { who: 'richard', text: '로스트 리버야. 예전엔 돌다리로 건넜는데, 지금은 물살이 너무 세.' },
-        { who: 'richard', text: '뗏목을 타고 갈림길마다 물길을 골라야 해. 강의 노래 석판이 정답을 알려 줄 거야!' },
-        { who: 'momshil', text: '쉬이… 마지막엔 눈을 뜬 뱀이 지나다녀. 뱀이 없는 물길을 골라…' },
-      ]);
+      ui.notice({
+        kicker: 'ZONE 02 · LOST RIVER',
+        title: '로스트 리버 안내',
+        lines: [
+          '로스트 리버야. 예전엔 돌다리로 건넜는데, 지금은 물살이 너무 세.',
+          '뗏목을 타고 갈림길마다 물길을 골라야 해. 강의 노래 석판이 정답을 알려 줄 거야!',
+          { who: 'momshil', text: '쉬이… 마지막엔 눈을 뜬 뱀이 지나다녀. 뱀이 없는 물길을 골라…' },
+        ],
+      });
     }
   }
 
