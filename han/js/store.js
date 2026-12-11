@@ -171,7 +171,9 @@ window.IN = window.IN || {};
     if (saved.views) Object.keys(base.views).forEach((id) => { if (saved.views[id]) out.views[id] = Object.assign({}, base.views[id], saved.views[id]); });
     if (saved.menu && !out.menu.game) out.menu.game = base.menu.game;
     ['gallery', 'cams', 'playlist', 'perksPhone', 'perksTablet'].forEach((sec) => {
-      out.posts[sec] = Array.isArray(saved.posts && saved.posts[sec]) ? saved.posts[sec] : base.posts[sec];
+      const savedList = saved.posts && saved.posts[sec];
+      /* 저장본이 비어 있으면 기본(배포) 목록을 그대로 보여 줍니다 */
+      out.posts[sec] = (Array.isArray(savedList) && savedList.length) ? savedList : base.posts[sec];
     });
     return out;
   }

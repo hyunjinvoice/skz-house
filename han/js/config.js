@@ -43,7 +43,7 @@ IN.CFG = {
 
   /* localStorage 키 (백업/복원에서 사용) */
   KEYS: {
-    content: 'han0914.content.v1',
+    content: 'han0914.content.v2',
     guest: 'han0914.guest.v1',
     share: 'han0914.share.v1',
     reports: 'han0914.reports.v1',
