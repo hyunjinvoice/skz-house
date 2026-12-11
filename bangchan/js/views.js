@@ -146,6 +146,10 @@ window.IN = window.IN || {};
   function renderPerks() {
     const sec = perkTab === 'phone' ? 'perksPhone' : 'perksTablet';
     const posts = S.content().posts[sec] || [];
+    const grid = el('perkGrid');
+    if (grid) grid.classList.toggle('is-tablet', perkTab === 'tablet');
+    const count = el('perkCount');
+    if (count) count.textContent = posts.length ? posts.length + '종' : '';
     if (!posts.length) {
       el('perkGrid').innerHTML = `<div class="empty">🎁<b>아직 특전이 없어요</b><span>관리자 → 🖼️ 게시글에서 배경화면을 올리면 여기에 보여요.</span></div>`;
       return;
@@ -153,7 +157,7 @@ window.IN = window.IN || {};
     el('perkGrid').innerHTML = posts.map((p, i) => `
       <figure class="perk-card">
         <button class="perk-view" type="button" data-i="${i}" aria-label="${U.esc(p.title || '배경화면')} 크게 보기">
-          <img alt="" loading="lazy" data-src="${U.esc(p.img || p.file)}" />
+          <img alt="" loading="lazy" data-src="${U.esc(p.thumb || p.img || p.file)}" />
         </button>
         <button class="perk-save" type="button" data-save="${i}">⤓ 배경화면 저장</button>
       </figure>`).join('');
@@ -164,7 +168,7 @@ window.IN = window.IN || {};
     el('perkGrid').querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', async () => {
       const p = posts[+b.dataset.save];
       const url = await S.Media.resolve(p.file || p.img);
-      U.download(url, ((p.file || p.img || 'in0208').split('/').pop() || 'in0208.png'));
+      U.download(url, ((p.file || p.img || 'bangchan1003').split('/').pop() || 'bangchan1003.png'));
     }));
   }
 
