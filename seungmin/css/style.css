@@ -905,3 +905,11 @@ body.game-open .stage{padding:0}
 .game-bgm{width:auto;flex:none;padding:6px 10px;gap:5px;font-size:11px}
 .game-bgm .bgm-dot{display:none}
 .game-bgm small{display:none}
+
+/* 관리자 게시글 다중 선택 */
+.adm-sel-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.adm-sel-bar .adm-checkall{margin:0}
+.adm-sel-info{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.adm-post-check{flex:none;display:grid;place-items:center;padding-top:2px}
+.adm-post-check input{width:16px;height:16px;margin:0;accent-color:#B4633C;cursor:pointer}
+.adm-post-row.is-checked{background:#FFF3E2;border-color:var(--line-2)}

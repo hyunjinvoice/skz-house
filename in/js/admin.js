@@ -228,10 +228,12 @@ window.IN = window.IN || {};
     el('admPostInfo').textContent = `${sec.label} · ${list.length}개`;
     if (!list.length) {
       el('admPostList').innerHTML = '<li class="admin-note">아직 글이 없어요. <b>➕ 새 글 등록</b>으로 추가해 주세요.</li>';
+      bindPostSel(list);
       return;
     }
     el('admPostList').innerHTML = list.map((p, i) => `
-      <li class="adm-post-row">
+      <li class="adm-post-row" data-idx="${i}">
+        <label class="adm-post-check"><input type="checkbox" data-check="${i}" aria-label="선택" /></label>
         <div class="adm-post-thumb">${p.src || p.img ? `<img alt="" data-post-img="${i}" />` : `<span>${sec.kind === 'video' ? '🎬' : '🖼️'}</span>`}</div>
         <div class="adm-post-body">
           <b>${U.esc(p.title || '(제목 없음)')}</b>
@@ -265,6 +267,78 @@ window.IN = window.IN || {};
       S.setPosts(section, arr);
       renderPosts(); refreshViews();
     }));
+    bindPostSel(list);
+  }
+
+
+  /* ── 게시글 다중 선택 · 일괄 삭제 ─────────────────────── */
+  const postChecked = new Set();
+  let selSection = null;
+
+  function bindPostSel(list) {
+    if (selSection !== section) { postChecked.clear(); selSection = section; }
+    list = list || (S.content().posts[section] || []);
+    Array.from(postChecked).forEach((i) => { if (i >= list.length) postChecked.delete(i); });
+    const all = el('postCheckAll');
+    if (all && !all.dataset.bound) {
+      all.dataset.bound = '1';
+      all.addEventListener('change', () => {
+        postChecked.clear();
+        if (all.checked) (S.content().posts[section] || []).forEach((_, i) => postChecked.add(i));
+        el('admPostList').querySelectorAll('[data-check]').forEach((cb) => {
+          cb.checked = all.checked;
+          const row = cb.closest('.adm-post-row');
+          if (row) row.classList.toggle('is-checked', all.checked);
+        });
+        updateSelBar();
+      });
+    }
+    const clear = el('btnPostSelClear');
+    if (clear && !clear.dataset.bound) {
+      clear.dataset.bound = '1';
+      clear.addEventListener('click', () => { postChecked.clear(); renderPosts(); refreshViews(); });
+    }
+    const delSel = el('btnPostDelSel');
+    if (delSel && !delSel.dataset.bound) {
+      delSel.dataset.bound = '1';
+      delSel.addEventListener('click', deleteSelectedPosts);
+    }
+    el('admPostList').querySelectorAll('[data-check]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const i = +cb.dataset.check;
+        if (cb.checked) postChecked.add(i); else postChecked.delete(i);
+        const row = cb.closest('.adm-post-row');
+        if (row) row.classList.toggle('is-checked', cb.checked);
+        updateSelBar();
+      });
+    });
+    updateSelBar();
+  }
+
+  function updateSelBar() {
+    const list = S.content().posts[section] || [];
+    const n = Array.from(postChecked).filter((i) => i < list.length).length;
+    const btn = el('btnPostDelSel');
+    if (btn) {
+      btn.textContent = n ? '선택한 ' + n + '개 삭제' : '선택 삭제';
+      btn.disabled = n === 0;
+    }
+    const all = el('postCheckAll');
+    if (all) all.checked = list.length > 0 && n === list.length;
+    const info = el('admPostSelInfo');
+    if (info) info.textContent = n ? n + '개 선택됨' : '';
+  }
+
+  function deleteSelectedPosts() {
+    const list = S.content().posts[section] || [];
+    const idxs = Array.from(postChecked).filter((i) => i < list.length).sort((a, b) => a - b);
+    if (!idxs.length) { IN.App.toast('삭제할 항목을 먼저 선택해 주세요'); return; }
+    if (!confirm('선택한 ' + idxs.length + '개를 삭제할까요?\n되돌릴 수 없어요.')) return;
+    const arr = list.filter((_, i) => !postChecked.has(i));
+    postChecked.clear();
+    S.setPosts(section, arr);   /* 빈 목록이 되면 __empty 표식이 서버에 남아 예시 글이 되살아나지 않아요 */
+    renderPosts(); refreshViews();
+    IN.App.toast(idxs.length + '개를 삭제했어요');
   }
 
   function fieldHtml(label, name, value, opts) {
@@ -283,7 +357,7 @@ window.IN = window.IN || {};
       html += fieldHtml('이미지 주소 (URL 또는 업로드)', 'src', (p.src || p.img || '').startsWith('idb://') ? '' : (p.src || p.img || ''), { ph: 'https://… 또는 아래에서 파일 선택' });
       html += `<div class="adm-upload-row">
         <label class="btn-ghost btn-sm upload">📁 사진 올리기<input type="file" data-upload accept="image/*" hidden /></label>
-        <label class="btn-ghost btn-sm upload">📁 여러 장 (최대 50)<input type="file" data-multi accept="image/*" multiple hidden /></label>
+        <label class="btn-ghost btn-sm upload">📁 여러 장 올리기<input type="file" data-multi accept="image/*" multiple hidden /></label>
         <span class="adm-up-info" id="admUpInfo"></span>
       </div>`;
       html += `<div class="adm-preview" id="admPreview">${p.src || p.img ? '<img alt="미리보기" />' : ''}</div>`;

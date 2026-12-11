@@ -1820,5 +1820,11 @@
 "벽화 순서를 먼저 맞춰요": "Set the mural order first",
 "이끼 낀 스위치가 켜졌어요": "The mossy switch is on",
 "석판의 수수께끼를 맞췄어요!": "You solved the stele riddle!",
-"수수께끼와 달라요 — 석판을 다시 봐요": "That's not the riddle — check the stele again"
+"수수께끼와 달라요 — 석판을 다시 봐요": "That's not the riddle — check the stele again",
+"📁 여러 장 올리기": "📁 Upload several",
+"선택한 {0}개 삭제": "Delete {0} selected",
+"{0}개 선택됨": "{0} selected",
+"삭제할 항목을 먼저 선택해 주세요": "Select the items to delete first.",
+"선택": "Select",
+"여러 장 한 번에(개수 제한 없이)": "several at once (no limit)"
 }

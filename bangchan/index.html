@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Black+Han+Sans&family=Abril+Fatface&family=VT323&display=swap" />
-<link rel="stylesheet" href="css/style.css?v=20261210e" />
+<link rel="stylesheet" href="css/style.css?v=20261211a" />
   <link rel="stylesheet" href="../shared/extras.css?v=20261210a" />
 </head>
 <body>
@@ -415,8 +415,14 @@
           </div>
         </div>
         <div class="adm-editor" id="admPostEditor" hidden></div>
+        <div class="adm-sel-bar" id="admSelBar">
+          <label class="adm-checkall"><input type="checkbox" id="postCheckAll" /> 전체 선택</label>
+          <button class="btn-ghost btn-xs" id="btnPostSelClear" type="button">선택 해제</button>
+          <button class="btn-danger btn-xs" id="btnPostDelSel" type="button" disabled>선택 삭제</button>
+          <span class="adm-sel-info" id="admPostSelInfo"></span>
+        </div>
         <ul class="adm-post-list" id="admPostList"></ul>
-        <p class="admin-note">📁 사진은 <b>여러 장 한 번에(최대 50장)</b> 올릴 수 있어요 · 자동으로 1400px로 줄여 기기(IndexedDB)에 저장해요.</p>
+        <p class="admin-note">📁 사진은 <b>여러 장 한 번에(개수 제한 없이)</b> 올릴 수 있어요 · 자동으로 1400px로 줄여 기기(IndexedDB)에 저장해요.</p>
       </div>
 
       <div class="admin-pane" id="pane-share" hidden>
@@ -465,16 +471,16 @@
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261210a"></script>
-<script src="js/content.js?v=20261210a"></script>
-<script src="../shared/db.js?v=20261210f"></script>
+<script src="js/config.js?v=20261211a"></script>
+<script src="js/content.js?v=20261211a"></script>
+<script src="../shared/db.js?v=20261211a"></script>
 <script src="js/store.js?v=20261210a"></script>
 <script src="js/bgm.js?v=20261210a"></script>
-<script src="js/views.js?v=20261210f"></script>
+<script src="js/views.js?v=20261211a"></script>
 <script src="js/wall.js?v=20261210d"></script>
-<script src="js/admin.js?v=20261210f"></script>
+<script src="js/admin.js?v=20261211a"></script>
 <script src="js/app.js?v=20261210d"></script>
   <script src="../shared/guestbook-own.js?v=20261210d"></script>
-  <script src="../shared/i18n.js?v=20261210k"></script>
+  <script src="../shared/i18n.js?v=20261211a"></script>
 </body>
 </html>

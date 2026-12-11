@@ -149,7 +149,7 @@
   function saveImgMap() {
     try {
       var ids = Object.keys(R.imgMap);
-      if (ids.length > 400) { var cut = {}; ids.slice(-400).forEach(function (k) { cut[k] = R.imgMap[k]; }); R.imgMap = cut; }
+      if (ids.length > 2000) { var cut = {}; ids.slice(-2000).forEach(function (k) { cut[k] = R.imgMap[k]; }); R.imgMap = cut; }
       localStorage.setItem(R.imgMapKey, JSON.stringify(R.imgMap));
     } catch (e) { /* 무시 */ }
   }

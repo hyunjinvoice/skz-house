@@ -966,3 +966,11 @@ body.game-mode .bgm-mini{
 body.game-mode .bgm-mini-note{display:none}
 body.game-mode .bgm-mini-top{margin-bottom:6px}
 body.game-mode .bgm-mini-top b{font-size:11px}
+
+/* 관리자 게시글 다중 선택 */
+.adm-sel-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.adm-sel-bar .adm-checkall{margin:0}
+.adm-sel-info{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.adm-post-check{flex:none;display:grid;place-items:center;padding-top:2px}
+.adm-post-check input{width:16px;height:16px;margin:0;accent-color:#B4633C;cursor:pointer}
+.adm-post-row.is-checked{background:#FFF3E2;border-color:var(--line-2)}
