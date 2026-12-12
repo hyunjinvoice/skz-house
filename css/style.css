@@ -254,6 +254,23 @@ a{color:inherit}
 .admin-btns{display:flex;gap:7px;flex-wrap:wrap}
 .admin-btns .btn{font-size:12px;padding:9px 13px}
 .admin-note{margin:11px 0 0;font-size:11px;line-height:1.65;color:rgba(255,224,180,.5)}
+/* 방문자 수 */
+.visit-refresh{padding:5px 10px;font-size:11px;border-radius:9px}
+.visit-cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.visit-card{padding:9px 11px;border-radius:12px;background:rgba(255,244,228,.045);border:1px solid rgba(255,236,214,.1)}
+.visit-card small{display:block;font-size:10.5px;color:rgba(255,244,228,.5);margin-bottom:3px}
+.visit-card b{font-size:17px;font-weight:800;color:#ffe9c6;font-variant-numeric:tabular-nums;line-height:1.15}
+.visit-card span{display:block;margin-top:2px;font-size:10.5px;color:rgba(255,244,228,.42);font-variant-numeric:tabular-nums}
+.visit-rooms{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.vr-row{display:grid;grid-template-columns:1fr 82px 82px;gap:6px;align-items:center;
+  padding:5px 9px;border-radius:10px;background:rgba(255,244,228,.03);border:1px solid rgba(255,236,214,.07)}
+.vr-head{background:none;border:0;padding:0 9px 1px;font-size:9.5px;letter-spacing:.02em;color:rgba(255,244,228,.38)}
+.vr-head span:not(:first-child){text-align:right}
+.vr-name{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:rgba(255,246,232,.9);min-width:0}
+.vr-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--mc,#ffd98a);opacity:.85}
+.vr-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vr-num b{font-size:12px;font-weight:800;color:#ffe9c6}
+.vr-num small{font-size:10.5px;color:rgba(255,244,228,.42)}
 .seg{display:grid;gap:7px}
 .seg-item{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:13px;cursor:pointer;
   background:rgba(255,244,228,.045);border:1px solid rgba(255,236,214,.1);transition:border-color .2s,background .2s}

@@ -26,6 +26,8 @@
     panel.hidden = false;
     document.body.style.overflow = 'hidden';
     renderPanel();
+    renderVisits();
+    visitsLoad();
     const first = panel.querySelector('.ar-row button');
     if (first) first.focus();
   }
@@ -109,6 +111,112 @@
   }
 
   H.onchange(() => { if (!panel.hidden) renderPanel(); });
+
+  /* ── 방문자 수 (관리자 전용 · PIN 3311) ───────────────
+     get_visit_stats RPC 를 불러와 전체·오늘 방문자와 방별 현황을 보여 줍니다.
+     SQL 을 아직 실행하지 않아 함수가 없으면(404) 오류 대신 "SQL 실행 대기 중"만 표시합니다. */
+  const VISIT_ROOMS = { in: 'in', hj: 'hj', cb: 'cb', han: 'han', fx: 'felix', sm: 'seungmin', bc: 'bangchan', lk: 'leeknow' };
+  const VS = { state: 'idle', data: null, err: '', at: 0, busy: false };
+
+  function visitApi() {
+    const r = CFG.remote || {};
+    return { url: String(r.url || '').replace(/\/+$/, ''), key: String(r.key || '') };
+  }
+  function fmtNum(v) {
+    const n = Number(v);
+    return (isFinite(n) ? n : 0).toLocaleString('ko-KR');
+  }
+
+  function visitsLoad() {
+    if (VS.busy) return;
+    const api = visitApi();
+    if (!api.url || !api.key) { VS.state = 'pending'; renderVisits(); return; }
+    VS.busy = true;
+    if (VS.state !== 'ok') VS.state = 'loading';
+    renderVisits();
+    fetch(api.url + '/rest/v1/rpc/get_visit_stats', {
+      method: 'POST',
+      headers: { apikey: api.key, 'Content-Type': 'application/json' },   /* Bearer 는 붙이지 않습니다 */
+      body: JSON.stringify({ p_pin: String(CFG.adminPin || '3311') }),
+      cache: 'no-store'
+    }).then((res) => res.text().then((txt) => {
+      if (!res.ok) {
+        /* 아직 함수가 없으면(SQL 실행 전) PostgREST 가 404 PGRST202 를 냅니다 — 오류로 보지 않습니다 */
+        if (res.status === 404 || /PGRST202|does not exist|schema cache|Could not find the function/i.test(txt)) {
+          VS.state = 'pending'; VS.data = null; VS.err = '';
+          return;
+        }
+        throw new Error('RPC ' + res.status + ' ' + String(txt || '').slice(0, 120));
+      }
+      let d = null;
+      try { d = txt ? JSON.parse(txt) : null; } catch (e) { d = null; }
+      if (Array.isArray(d)) d = d[0] || null;
+      if (!d || typeof d !== 'object') { VS.state = 'pending'; VS.data = null; return; }
+      VS.data = d; VS.state = 'ok'; VS.err = ''; VS.at = Date.now();
+    })).catch((err) => {
+      VS.state = 'error';
+      VS.err = String((err && err.message) || err || '');
+      try { console.warn('[HOUSE] 방문 통계를 불러오지 못했어요', VS.err); } catch (e) { /* 무시 */ }
+    }).then(() => {
+      VS.busy = false;
+      renderVisits();
+    });
+  }
+
+  function visitTimeLabel() {
+    const g = VS.data && VS.data.generated_at;
+    const m = g ? String(g).match(/T(\d{2}:\d{2})/) : null;
+    if (m) return m[1];
+    if (!VS.at) return '—';
+    const dt = new Date(VS.at);
+    return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+  }
+
+  function renderVisits() {
+    const cards = $('#visitCards'), list = $('#visitRooms'), note = $('#visitNote'), btn = $('#visitRefresh');
+    if (!cards || !list) return;
+    if (btn) btn.disabled = !!VS.busy;
+    const ok = VS.state === 'ok' && !!VS.data;
+    const d = VS.data || {};
+    const tot = d.total || {}, tday = d.today_total || {};
+
+    const card = (label, big, sub) => '<div class="visit-card"><small>' + label + '</small><b>' + big +
+      '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>';
+    cards.innerHTML =
+      card('오늘 순방문자', ok ? fmtNum(tday.uniques) + '명' : '—', ok ? '총 ' + fmtNum(tday.visits) + '회 방문' : '') +
+      card('전체 순방문자', ok ? fmtNum(tot.uniques) + '명' : '—', ok ? '총 ' + fmtNum(tot.visits) + '회 방문' : '');
+
+    const map = {};
+    (Array.isArray(d.rooms) ? d.rooms : []).forEach((r) => { map[String(r.room)] = r; });
+    const rows = [{ id: 'house', name: '하우스 메인', color: '#FFD79A' }].concat(
+      CFG.members.map((m) => ({ id: VISIT_ROOMS[m.id] || m.id, name: m.name, color: m.color }))
+    );
+    const cell = (a, b) => ok ? '<b>' + fmtNum(a) + '</b><small> · ' + fmtNum(b) + '</small>' : '<b>—</b>';
+    let html = '<li class="vr-row vr-head"><span>방</span><span>오늘 방문·순</span><span>누적 방문·순</span></li>';
+    rows.forEach((r) => {
+      const v = map[r.id] || {};
+      html += '<li class="vr-row" style="--mc:' + r.color + '">' +
+        '<span class="vr-name"><i class="vr-dot"></i>' + r.name + '</span>' +
+        '<span class="vr-num">' + cell(v.today_visits, v.today_uniques) + '</span>' +
+        '<span class="vr-num">' + cell(v.visits, v.uniques) + '</span>' +
+        '</li>';
+    });
+    list.innerHTML = html;
+
+    if (VS.state === 'pending') {
+      note.textContent = 'SQL 실행 대기 중이에요 — 방문 기록용 SQL(skz_house_visits.sql)을 Supabase SQL Editor 에서 한 번 실행하면 숫자가 나타나요.';
+    } else if (VS.state === 'error') {
+      note.textContent = '방문 통계를 불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.' +
+        (VS.err ? ' (' + VS.err.slice(0, 70) + ')' : '');
+    } else if (!ok) {
+      note.textContent = '방문 통계를 불러오는 중이에요…';
+    } else {
+      note.textContent = '집계 시각 ' + visitTimeLabel() + ' (한국 시간) · 방문=열린 횟수, 순=중복 제외한 사람 수. 새로고침을 누르면 지금 숫자로 다시 읽어요.';
+    }
+  }
+
+  const visitBtn = $('#visitRefresh');
+  if (visitBtn) visitBtn.addEventListener('click', () => visitsLoad());
 
   /* ── 컨트롤 ───────────────────────────────────────── */
   $$('.admin-btns .btn').forEach((b) => {
