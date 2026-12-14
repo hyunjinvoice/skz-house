@@ -217,7 +217,7 @@
     <div class="hero">
       <p class="eyebrow">SKZOO SKY ARCADE</p>
       <h1>스키주<br>무한 점프</h1>
-      <p class="lead">끝이 없어요. 낮 → 노을 → 밤 → 오로라까지<br>구름만 밟고 계속 올라가요. 하트 <b>+50</b> · 별빛 <b>+100</b></p>
+      <p class="lead">끝이 없어요. 낮 → 노을 → 밤 → 오로라까지<br>좌우로 구름을 골라 밟으며 올라가요. 하트 <b>+50</b> · 별빛 <b>+100</b></p>
       <ul class="legend">
         <li><span class="ic candy"></span>솜사탕 · 한 번만</li>
         <li><span class="ic bow"></span>무지개 · 더 높이</li>
@@ -234,7 +234,7 @@
     </div>
 
     <button class="startBtn" id="startBtn" type="button">점프 시작</button>
-    <p class="howto">← → / A D · 화면 좌우 탭 · 아래 화살표</p>
+    <p class="howto">← → / A D · 화면 좌우 탭 · 아래 화살표<br>가만히 있으면 제자리에서만 점프해요</p>
     <p class="made">made by hyunjinvoice</p>
   </section>
 
@@ -291,13 +291,17 @@
   /* ───────── tuning ───────── */
   const W = 400, PW = 62, PH = 62;
   const G = 1560;          // 중력 (부드럽게)
-  const JUMP = 950;        // 기본 바운스
+  const JUMP = 900;        // 기본 바운스 (최고 도달 259 — 발판 간격 2배보다 낮다)
   const SPRING = 1600;     // 무지개 발판
   const BOOSTV = 1130;     // 로켓 상승 속도
   const ACC = 2350, MAXV = 332, FRIC = 1850;
   const STEP = 1/120;
   const M_UNIT = 20;       // 20 world unit = 1m
   const START_BOTTOM = 40;
+  const START_PAD_X = 116; // 시작 구름 위치(첫 발판이 좌우로 떨어질 자리를 남긴다)
+  const MAXW = 112;        // 가장 넓은 구름 폭
+  const MAXAMP = 26;       // 움직이는 발판 좌우 이동 폭 상한
+  const LAND_PAD = PW * 0.30;   // 착지 판정 여유(발판 중심에서 ±(w/2 + 이 값))
 
   const cvs = document.getElementById('game');
   const ctx = cvs.getContext('2d');
@@ -322,7 +326,7 @@
 
   let player, platforms, items, parts, floats, cameraY, topY, lastP;
   let meters, itemScore, elapsed, shield, boostT, flashT, shake;
-  let lastZone = 0, bannerTimer = 0, shieldCool = 0, rocketCool = 0;
+  let lastZone = 0, bannerTimer = 0, shieldCool = 0, rocketCool = 0, springCool = 0;
   const input = { left:false, right:false, pointers:new Map() };
 
   function clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
@@ -335,14 +339,14 @@
   }
 
   function resetWorld(){
-    player = { x:W/2, y:START_BOTTOM - PH/2, vx:0, vy:0, sq:0, face:1 };
-    platforms = [{ x:W/2, y:START_BOTTOM, w:124, type:'normal', dead:false, dt:0, bob:0 }];
+    player = { x:START_PAD_X, y:START_BOTTOM - PH/2, vx:0, vy:0, sq:0, face:1 };
+    platforms = [{ x:START_PAD_X, y:START_BOTTOM, w:124, type:'normal', dead:false, dt:0, bob:0 }];
     topY = START_BOTTOM; lastP = platforms[0];
     items = []; parts = []; floats = [];
     cameraY = player.y - viewH * 0.62;
     meters = 0; itemScore = 0; elapsed = 0;
     shake = 0; flashT = 0; shield = 0; boostT = 0;
-    shieldCool = 2; rocketCool = 3; lastZone = 0;
+    shieldCool = 2; rocketCool = 3; springCool = 0; lastZone = 0;
     genUp();
   }
 
@@ -373,7 +377,39 @@
     return [ mixRGB(cur.sky[0], nxt.sky[0], t), mixRGB(cur.sky[1], nxt.sky[1], t), mixRGB(cur.sky[2], nxt.sky[2], t) ];
   }
 
-  /* ───────── world generation ───────── */
+  /* ───────── world generation ─────────
+     자동 상승 방지 규칙
+       1) 점프 한 번의 최고 도달 높이는 REACH = JUMP²/(2G) ≈ 259(월드 단위).
+          발판 간격을 138~174로 잡아 '두 칸 위' 발판(최소 276)은 절대 닿지 않게 한다.
+       2) 바로 위 발판은 직전 발판과 착지 판정 범위가 겹치지 않게 좌우로 확실히 떨어뜨린다.
+          → 가만히 서 있으면 같은 구름 위에서 제자리 점프만 하게 된다.
+       3) 다음 발판이 들어설 자리(fut)를 남겨 두어, 어떤 폭이 와도 배치가 막히지 않게 한다.
+  */
+  const REACH = (JUMP * JUMP) / (2 * G);          // ≈ 259
+  const LO_F = MAXW/2 + 8, HI_F = W - MAXW/2 - 8; // 다음 발판이 설 수 있는 범위
+
+  function sepOf(prevW, w, prevAmp){
+    /* 두 발판의 착지 판정 범위가 서로 겹치지 않는 최소 중심 거리 */
+    return prevW/2 + w/2 + LAND_PAD * 2 + (prevAmp || 0);
+  }
+  function futOf(w){
+    /* 이 발판 위에 (가장 넓은) 발판이 최소 거리를 두고 또 설 수 있게 남겨야 할 폭 */
+    return w/2 + MAXW/2 + LAND_PAD * 2 + MAXAMP + 8;
+  }
+  function pickX(prevX, prevW, prevAmp, w){
+    const lo = w/2 + 8, hi = W - w/2 - 8;
+    const sep = sepOf(prevW, w, prevAmp), fut = futOf(w);
+    const cand = [];
+    for (let x = lo; x <= hi + 0.01; x += 2){
+      if (Math.abs(x - prevX) < sep) continue;
+      if (x - fut < LO_F && x + fut > HI_F) continue;
+      cand.push(x);
+    }
+    if (cand.length) return cand[Math.floor(Math.random() * cand.length)];
+    /* 이론상 오지 않는 길: 직전 발판에서 가장 먼 쪽 */
+    return prevX < W/2 ? hi : lo;
+  }
+
   function genUp(){
     /* the world never runs out: this keeps stacking clouds above the camera */
     const limit = cameraY - viewH * 0.8;
@@ -382,39 +418,46 @@
       const altM = Math.max(0, (START_BOTTOM - topY) / M_UNIT);
       const diff = clamp(altM / 1600, 0, 1);
 
-      /* 발판 간격: 초반은 촘촘하게, 높아질수록 조금씩 벌어짐 (점프 높이 259 안쪽) */
-      const gap = lerp(58, 90, diff) + rnd(-4, 12);
+      /* 발판 간격: 두 칸 위(최소 276)는 닿지 않는 138~174 범위 */
+      const gap = lerp(140, 168, diff) + rnd(-2, 6);
 
-      /* 발판 폭: 초반 넓게 */
+      /* 발판 폭: 초반 넓게, 높아질수록 조금씩 좁게 */
       const roll = Math.random();
       let w;
-      if (diff < 0.22)      w = roll < 0.58 ? 120 : (roll < 0.87 ? 108 : 96);
-      else if (diff < 0.55) w = roll < 0.34 ? 114 : (roll < 0.74 ? 98 : 86);
-      else if (diff < 0.85) w = roll < 0.30 ? 102 : (roll < 0.70 ? 88 : 76);
-      else                  w = roll < 0.26 ? 94  : (roll < 0.66 ? 82 : 70);
+      if (diff < 0.22)      w = roll < 0.58 ? 112 : (roll < 0.87 ? 104 : 92);
+      else if (diff < 0.55) w = roll < 0.34 ? 104 : (roll < 0.74 ? 94  : 84);
+      else if (diff < 0.85) w = roll < 0.30 ? 96  : (roll < 0.70 ? 86  : 76);
+      else                  w = roll < 0.26 ? 88  : (roll < 0.66 ? 78  : 68);
 
-      /* 좌우 흔들림: 초반은 거의 바로 위 */
-      const spread = lerp(38, 124, diff);
-      let x = clamp(lastP.x + rnd(-spread, spread), w/2 + 8, W - w/2 - 8);
-      if (Math.abs(x - lastP.x) < 20) x = clamp(x + (x > W/2 ? -46 : 46), w/2 + 8, W - w/2 - 8);
+      /* 좌우 위치: 직전 발판과 반드시 떨어뜨린다 (움직이는 발판은 중심 기준) */
+      const prevAmp = lastP.type === 'move' ? (lastP.amp || 0) : 0;
+      const prevBaseX = lastP.baseX === undefined ? lastP.x : lastP.baseX;
+      const x = pickX(prevBaseX, lastP.w, prevAmp, w);
 
       /* 종류 */
       let type = 'normal';
       const r = Math.random();
       const pMove   = altM > 120 ? 0.13 : 0;
       const pCandy  = (altM > 220 && lastP.type !== 'candy') ? Math.min(0.20, 0.05 + (altM - 220) * 0.00022) : 0;
-      const pSpring = 0.11;
+      const pSpring = (springCool <= 0 && platforms.length > 3) ? 0.10 : 0;
       if (r < pMove) type = 'move';
       else if (r < pMove + pCandy) type = 'candy';
       else if (r < pMove + pCandy + pSpring) type = 'spring';
 
       const p = { x:x, y: topY - gap, w:w, type:type, dead:false, dt:0, bob: Math.random() * 6.28 };
       if (type === 'move'){
-        p.baseX = p.x;
-        p.amp = rnd(34, Math.min(72, W/2 - w/2 - 8));
-        p.speed = rnd(0.5, 0.92);
-        p.phase = Math.random() * 6.28;
+        /* 좌우로 흔들려도 아래 발판의 착지 범위를 넘어오지 않는 폭만 */
+        const amp = Math.min(MAXAMP, Math.abs(x - prevBaseX) - sepOf(lastP.w, w, prevAmp) - 6);
+        if (amp < 12){ type = 'normal'; p.type = 'normal'; }
+        else {
+          p.baseX = x;
+          p.amp = amp;
+          p.speed = rnd(0.5, 0.92);
+          p.phase = Math.random() * 6.28;
+        }
       }
+      if (type === 'spring') springCool = 5;
+      else if (springCool > 0) springCool--;
       platforms.push(p);
 
       /* 아이템 */
@@ -1325,7 +1368,7 @@
         return {
           state: state, meters: meters, cam: cameraY, viewH: viewH, shield: shield, boost: boostT,
           player: { x: player.x, y: player.y, vy: player.vy, vx: player.vx },
-          platforms: platforms.map(function(p){ return { x: p.x, y: p.y, w: p.w, type: p.type, dead: p.dead }; }),
+          platforms: platforms.map(function(p){ return { x: p.x, bx: (p.baseX === undefined ? p.x : p.baseX), y: p.y, w: p.w, type: p.type, dead: p.dead, amp: p.amp || 0 }; }),
           items: items.map(function(i){ return { x: i.x, y: i.y, kind: i.kind, got: i.got }; }),
           errs: window.__jumpErrs.slice()
         };
