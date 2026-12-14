@@ -797,6 +797,15 @@
     {name:'RETRY',    max:99,   color:'#FF8FB2'}
   ];
 
+  /* 축하 모달 제목은 등급마다 달라요 — 3.44초(GREAT)를 '정각 성공'이라고 하면 어색해서
+     PERFECT는 정각 성공, GREAT는 '아쉽지만 성공'으로 나눠 씁니다. */
+  const FEST_TITLE = {
+    ko: {perfect:'🎂 정각 성공!',       great:'🎉 아쉽지만 성공!'},
+    en: {perfect:'🎂 Right on the dot!', great:'🎉 So Close — Success!'},
+    ja: {perfect:'🎂 ぴったり成功！',     great:'🎉 おしいっ、クリア！'},
+    zh: {perfect:'🎂 准点成功！',         great:'🎉 差一点就正点！过关！'}
+  };
+
   const tabsEl = document.getElementById('tabs');
   const boardEl = document.getElementById('board');
   const dialEl = document.getElementById('dial');
@@ -1701,10 +1710,25 @@
     blip(1567.98, .5, 'sine', .02, .55);
   }
 
+  /* 이 페이지 글은 한국어라서, 사이트에서 언어를 고른 사람(shared/i18n.js의
+     skz_house_lang)에게만 제목을 그 언어로 보여 줍니다. 고르지 않았으면 한국어 —
+     사이트 본문도 같은 규칙이에요. */
+  function siteLang(){
+    try{
+      const v = localStorage.getItem('skz_house_lang');
+      if(v && FEST_TITLE[v]) return v;
+    }catch(e){}
+    return 'ko';
+  }
+  function festTitleFor(grade){
+    const pack = FEST_TITLE[siteLang()] || FEST_TITLE.ko;
+    return grade.name === 'GREAT' ? pack.great : pack.perfect;
+  }
+
   function celebrate(m, grade, elapsed, d, ad, isBest){
     festBadge.textContent = grade.name;
     festBadge.style.color = grade.color;
-    festTitle.textContent = '🎂 정각 성공!';
+    festTitle.textContent = festTitleFor(grade);
     festSub.textContent = m.name + ' 생일 축하해! 🎉';
     festNum.textContent = fmt(elapsed) + '초 · 오차 ' + (ad < 0.005 ? '±0.00' : '±' + ad.toFixed(2));
     festImg.src = m.img;
