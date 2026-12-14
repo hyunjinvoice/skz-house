@@ -49,8 +49,8 @@
   .pill span{font-size:10px; color:var(--ink-soft); font-weight:600}
   .hud .left{display:flex; flex-direction:column; gap:4px; align-items:flex-start; min-width:0}
   .hud .right{display:flex; flex-direction:column; gap:6px; align-items:flex-end}
-  .bestLine{font-size:9.5px; color:rgba(47,58,92,.62); padding-left:10px; letter-spacing:.04em}
-  .zoneLine{font-size:9px; color:rgba(47,58,92,.52); padding-left:10px; letter-spacing:.02em; white-space:nowrap}
+  .bestLine{font-size:9.5px; color:#3b4670; padding-left:10px; letter-spacing:.04em; text-shadow:0 1px 3px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.7)}
+  .zoneLine{font-size:9px; color:#465274; padding-left:10px; letter-spacing:.02em; white-space:nowrap; text-shadow:0 1px 3px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.7)}
   .scorePill{gap:6px}
   .scorePill svg{width:13px; height:13px; display:block}
   .chips{display:flex; flex-direction:column; gap:5px; align-items:flex-end}
@@ -343,12 +343,12 @@
 
   /* ───────── zones ───────── */
   const ZONES = [
-    { at:0,    name:'맑은 낮',      icon:'☁️', banner:'',                    sky:['#8ecbff','#c9e8ff','#fdf3f8'] },
-    { at:400,  name:'노을',        icon:'🌇', banner:'🌇 노을 구간 진입!',   sky:['#5c62b0','#ff9d7d','#ffdcaa'] },
-    { at:900,  name:'보랏빛 밤',    icon:'🌙', banner:'🌙 밤하늘 구간 진입!', sky:['#141539','#2b2660','#6b4c8c'] },
-    { at:1500, name:'오로라 우주',  icon:'🌌', banner:'🌌 오로라 & 은하수!',  sky:['#04051a','#0d0b33','#2a1552'] }
+    { at:0,    name:'맑은 낮',      icon:'☁️', banner:'',                    sky:['#9ed4ff','#d6edff','#fff5f8'] },
+    { at:400,  name:'노을',        icon:'🌇', banner:'🌇 노을 구간 진입!',   sky:['#6d63cf','#ff9a72','#ffd79c'] },
+    { at:900,  name:'보랏빛 밤',    icon:'🌙', banner:'🌙 밤하늘 구간 진입!', sky:['#0f1140','#2a2469','#6a4f9c'] },
+    { at:1500, name:'오로라 우주',  icon:'🌌', banner:'🌌 오로라 & 은하수!',  sky:['#03040f','#0b0a2a','#241046'] }
   ];
-  const BLEND = 120;
+  const BLEND = 60;
 
   function zoneIndexAt(alt){
     let i = 0;
@@ -694,25 +694,37 @@
   }
 
   function drawSun(alt){
-    const a = 1 - clamp((alt - 300) / 520, 0, 1);
+    const a = 1 - clamp((alt - 640) / 300, 0, 1);
     if (a <= 0.01) return;
-    const sink = clamp((alt - 260) / 700, 0, 1);
-    const x = W * 0.77, y = viewH * 0.17 + sink * viewH * 0.3;
-    const warm = clamp((alt - 220) / 300, 0, 1);
+    const sink = clamp((alt - 180) / 600, 0, 1);
+    const x = W * 0.76, y = viewH * 0.17 + sink * viewH * 0.46;
+    const warm = clamp((alt - 200) / 240, 0, 1);
+    const r = 26 + warm * 18;
     ctx.save();
     ctx.globalAlpha = a;
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, 120);
-    glow.addColorStop(0, warm > 0.4 ? 'rgba(255,190,140,.55)' : 'rgba(255,246,200,.5)');
-    glow.addColorStop(1, 'rgba(255,240,200,0)');
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
+    glow.addColorStop(0, warm > 0.4 ? 'rgba(255,176,120,.55)' : 'rgba(255,246,200,.5)');
+    glow.addColorStop(1, 'rgba(255,236,190,0)');
     ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(x, y, 120, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = warm > 0.4 ? '#ffd7a0' : '#fff8d8';
-    ctx.beginPath(); ctx.arc(x, y, 26, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * 5, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = mixRGB('#fff8d8', '#ffc98c', warm);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
     ctx.restore();
   }
 
+  function drawHorizon(alt){
+    const w = clamp((alt - 250) / 280, 0, 1) * (1 - clamp((alt - 830) / 220, 0, 1));
+    if (w <= 0.01) return;
+    const g = ctx.createLinearGradient(0, viewH, 0, viewH - viewH * 0.55);
+    g.addColorStop(0, 'rgba(255,168,120,' + (0.42 * w).toFixed(3) + ')');
+    g.addColorStop(0.55, 'rgba(255,140,140,' + (0.16 * w).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,140,140,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, viewH);
+  }
+
   function drawMoon(alt, t){
-    const a = clamp((alt - 780) / 320, 0, 1);
+    const a = clamp((alt - 840) / 220, 0, 1);
     if (a <= 0.01) return;
     const x = W * 0.23, y = viewH * 0.16;
     ctx.save();
@@ -754,10 +766,10 @@
   }
 
   function drawBgClouds(alt, t){
-    const a = 1 - clamp((alt - 700) / 340, 0, 1);
+    const a = 1 - clamp((alt - 560) / 300, 0, 1);
     if (a <= 0.01) return;
-    const warm = clamp((alt - 260) / 340, 0, 1);
-    const col = mixRGB('#ffffff', '#ffd7bd', warm);
+    const warm = clamp((alt - 280) / 300, 0, 1);
+    const col = mixRGB('#ffffff', '#ffc6ab', warm);
     for (const c of bgClouds){
       const y = ((c.off - cameraY * 0.22) % 2600 + 2600) % 2600 - 200;
       if (y < -120 || y > viewH + 120) continue;
@@ -1069,6 +1081,7 @@
     drawAurora(alt, t);
     drawSun(alt);
     drawMoon(alt, t);
+    drawHorizon(alt);
     drawBgClouds(alt, t);
 
     let cam = cameraY;
@@ -1303,7 +1316,16 @@
         if (k === 'shield') shield = Math.min(3, shield + 1);
         if (k === 'rocket') boostT = 2.8;
       },
-      drop: function(){ player.y = cameraY + viewH + 120; }
+      drop: function(){ player.y = cameraY + viewH + 120; },
+      jumpTo: function(m){
+        const dy = (START_BOTTOM - (player.y + PH/2)) - m * M_UNIT;
+        player.y -= dy; cameraY -= dy; topY -= dy;
+        for (const p of platforms) p.y -= dy;
+        for (const it of items) it.y -= dy;
+        for (const f of floats) f.y -= dy;
+        meters = m; lastZone = zoneIndexAt(m);
+        genUp();
+      }
     };
   }
 })();
