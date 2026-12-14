@@ -1,0 +1,130 @@
+/* ==========================================================================
+   SKZ HOUSE · 생일 숫자 멈추기 — 전체 메뉴 허브 카드 (시안 B)
+   --------------------------------------------------------------------------
+   · 8개 방의 #hubGrid 두 번째 칸에 들어가는 전용 카드.
+   · 방마다 카드 클래스가 달라서 두 계열을 함께 받습니다.
+       hub-tile 계열 (in · cb · han · felix · seungmin · bangchan · leeknow)
+       hub-cell 계열 (hj)
+   · 다크 네이비 + 골드 포인트, NEW 리본, ⏱️ 아이콘, "{MM.DD}초 정각에 STOP".
+   · 방 CSS(테마 색)보다 항상 이기도록 .hub-*.is-bday 로 잡습니다.
+   ========================================================================== */
+
+/* ── 카드 몸통 ───────────────────────────────────────── */
+.hub-tile.is-bday,
+.hub-cell.is-bday{
+  position:relative;
+  overflow:visible;
+  background:
+    radial-gradient(118% 86% at 50% -14%, rgba(255,209,102,.30) 0%, rgba(255,209,102,0) 60%),
+    linear-gradient(160deg, #1B1E2E 0%, #2B2340 58%, #3A2A46 100%);
+  border:1.5px solid #10131F;
+  box-shadow:
+    0 10px 22px rgba(21,24,38,.30),
+    inset 0 1px 0 rgba(255,255,255,.13);
+}
+
+/* 골드 안쪽 라인 */
+.hub-tile.is-bday::after,
+.hub-cell.is-bday::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  border:1px solid rgba(255,209,102,.40);
+  box-shadow:inset 0 0 20px rgba(255,209,102,.14);
+}
+
+.hub-tile.is-bday:hover,
+.hub-tile.is-bday:focus-visible,
+.hub-cell.is-bday:hover,
+.hub-cell.is-bday:focus-visible{
+  transform:translateY(-3px);
+  border-color:#0B0D16;
+  box-shadow:
+    0 16px 30px rgba(21,24,38,.42),
+    0 0 0 2px rgba(255,209,102,.34),
+    inset 0 1px 0 rgba(255,255,255,.16);
+}
+.hub-tile.is-bday:active,
+.hub-cell.is-bday:active{ transform:translateY(0) scale(.985); }
+
+/* ── NEW 리본 ───────────────────────────────────────── */
+.is-bday .bt-new{
+  position:absolute;
+  top:-7px;
+  right:-4px;
+  z-index:3;
+  padding:3px 7px 2px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#FF7F5C,#F0432A);
+  color:#fff;
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:8.5px;
+  font-weight:800;
+  letter-spacing:.09em;
+  line-height:1.25;
+  box-shadow:0 3px 8px rgba(240,67,42,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  animation:btNewPulse 2.6s ease-in-out infinite;
+}
+@keyframes btNewPulse{
+  0%,100%{ transform:scale(1); }
+  50%    { transform:scale(1.08); }
+}
+
+/* ── 아이콘 ─────────────────────────────────────────── */
+.hub-tile.is-bday .ht-ico{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  margin-bottom:3px;
+  border-radius:14px;
+  background:rgba(255,209,102,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,209,102,.30);
+  font-size:22px;
+  line-height:1;
+}
+.hub-cell.is-bday .hub-ico{
+  background:rgba(255,246,228,.13);
+  border-color:rgba(255,209,102,.34);
+  box-shadow:inset 0 0 0 1px rgba(255,209,102,.16);
+}
+
+/* ── 글씨 ───────────────────────────────────────────── */
+.hub-tile.is-bday .ht-label,
+.hub-cell.is-bday .hub-label{
+  color:#FFF6E4;
+  text-shadow:0 1px 6px rgba(255,190,110,.28);
+}
+.hub-tile.is-bday .ht-desc,
+.hub-cell.is-bday .hub-desc,
+.hub-cell.is-bday .hub-desc{
+  display:block;
+  color:#D6CABB;
+}
+.is-bday .bd-n{
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#FFD166;
+}
+.hub-tile.is-bday .ht-sub{ display:none; }
+
+/* ── 작은 화면 ──────────────────────────────────────── */
+@media (max-width:700px){
+  .hub-tile.is-bday .ht-ico{ width:38px; height:38px; font-size:19px; border-radius:12px; }
+  .hub-cell.is-bday .hub-desc,
+  .hub-cell.is-bday .hub-desc{ display:block; font-size:9.5px; line-height:1.3; }
+  .is-bday .bd-n{ font-size:11px; }
+}
+@media (max-width:420px){
+  .is-bday .bt-new{ font-size:7.5px; padding:2px 6px 2px; top:-6px; right:-3px; }
+  .hub-tile.is-bday .ht-ico{ width:34px; height:34px; font-size:17px; }
+  .hub-cell.is-bday .hub-desc{ font-size:9px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .is-bday .bt-new{ animation:none; }
+}

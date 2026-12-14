@@ -473,14 +473,188 @@
     .myrec{display:none;}
     .foot{display:none;}
   }
+
+  /* ---------- 방에서 들어온 솔로 모드 ---------- */
+  .back{display:none;}
+  .back:not([hidden]){
+    display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+    padding:5px 12px 6px;border-radius:999px;
+    background:rgba(255,255,255,.74);border:1.5px solid var(--line);
+    color:#6B5B4A;font-family:Jua,sans-serif;font-size:12px;line-height:1.2;
+    text-decoration:none;box-shadow:0 2px 6px rgba(120,90,60,.07);
+    transition:transform .1s, background .15s;
+  }
+  .back:not([hidden]):hover{background:#fff;}
+  .back:not([hidden]):active{transform:translateY(1px);}
+  .tabs[hidden]{display:none;}
+
+  @media (min-width:900px){
+    body.is-solo .wrap{max-width:600px;}
+    body.is-solo .side{display:none !important;}
+    body.is-solo .main{grid-template-columns:minmax(0,1fr);}
+    body.is-solo .face{width:min(320px, 42vh);}
+  }
+
+  /* ---------- 성공 축하 (폭죽 · 컨페티 · 별빛) ---------- */
+  .fest{
+    position:fixed;inset:0;z-index:80;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    background:
+      radial-gradient(115% 72% at 50% 10%, rgba(255,150,90,.24) 0%, rgba(255,120,80,0) 62%),
+      radial-gradient(95% 62% at 50% 102%, rgba(130,100,230,.22) 0%, rgba(20,18,40,0) 62%),
+      rgba(8,9,16,.90);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    animation:ffade .22s ease both;
+    overflow:hidden;
+  }
+  .fest[hidden]{display:none;}
+  @keyframes ffade{from{opacity:0}to{opacity:1}}
+  .fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .fest-inner{
+    position:relative;z-index:2;
+    width:100%;max-width:336px;
+    padding:18px 18px 14px;
+    border-radius:26px;
+    text-align:center;
+    background:linear-gradient(175deg, rgba(42,47,69,.94) 0%, rgba(17,20,33,.97) 100%);
+    border:1.5px solid rgba(255,209,102,.40);
+    box-shadow:0 26px 60px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.16), 0 0 70px rgba(255,180,90,.16);
+    animation:fpop .4s cubic-bezier(.2,1.5,.5,1) both;
+  }
+  @keyframes fpop{from{opacity:0;transform:scale(.85) translateY(14px)}to{opacity:1;transform:none}}
+  .fest-badge{
+    display:inline-block;
+    font-family:Jua,sans-serif;font-size:15px;
+    padding:2px 10px 1px;border-radius:7px;
+    border:2px dashed currentColor;transform:rotate(-3deg);
+    color:var(--mint);letter-spacing:.02em;
+  }
+  .fest-kicker{
+    margin:9px 0 0;
+    font-family:var(--mono);font-size:7.5px;letter-spacing:.24em;
+    color:rgba(255,246,228,.42);
+  }
+  .fest-title{
+    margin:3px 0 0;
+    font-family:Jua,sans-serif;font-weight:400;
+    font-size:26px;line-height:1.15;letter-spacing:-.01em;
+    color:#FFF6E4;
+    text-shadow:0 0 22px rgba(255,190,110,.45);
+  }
+  .fest-sub{
+    margin:5px 0 0;
+    font-size:12.5px;color:#FFE3B8;letter-spacing:.01em;
+  }
+  .fest-zoo{
+    position:relative;
+    width:132px;height:118px;margin:8px auto 2px;
+    display:grid;place-items:center;
+  }
+  .fest-zoo img{
+    width:112px;height:112px;object-fit:contain;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));
+    animation:hop .72s cubic-bezier(.35,0,.35,1) infinite;
+  }
+  @keyframes hop{
+    0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}
+    25%{transform:translateY(-13px) rotate(3deg) scale(1.03)}
+    45%{transform:translateY(-2px) rotate(2deg) scale(.99)}
+    70%{transform:translateY(-9px) rotate(-3deg) scale(1.02)}
+  }
+  .fest-zoo .zg{
+    position:absolute;font-size:16px;
+    animation:zg .95s ease-in-out infinite;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
+  }
+  .fest-zoo .z1{left:-2px;top:6px;animation-delay:0s}
+  .fest-zoo .z2{right:2px;top:0;animation-delay:.18s}
+  .fest-zoo .z3{left:6px;bottom:2px;animation-delay:.36s}
+  .fest-zoo .z4{right:0;bottom:10px;animation-delay:.54s}
+  @keyframes zg{
+    0%,100%{transform:translateY(0) scale(.9);opacity:.75}
+    50%{transform:translateY(-7px) scale(1.15);opacity:1}
+  }
+  .fest-num{
+    margin:2px 0 0;
+    font-family:var(--mono);font-size:14px;letter-spacing:.02em;
+    color:#FFE9AE;
+  }
+  .fest-zooname{
+    margin:1px 0 0;
+    font-size:10px;letter-spacing:.04em;
+    color:rgba(255,246,228,.55);
+  }
+  @media (min-width:900px){
+    .fest-inner{max-width:400px;padding:24px 26px 18px;border-radius:30px;}
+    .fest-badge{font-size:17px;}
+    .fest-title{font-size:33px;}
+    .fest-sub{font-size:14px;}
+    .fest-zoo{width:168px;height:152px;}
+    .fest-zoo img{width:144px;height:144px;}
+    .fest-zoo .zg{font-size:20px;}
+    .fest-num{font-size:16px;}
+    .fest-btns .rb{padding:12px 0 13px;font-size:15px;}
+    .fest-foot{font-size:8.5px;}
+  }
+  .fest-best{
+    display:inline-block;margin-top:6px;
+    padding:2px 8px 1px;border-radius:999px;
+    background:var(--gold);color:#2A2438;
+    font-family:var(--mono);font-size:7.5px;font-weight:800;letter-spacing:.16em;
+    box-shadow:0 3px 10px rgba(255,209,102,.4);
+  }
+  .fest-best[hidden]{display:none;}
+  .fest-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px;}
+  .fest-btns .rb{padding:10px 0 11px;font-size:14px;}
+  .fest-close{
+    margin-top:8px;padding:4px 10px;
+    border:0;background:none;cursor:pointer;
+    font-family:Jua,sans-serif;font-size:12px;
+    color:rgba(255,246,228,.55);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .fest-close:hover{color:rgba(255,246,228,.85);}
+  .fest-foot{
+    margin:9px 0 0;
+    font-family:var(--mono);font-size:7.5px;letter-spacing:.14em;
+    color:rgba(255,246,228,.34);
+  }
+  .fest-toast{
+    position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);z-index:5;
+    padding:8px 16px;border-radius:999px;
+    background:rgba(255,246,228,.95);color:#2A2438;
+    font-family:Jua,sans-serif;font-size:13px;
+    box-shadow:0 10px 22px -8px rgba(0,0,0,.7);
+    animation:ffade .16s ease both;
+  }
+  .fest-toast[hidden]{display:none;}
+
+  @media (max-height:660px){
+    .fest-inner{max-width:320px;padding:14px 16px 10px;}
+    .fest-title{font-size:22px;}
+    .fest-zoo{width:96px;height:84px;margin:4px auto 0;}
+    .fest-zoo img{width:80px;height:80px;}
+    .fest-num{font-size:12.5px;}
+    .fest-btns{margin-top:10px;}
+    .fest-foot{display:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .fest-inner{animation:none}
+    .fest-zoo img{animation:none}
+    .fest-zoo .zg{animation:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="back" id="backRoom" href="../../" hidden>&larr; <span id="backName">방</span> 방으로 돌아가기</a>
   <header class="head">
     <p class="kicker">SKZ BIRTHDAY STOPWATCH</p>
     <h1>생일 숫자 멈추기</h1>
-    <p class="sub">START를 누르고 생일 숫자에 맞춰 STOP!</p>
+    <p class="sub" id="subNote">START를 누르고 생일 숫자에 맞춰 STOP!</p>
     <button class="snd on" id="snd" aria-label="소리">♪</button>
   </header>
 
@@ -542,19 +716,47 @@
   </main>
 </div>
 
+<!-- 성공 축하 · 폭죽 -->
+<div class="fest" id="fest" tabindex="-1" hidden>
+  <canvas class="fxc" id="fxc" aria-hidden="true"></canvas>
+  <div class="fest-inner" role="dialog" aria-modal="true" aria-labelledby="festTitle">
+    <span class="fest-badge" id="festBadge">PERFECT!</span>
+    <p class="fest-kicker">BIRTHDAY NUMBER STOPPED</p>
+    <h2 class="fest-title" id="festTitle">🎂 정각 성공!</h2>
+    <p class="fest-sub" id="festSub">현진 생일 축하해! 🎉</p>
+    <div class="fest-zoo">
+      <span class="zg z1" aria-hidden="true">🎉</span>
+      <span class="zg z2" aria-hidden="true">✨</span>
+      <img id="festImg" alt="">
+      <span class="zg z3" aria-hidden="true">🎊</span>
+      <span class="zg z4" aria-hidden="true">⭐</span>
+    </div>
+    <p class="fest-zooname" id="festZoo">지니렛 · 꼬마 화가</p>
+    <p class="fest-num" id="festNum">03.20초 · 오차 ±0.01</p>
+    <span class="fest-best" id="festBest" hidden>NEW BEST</span>
+    <div class="fest-btns">
+      <button class="rb primary" id="fShare" type="button">기록 공유</button>
+      <button class="rb" id="fAgain" type="button">다시 도전</button>
+    </div>
+    <button class="fest-close" id="fClose" type="button">닫기</button>
+    <p class="fest-foot">PICK! 0320 · SKZ HOUSE 온라인 생일카페</p>
+  </div>
+  <p class="fest-toast" id="fToast" hidden>복사했어요!</p>
+</div>
+
 <script>
 (function(){
   "use strict";
 
   const MEMBERS = [
-    {id:'jeongin', name:'정인', date:'02.08', target:2.08, color:'#FFB4A2', zoo:'폭시니', ed:'찜질방',       img:'img/jeongin.png'},
-    {id:'hyunjin', name:'현진', date:'03.20', target:3.20, color:'#FFD166', zoo:'지니렛', ed:'꼬마 화가',   img:'img/hyunjin.png'},
-    {id:'changbin',name:'창빈', date:'08.11', target:8.11, color:'#FF8FB2', zoo:'돼끼',   ed:'농부',       img:'img/changbin.png'},
-    {id:'han',     name:'한',   date:'09.14', target:9.14, color:'#A6C96A', zoo:'한쿼카', ed:'김장',       img:'img/han.png'},
-    {id:'felix',   name:'용복', date:'09.15', target:9.15, color:'#63D9BE', zoo:'뽁아리', ed:'핫초코 스파', img:'img/felix.png'},
-    {id:'seungmin',name:'승민', date:'09.22', target:9.22, color:'#7FC4EE', zoo:'퍼핌',   ed:'파스텔 구름', img:'img/seungmin.png'},
-    {id:'bangchan',name:'방찬', date:'10.03', target:10.03, color:'#C194E4', zoo:'울프찬', ed:'소방관',     img:'img/bangchan.png'},
-    {id:'leeknow', name:'리노', date:'10.25', target:10.25, color:'#FFA96B', zoo:'리빗',   ed:'소리꾼 한복', img:'img/leeknow.png'}
+    {id:'jeongin', room:'in',      name:'정인', date:'02.08', target:2.08, color:'#FFB4A2', zoo:'폭시니', ed:'찜질방',       img:'img/jeongin.png'},
+    {id:'hyunjin', room:'hj',      name:'현진', date:'03.20', target:3.20, color:'#FFD166', zoo:'지니렛', ed:'꼬마 화가',   img:'img/hyunjin.png'},
+    {id:'changbin',room:'cb',      name:'창빈', date:'08.11', target:8.11, color:'#FF8FB2', zoo:'돼끼',   ed:'농부',       img:'img/changbin.png'},
+    {id:'han',     room:'han',     name:'한',   date:'09.14', target:9.14, color:'#A6C96A', zoo:'한쿼카', ed:'김장',       img:'img/han.png'},
+    {id:'felix',   room:'felix',   name:'용복', date:'09.15', target:9.15, color:'#63D9BE', zoo:'뽁아리', ed:'핫초코 스파', img:'img/felix.png'},
+    {id:'seungmin',room:'seungmin',name:'승민', date:'09.22', target:9.22, color:'#7FC4EE', zoo:'퍼핌',   ed:'파스텔 구름', img:'img/seungmin.png'},
+    {id:'bangchan',room:'bangchan',name:'방찬', date:'10.03', target:10.03, color:'#C194E4', zoo:'울프찬', ed:'소방관',     img:'img/bangchan.png'},
+    {id:'leeknow', room:'leeknow', name:'리노', date:'10.25', target:10.25, color:'#FFA96B', zoo:'리빗',   ed:'소리꾼 한복', img:'img/leeknow.png'}
   ];
 
   const GRADES = [
@@ -596,6 +798,22 @@
   let elapsed = 0;
   let rafId = 0;
   let stopped = false;
+
+  /* ---------- 방에서 들어온 경우 (?m=방id 또는 멤버id) ---------- */
+  let solo = null;
+  try{
+    const pin = (new URLSearchParams(location.search).get('m') || '').trim().toLowerCase();
+    if(pin){
+      for(let i = 0; i < MEMBERS.length; i++){
+        const mm = MEMBERS[i];
+        if(pin === (mm.room || '').toLowerCase() || pin === mm.id){
+          solo = mm;
+          idx = i;
+          break;
+        }
+      }
+    }
+  }catch(e){}
 
   /* ---------- storage ---------- */
   function keyBest(m){ return 'bday_best_' + m.id; }
@@ -731,7 +949,9 @@
   /* ---------- render ---------- */
   function paintMember(){
     const m = MEMBERS[idx];
-    try{ sessionStorage.setItem('bday_member', String(idx)); }catch(e){}
+    if(!solo){
+      try{ sessionStorage.setItem('bday_member', String(idx)); }catch(e){}
+    }
     targetEl.textContent = m.date;
     tNameEl.textContent = m.name;
     tabsEl.querySelectorAll('.tab').forEach(function(t, i){
@@ -782,6 +1002,7 @@
 
   function reset(){
     hideResult();
+    if(typeof closeFest === 'function') closeFest();
     running = false;
     stopped = false;
     elapsed = 0;
@@ -866,17 +1087,310 @@
     paintTabs();
     showResult(m, grade, elapsed, d, ad, isBest);
 
-    if(grade.name === 'PERFECT!'){
-      blip(784, .09, 'triangle', .045);
-      blip(988, .09, 'triangle', .04, .09);
-      blip(1319, .16, 'triangle', .04, .18);
-    }else if(grade.name === 'GREAT'){
-      blip(660, .08, 'triangle', .04); blip(880, .12, 'triangle', .035, .08);
+    if(grade.name === 'PERFECT!' || grade.name === 'GREAT'){
+      celebrate(m, grade, elapsed, d, ad, isBest);
     }else if(grade.name === 'GOOD'){
       blip(560, .1, 'triangle', .035);
     }else{
       blip(220, .18, 'sawtooth', .03);
     }
+  }
+
+  /* ---------- 성공 축하 · 폭죽 · 컨페 티 ---------- */
+  const festEl = document.getElementById('fest');
+  const festBadge = document.getElementById('festBadge');
+  const festTitle = document.getElementById('festTitle');
+  const festSub = document.getElementById('festSub');
+  const festNum = document.getElementById('festNum');
+  const festBest = document.getElementById('festBest');
+  const festImg = document.getElementById('festImg');
+  const fToast = document.getElementById('fToast');
+
+  /* 화면 전체 폭죽 · 컨페티 · 별빛 (캔버스 하나로) */
+  const FX = (function(){
+    const cv = document.getElementById('fxc');
+    const cx = cv.getContext('2d');
+    const COLORS = ['#FFD166','#FF6B4A','#63D9BE','#7FC4EE','#FF8FB2','#FFF6E4','#C194E4'];
+    let W = 0, H = 0, DPR = 1, raf = 0, endAt = 0, nextShoot = 0, nextConf = 0, lastT = 0;
+    let sparks = [], confs = [], stars = [];
+
+    function rnd(a, b){ return a + Math.random() * (b - a); }
+    function pick(){ return COLORS[(Math.random() * COLORS.length) | 0]; }
+
+    function resize(){
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.round(window.innerWidth * DPR);
+      H = Math.round(window.innerHeight * DPR);
+      cv.width = W; cv.height = H;
+      cv.style.width = window.innerWidth + 'px';
+      cv.style.height = window.innerHeight + 'px';
+    }
+
+    function burst(x, y, n, power, tint){
+      if(sparks.length > 900) return;
+      const base = tint || pick();
+      for(let i = 0; i < n; i++){
+        const a = Math.random() * Math.PI * 2;
+        const sp = rnd(.28, 1) * power;
+        sparks.push({
+          x:x, y:y, px:x, py:y,
+          vx:Math.cos(a) * sp, vy:Math.sin(a) * sp,
+          age:0, life:rnd(.75, 1.45),
+          c:Math.random() < .45 ? base : pick(),
+          w:rnd(1.1, 2.4) * DPR,
+          g:rnd(.045, .105) * DPR,
+          drag:.983
+        });
+      }
+    }
+
+    function rocket(){
+      const x = rnd(W * .1, W * .9);
+      sparks.push({
+        x:x, y:H * 1.01, px:x, py:H * 1.01,
+        vx:rnd(-.5, .5) * DPR, vy:-rnd(4.6, 6.8) * DPR,
+        age:0, life:rnd(.55, .82),
+        c:'#FFF3D6', w:1.7 * DPR, g:.045 * DPR, drag:.995,
+        boom:true, pow:rnd(2.2, 3.5) * DPR, tint:pick()
+      });
+    }
+
+    function confetti(n){
+      for(let i = 0; i < n; i++){
+        confs.push({
+          x:rnd(0, W), y:rnd(-H * .25, -8),
+          vx:rnd(-.45, .45) * DPR, vy:rnd(1.1, 2.5) * DPR,
+          w:rnd(4, 8) * DPR, h:rnd(7, 13) * DPR,
+          rot:rnd(0, Math.PI * 2), vr:rnd(-.1, .1),
+          c:pick(), ph:rnd(0, 6.28), age:0, life:rnd(3.2, 5.4)
+        });
+      }
+    }
+
+    function frame(t){
+      const dt = Math.min(3, Math.max(.35, (t - (lastT || t)) / 16.667));
+      lastT = t;
+      const now = performance.now();
+      cx.clearRect(0, 0, W, H);
+
+      /* 별빛 */
+      cx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < stars.length; i++){
+        const s = stars[i];
+        cx.globalAlpha = (.3 + .7 * Math.abs(Math.sin(now / 540 + s.ph))) * .85;
+        cx.fillStyle = s.c;
+        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill();
+      }
+
+      /* 폭죽 파티클 */
+      for(let i = sparks.length - 1; i >= 0; i--){
+        const s = sparks[i];
+        s.px = s.x; s.py = s.y;
+        const dr = Math.pow(s.drag, dt);
+        s.vx *= dr;
+        s.vy *= dr;
+        s.vy += s.g * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.age += dt / 60;
+
+        if(s.boom){
+          if(s.age >= s.life){
+            burst(s.x, s.y, 46, s.pow, s.tint);
+            if(s.y < H * .72) blip(95 + Math.random() * 70, .11, 'sawtooth', .011);
+            sparks.splice(i, 1);
+          }else{
+            cx.globalAlpha = .9;
+            cx.fillStyle = s.c;
+            cx.beginPath(); cx.arc(s.x, s.y, s.w * .8, 0, 6.2832); cx.fill();
+          }
+          continue;
+        }
+
+        const k = 1 - s.age / s.life;
+        if(k <= 0){ sparks.splice(i, 1); continue; }
+        cx.globalAlpha = Math.max(0, k);
+        cx.strokeStyle = s.c;
+        cx.lineWidth = s.w * (.4 + k * .6);
+        cx.beginPath();
+        cx.moveTo(s.px, s.py);
+        cx.lineTo(s.x, s.y);
+        cx.stroke();
+      }
+
+      /* 컨페티 */
+      cx.globalCompositeOperation = 'source-over';
+      for(let i = confs.length - 1; i >= 0; i--){
+        const c = confs[i];
+        c.age += dt / 60;
+        c.vx += Math.sin(c.age * 2.2 + c.ph) * .012 * DPR * dt;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.rot += c.vr * dt;
+        if(c.age >= c.life || c.y > H + 40){ confs.splice(i, 1); continue; }
+        const k = Math.min(1, (c.life - c.age) / .8);
+        cx.save();
+        cx.globalAlpha = Math.max(0, k) * .95;
+        cx.translate(c.x, c.y);
+        cx.rotate(c.rot);
+        cx.fillStyle = c.c;
+        cx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        cx.restore();
+      }
+      cx.globalAlpha = 1;
+
+      if(now < endAt){
+        if(now >= nextShoot){
+          rocket();
+          if(Math.random() < .45) rocket();
+          nextShoot = now + rnd(240, 540);
+        }
+        if(now >= nextConf){
+          confetti(16);
+          nextConf = now + rnd(520, 1000);
+        }
+      }
+
+      if(sparks.length || confs.length || now < endAt){
+        raf = requestAnimationFrame(frame);
+      }else{
+        raf = 0;
+        cx.clearRect(0, 0, W, H);
+      }
+    }
+
+    function start(ms){
+      resize();
+      sparks = []; confs = []; stars = [];
+      for(let i = 0; i < 54; i++){
+        stars.push({ x:rnd(0, W), y:rnd(0, H * .92), r:rnd(.7, 1.9) * DPR, ph:rnd(0, 6.28), c:pick() });
+      }
+      endAt = performance.now() + (ms || 3800);
+      nextShoot = 0; nextConf = 0; lastT = 0;
+      burst(W * .5, H * .3, 80, 3.1 * DPR);
+      burst(W * .2, H * .4, 52, 2.5 * DPR);
+      burst(W * .8, H * .4, 52, 2.5 * DPR);
+      confetti(46);
+      if(!raf) raf = requestAnimationFrame(frame);
+    }
+
+    function stop(){
+      endAt = 0;
+      sparks = []; confs = []; stars = [];
+      if(raf){ cancelAnimationFrame(raf); raf = 0; }
+      if(W && H) cx.clearRect(0, 0, W, H);
+    }
+
+    return {
+      start:start,
+      stop:stop,
+      running:function(){ return !!raf; },
+      resize:function(){ if(raf) resize(); }
+    };
+  })();
+
+  window.addEventListener('resize', function(){ FX.resize(); });
+
+  /* 팡파레 (Web Audio) */
+  function fanfare(){
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach(function(f, i){
+      blip(f, .26, 'triangle', .05, i * .105);
+    });
+    blip(261.63, .7, 'sine', .045, 0);
+    blip(392.00, .7, 'sine', .032, .02);
+    blip(1567.98, .5, 'sine', .02, .55);
+  }
+
+  function celebrate(m, grade, elapsed, d, ad, isBest){
+    festBadge.textContent = grade.name;
+    festBadge.style.color = grade.color;
+    festTitle.textContent = '🎂 정각 성공!';
+    festSub.textContent = m.name + ' 생일 축하해! 🎉';
+    festNum.textContent = fmt(elapsed) + '초 · 오차 ' + (ad < 0.005 ? '±0.00' : '±' + ad.toFixed(2));
+    festImg.src = m.img;
+    festImg.alt = m.zoo + ' ' + m.ed;
+    document.getElementById('festZoo').textContent = m.zoo + ' · ' + m.ed;
+    festBest.hidden = !isBest;
+    festEl.hidden = false;
+    FX.start(grade.name === 'PERFECT!' ? 4200 : 3100);
+    fanfare();
+    try{ festEl.focus({ preventScroll:true }); }catch(e){}
+  }
+
+  function closeFest(){
+    if(festEl.hidden) return;
+    festEl.hidden = true;
+    fToast.hidden = true;
+    FX.stop();
+  }
+
+  function shareText(m, grade, ad){
+    let root = location.origin + location.pathname.replace(/games\/bday-timer\/.*$/, '');
+    return '⏱️ 생일 숫자 멈추기 · ' + m.name + '\n' +
+           m.date + '초에 STOP — ' + grade.name + ' (오차 ±' + ad.toFixed(2) + '초)\n' +
+           m.name + ' 생일카페 → ' + root + (m.room || '') + '/';
+  }
+
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text, done); });
+    }else{
+      legacyCopy(text, done);
+    }
+  }
+  function legacyCopy(text, done){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }catch(e){}
+  }
+  let toastT = 0;
+  function toast(msg){
+    fToast.textContent = msg;
+    fToast.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ fToast.hidden = true; }, 1800);
+  }
+
+  document.getElementById('fShare').addEventListener('click', function(){
+    const m = MEMBERS[idx];
+    const d = elapsed - m.target;
+    const ad = Math.abs(d);
+    const grade = GRADES.find(function(g){ return ad <= g.max; }) || GRADES[GRADES.length - 1];
+    const text = shareText(m, grade, ad);
+    if(navigator.share){
+      navigator.share({ title:'생일 숫자 멈추기 · ' + m.name, text:text }).catch(function(){});
+      return;
+    }
+    copyText(text, function(){ toast('기록을 복사했어요!'); });
+  });
+  document.getElementById('fAgain').addEventListener('click', function(){
+    closeFest();
+    hideResult();
+    reset();
+    start();
+  });
+  document.getElementById('fClose').addEventListener('click', closeFest);
+  festEl.addEventListener('click', function(e){ if(e.target === festEl) closeFest(); });
+
+  function applySolo(){
+    if(!solo) return;
+    document.body.classList.add('is-solo');
+    tabsEl.hidden = true;
+    const back = document.getElementById('backRoom');
+    const nm = document.getElementById('backName');
+    if(back){ back.href = '../../' + solo.room + '/'; back.hidden = false; }
+    if(nm) nm.textContent = solo.name;
+    const sub = document.getElementById('subNote');
+    if(sub) sub.textContent = solo.zoo + ' · ' + solo.name + ' 생일 ' + solo.date + '초에 맞춰 STOP!';
+    document.title = solo.name + ' 생일 숫자 멈추기 · SKZ HOUSE';
   }
 
   /* ---------- build ui ---------- */
@@ -919,6 +1433,10 @@
   });
 
   window.addEventListener('keydown', function(e){
+    if(!festEl.hidden){
+      if(e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); closeFest(); }
+      return;
+    }
     if(e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); btn.click(); }
     if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
       const next = (idx + (e.key === 'ArrowRight' ? 1 : MEMBERS.length - 1)) % MEMBERS.length;
@@ -926,6 +1444,7 @@
     }
   });
 
+  applySolo();
   paintMember();
   paintTabs();
   reset();
@@ -939,6 +1458,9 @@
     elapsed: function(){ return elapsed; },
     target: function(){ return MEMBERS[idx].target; },
     state: function(){ return running ? 'running' : (stopped ? 'stopped' : 'idle'); },
+    fest: function(){ return !festEl.hidden; },
+    fx: function(){ return FX.running(); },
+    solo: function(){ return solo ? solo.room : null; },
     storage: function(){
       const out = {};
       MEMBERS.forEach(function(m){

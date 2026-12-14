@@ -651,6 +651,26 @@
     return list;
   }
 
+  /* ── 생일 숫자 멈추기 · 허브 두 번째 칸 (시안 B) ────────
+     관리자 메뉴 글씨·4개국어와 부딪히지 않게, 방 메뉴 데이터는 건드리지 않고
+     허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다. */
+  const BDAY = { room: 'hj', date: '03.20' };
+
+  function mountBdayCard(grid) {
+    if (!grid || grid.querySelector('.is-bday') || !grid.firstElementChild) return;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'hub-cell is-bday';
+    card.setAttribute('aria-label', '생일 숫자 멈추기 — ' + BDAY.date + '초 정각에 STOP');
+    card.innerHTML =
+      '<span class="bt-new" aria-hidden="true">NEW</span>' +
+      '<span class="hub-ico" aria-hidden="true">⏱️</span>' +
+      '<span class="hub-label">생일 숫자 멈추기</span>' +
+      '<span class="hub-desc"><b class="bd-n">' + BDAY.date + '</b>초 정각에 STOP</span>';
+    card.addEventListener('click', () => { location.href = '../games/bday-timer/?m=' + BDAY.room; });
+    grid.firstElementChild.insertAdjacentElement('afterend', card);
+  }
+
   function renderHub() {
     const grid = el('hubGrid');
     if (!grid) return;
@@ -660,6 +680,7 @@
         <span class="hub-label">${esc(it.label)}</span>
         <span class="hub-desc">${esc(it.desc)}</span>
       </button>`).join('');
+    mountBdayCard(grid);
     paintActive(current);
   }
 

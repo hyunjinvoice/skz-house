@@ -13,6 +13,28 @@ window.IN = window.IN || {};
     return Object.keys(c.menu).map((id) => ({ id, ...c.menu[id] }));
   }
 
+  /* ── 생일 숫자 멈추기 · 허브 두 번째 칸 (시안 B) ────────
+     관리자 메뉴 글씨·4개국어와 부딪히지 않게, 방 메뉴 데이터는 건드리지 않고
+     허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다. */
+  const BDAY = { room: 'felix', date: '09.15' };
+
+  function mountBdayCard() {
+    const grid = el('hubGrid');
+    if (!grid || grid.querySelector('.is-bday') || !grid.firstElementChild) return;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'hub-tile is-bday';
+    card.setAttribute('aria-label', '생일 숫자 멈추기 — ' + BDAY.date + '초 정각에 STOP');
+    card.innerHTML =
+      '<span class="bt-new" aria-hidden="true">NEW</span>' +
+      '<span class="ht-ico" aria-hidden="true">⏱️</span>' +
+      '<b class="ht-label">생일 숫자 멈추기</b>' +
+      '<span class="ht-desc"><b class="bd-n">' + BDAY.date + '</b>초 정각에 STOP</span>' +
+      '<span class="ht-sub" aria-hidden="true"></span>';
+    card.addEventListener('click', () => { location.href = '../games/bday-timer/?m=' + BDAY.room; });
+    grid.firstElementChild.insertAdjacentElement('afterend', card);
+  }
+
   function renderHub() {
     const tiles = hubTiles();
     el('hubGrid').innerHTML = tiles.map((t) => `
@@ -23,6 +45,7 @@ window.IN = window.IN || {};
         <span class="ht-sub">${U.esc(t.sub || '')}</span>
       </button>`).join('');
     el('hubGrid').querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => IN.App.go(b.dataset.go)));
+    mountBdayCard();
   }
 
   function renderMenu() {
