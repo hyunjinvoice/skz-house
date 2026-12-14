@@ -148,7 +148,7 @@
   .howto{font-size:9.5px; color:rgba(47,58,92,.55); text-align:center; margin:11px 0 0; letter-spacing:.02em}
   .made{font-size:8.5px; letter-spacing:.26em; color:rgba(47,58,92,.38); text-transform:lowercase; text-align:center; margin:12px 0 0}
   /* game over */
-  .over{align-items:center; justify-content:center; padding:20px; background:rgba(44,58,96,.34); backdrop-filter:blur(3px)}
+  .over{align-items:center; justify-content:center; padding:20px; background:rgba(38,50,86,.42)}
   .overCard{
     width:100%; max-width:340px; background:linear-gradient(180deg,#ffffff,#f7fbff);
     border-radius:26px; padding:20px 20px 16px; text-align:center; box-shadow:0 26px 60px rgba(30,45,80,.3);
@@ -1280,7 +1280,8 @@
     const zi = zoneIndexAt(meters);
     document.getElementById('overImg').src = 'img/' + charId + '.png';
     document.getElementById('overTitle').textContent = ['구름 산책 끝!', '수고했어요!', '한 번 더?'][Math.floor(Math.random()*3)];
-    document.getElementById('overSub').textContent = withJosa(me ? me.name : '스키주', '이가', '가') + ' ' + (m > 0 ? m + 'm · ' + ZONES[zi].icon + ' ' + ZONES[zi].name + '까지' : '아직 몸을 안 풀었나 봐요');
+    const zoneTail = zi === ZONES.length - 1 ? ZONES[zi].name + '에서' : ZONES[zi].name + '까지';
+    document.getElementById('overSub').textContent = withJosa(me ? me.name : '스키주', '이가', '가') + ' ' + (m > 0 ? m + 'm · ' + ZONES[zi].icon + ' ' + zoneTail : '아직 몸을 안 풀었나 봐요');
     document.getElementById('ovHeight').innerHTML = m + '<small>m</small>';
     document.getElementById('ovScore').textContent = String(score);
     const tag = document.getElementById('ovBest');
