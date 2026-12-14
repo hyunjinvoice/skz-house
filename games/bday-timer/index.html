@@ -1439,6 +1439,7 @@
     }
     if(e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); btn.click(); }
     if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      if(solo) return;
       const next = (idx + (e.key === 'ArrowRight' ? 1 : MEMBERS.length - 1)) % MEMBERS.length;
       idx = next; reset(); paintMember();
     }
