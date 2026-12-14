@@ -203,7 +203,7 @@ function startStage(st){
     started:performance.now(), pausedSum:0, pauseAt:0,
     found:0, over:false, raf:0, hintTimer:0, hintEls:[],
     combo:0, comboUntil:0, maxCombo:0, score:0,
-    zoom:false, tap:null, torch:{x:400,y:620}
+    zoom:false, tap:null, torch:{x:400,y:620}, coverGuard:0
   };
   cur=G;
   resetView();
@@ -320,6 +320,7 @@ function hideUnder(c){
 function setCover(c,open){
   if(!!c.open===open) return;
   c.open=open;
+  cur.coverGuard=performance.now()+450;   /* 덮개가 움직이는 동안의 헛터치는 벌점 없음 */
   var el=scene.querySelector("#"+c.id);
   if(el){ if(open) el.classList.add("shifted"); else el.classList.remove("shifted"); }
   var h=hideUnder(c);
@@ -400,6 +401,8 @@ function tap(p,ev){
   if(again) return;
   var c=coverAt(p);
   if(c){ toggleCover(c); return; }
+  /* 덮개가 막 움직인 직후의 헛터치(두 번 누름 등)는 벌점 없이 넘긴다 */
+  if(cur.coverGuard && performance.now()<cur.coverGuard) return;
   /* 빈 곳 */
   cur.wrong++;
   cur.penalty+=2;
