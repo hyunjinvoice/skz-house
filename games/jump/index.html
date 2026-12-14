@@ -49,8 +49,11 @@
   .pill span{font-size:10px; color:var(--ink-soft); font-weight:600}
   .hud .left{display:flex; flex-direction:column; gap:4px; align-items:flex-start; min-width:0}
   .hud .right{display:flex; flex-direction:column; gap:6px; align-items:flex-end}
-  .bestLine{font-size:9.5px; color:#3b4670; padding-left:10px; letter-spacing:.04em; text-shadow:0 1px 3px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.7)}
-  .zoneLine{font-size:9px; color:#465274; padding-left:10px; letter-spacing:.02em; white-space:nowrap; text-shadow:0 1px 3px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.7)}
+  .subPill{display:flex; flex-direction:column; gap:2px; padding:5px 9px 6px; border-radius:12px;
+    background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.75); backdrop-filter:blur(5px);
+    box-shadow:0 4px 12px rgba(40,50,90,.1); max-width:100%}
+  .bestLine{font-size:9.5px; color:#404b75; letter-spacing:.04em; white-space:nowrap}
+  .zoneLine{font-size:9px; color:#4b567b; letter-spacing:.01em; white-space:nowrap}
   .scorePill{gap:6px}
   .scorePill svg{width:13px; height:13px; display:block}
   .chips{display:flex; flex-direction:column; gap:5px; align-items:flex-end}
@@ -182,8 +185,10 @@
   <div class="hud" id="hud" hidden>
     <div class="left">
       <div class="pill"><b id="hVal">0</b><span>m</span></div>
-      <span class="bestLine" id="bestLine">최고 0m</span>
-      <span class="zoneLine" id="zoneLine">☁️ 맑은 낮</span>
+      <div class="subPill">
+        <span class="bestLine" id="bestLine">최고 0m</span>
+        <span class="zoneLine" id="zoneLine">☁️ 맑은 낮</span>
+      </div>
     </div>
     <div class="right">
       <div class="pill scorePill">
@@ -747,7 +752,7 @@
   const bgClouds = [];
   for (let i=0;i<14;i++) bgClouds.push({ x: rnd(-60, W+60), off: Math.random()*2600, s: rnd(0.55,1.35), a: rnd(0.28,0.6) });
   const stars = [];
-  for (let i=0;i<92;i++) stars.push({ x: rnd(0,W), off: Math.random()*2400, r: rnd(0.5,1.7), tw: Math.random()*6.28 });
+  for (let i=0;i<150;i++) stars.push({ x: rnd(0,W), off: Math.random()*2400, r: rnd(0.5,2.0), tw: Math.random()*6.28 });
   const galaxyDots = [];
   for (let i=0;i<64;i++){ const v = (Math.random()*2 - 1); galaxyDots.push({ u: Math.random()*2-1, v: v*Math.abs(v), r: rnd(0.5,1.7) }); }
 
@@ -795,8 +800,8 @@
     ctx.rotate(-0.6);
     const g = ctx.createLinearGradient(0, -76, 0, 76);
     g.addColorStop(0, 'rgba(170,180,255,0)');
-    g.addColorStop(0.42, 'rgba(200,190,255,' + (0.16*a).toFixed(3) + ')');
-    g.addColorStop(0.52, 'rgba(255,236,255,' + (0.22*a).toFixed(3) + ')');
+    g.addColorStop(0.42, 'rgba(190,180,255,' + (0.26*a).toFixed(3) + ')');
+    g.addColorStop(0.52, 'rgba(255,240,255,' + (0.36*a).toFixed(3) + ')');
     g.addColorStop(1, 'rgba(170,180,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(-430, -76, 860, 152);
@@ -810,31 +815,36 @@
   }
 
   function drawAurora(alt, t){
-    const a = clamp((alt - 1400) / 260, 0, 1);
+    const a = clamp((alt - 1380) / 240, 0, 1);
     if (a <= 0.01) return;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const bands = [
-      { hue:'rgba(110,255,190,', y:0.20, amp:24, sp:0.55, th:46, ph:0 },
-      { hue:'rgba(120,205,255,', y:0.30, amp:32, sp:0.42, th:38, ph:2.1 },
-      { hue:'rgba(196,140,255,', y:0.39, amp:20, sp:0.72, th:30, ph:4.2 }
+      { c:[110,255,190], y:0.15, amp:30, sp:0.50, th:78, ph:0,   al:0.60 },
+      { c:[120,210,255], y:0.24, amp:40, sp:0.36, th:64, ph:1.9, al:0.44 },
+      { c:[200,140,255], y:0.33, amp:26, sp:0.62, th:52, ph:3.7, al:0.42 }
     ];
     for (const b of bands){
-      const baseY = viewH * b.y - ((cameraY * 0.04) % 220);
-      const g = ctx.createLinearGradient(0, baseY - b.th, 0, baseY + b.th);
-      g.addColorStop(0, b.hue + '0)');
-      g.addColorStop(0.5, b.hue + (0.26 * a).toFixed(3) + ')');
-      g.addColorStop(1, b.hue + '0)');
+      const baseY = viewH * b.y - ((cameraY * 0.05) % 280);
+      const yAt = (x) => baseY + Math.sin(x*0.011 + t*b.sp + b.ph) * b.amp + Math.sin(x*0.031 - t*b.sp*1.7 + b.ph) * b.amp * 0.35;
+      const rgbs = b.c[0] + ',' + b.c[1] + ',' + b.c[2];
+      const g = ctx.createLinearGradient(0, baseY - b.th * 0.2, 0, baseY + b.th);
+      g.addColorStop(0, 'rgba(' + rgbs + ',0)');
+      g.addColorStop(0.16, 'rgba(' + rgbs + ',' + (b.al * a * 0.9).toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(' + rgbs + ',' + (b.al * a * 0.34).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + rgbs + ',0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(-24, baseY + b.th);
-      for (let x = -24; x <= W + 24; x += 16){
-        const yy = baseY + Math.sin(x * 0.013 + t * b.sp + b.ph) * b.amp;
-        ctx.lineTo(x, yy);
-      }
-      ctx.lineTo(W + 24, baseY + b.th);
+      ctx.moveTo(-30, baseY + b.th * 1.3);
+      for (let x = -30; x <= W + 30; x += 14) ctx.lineTo(x, yAt(x));
+      ctx.lineTo(W + 30, baseY + b.th * 1.3);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = 'rgba(' + rgbs + ',' + (0.5 * a).toFixed(3) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let x = -30; x <= W + 30; x += 14){ const yy = yAt(x); if (x === -30) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+      ctx.stroke();
     }
     ctx.restore();
   }
