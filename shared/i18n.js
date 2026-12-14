@@ -285,7 +285,29 @@
       'html[lang="ja"] .menu-now::before{content:"今 · "}',
       'html[lang="zh"] .menu-now::before{content:"现在 · "}',
       /* 하우스 메인의 한국어 부제 알약은 다른 언어에서 제목과 겹치므로 숨김 */
-      'html:not([lang="ko"]) .intro .title .t-kr{display:none}'
+      'html:not([lang="ko"]) .intro .title .t-kr{display:none}',
+      /* ── 모달·라이트박스가 열리면 언어 바는 비켜갑니다 (2026-12-14) ──────
+         사진 크게 보기(라이트박스)나 팝업을 열면 오른쪽 위 닫기(✕) 버튼 자리에
+         이 바(z-index 9000)가 덮여 버튼이 가려지고 눌리지 않았어요.
+         어떤 모달이든 열려 있으면(body.skz-has-modal) 바를 위로 접어 숨기고,
+         닫히면 원래대로 내려옵니다. 아래 :has() 규칙은 자바스크립트가 상태를
+         붙이기 전 한 순간을 위한 안전망입니다(늘 떠 있는 요소와 겹치지 않도록
+         hidden 속성으로 닫히는 것만 골랐습니다). */
+      '.skz-langbar{transition:opacity .15s ease,transform .15s ease,visibility .15s ease}',
+      'body.skz-has-modal .skz-langbar,',
+      'body:has(.lightbox:not([hidden])) .skz-langbar,',
+      'body:has(.modal:not([hidden])) .skz-langbar,',
+      'body:has(.g-modal:not([hidden])) .skz-langbar,',
+      'body:has(.invite:not([hidden])) .skz-langbar,',
+      'body:has(.overlay:not([hidden])) .skz-langbar,',
+      'body:has(.sheet:not([hidden])) .skz-langbar,',
+      'body:has(.resume-overlay:not([hidden])) .skz-langbar,',
+      'body:has(.resume-choice:not([hidden])) .skz-langbar{',
+        'opacity:0!important;pointer-events:none!important;visibility:hidden!important;',
+        'transform:translateY(-100%)!important;z-index:-1!important}',
+      /* 라이트박스 닫기 버튼은 노치·상태바 있는 기기에서도 손이 닿게 */
+      '.lightbox .lb-close{top:max(14px,calc(env(safe-area-inset-top,0px) + 10px))!important;',
+        'right:max(14px,calc(env(safe-area-inset-right,0px) + 10px))!important}'
     ].join('');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -322,6 +344,120 @@
     Array.prototype.forEach.call(b.querySelectorAll('button'), function (btn) {
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === (lang || '')));
     });
+  }
+
+  /* ── 모달 열림 감지 → 언어 바 숨김 ──────────────────────
+     라이트박스·결과 모달·초대장·관리자 창…… 어떤 팝업이 열려도 상단 바가
+     닫기(✕) 버튼을 덮지 않도록, 모달이 하나라도 떠 있으면 body 에
+     `skz-has-modal` 을 붙입니다(위 CSS 가 바를 접어 숨깁니다).
+     · 닫히는 방식이 hidden 속성이든 class 든 inline style 이든 모두 따라갑니다.
+     · 이름을 모르는 팝업도 잡도록 화면을 거의 다 덮는 고정 레이어를 함께 봅니다. */
+  var MODAL_HINT = '[class*="modal" i],[id*="modal" i],[class*="overlay" i],[id*="overlay" i],' +
+    '[class*="lightbox" i],[id*="lightbox" i],[class*="dialog" i],[class*="popup" i],' +
+    '[class*="invite" i],[class*="sheet" i],[class*="resume" i],[role="dialog"],[aria-modal="true"]';
+  /* hidden 속성이 아닌 class 로 닫히는 팝업이 있어도 이 목록은 늘 ‘지금 보이는지’를 따집니다 */
+  var MODAL_EXACT = '.lightbox,.modal,.g-modal,.invite,.overlay,.sheet,.resume-overlay,' +
+    '.resume-choice,.modal-wrap,.dialog,[role="dialog"],[aria-modal="true"]';
+  var modalWatchStarted = false;
+  var modalTick = 0;
+  var modalSettle = 0;
+  var scanAt = 0;
+  var scanResult = false;      /* 느린 길 마지막 결과 — 300ms 안에 다시 물을 때 그대로 답합니다 */
+
+  function shown(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.hidden) return false;
+    if (el.getAttribute('aria-hidden') === 'true') return false;
+    if (el.closest('[hidden]')) return false;
+    var cs = window.getComputedStyle(el);
+    /* opacity 는 보지 않습니다 — 팝업은 대개 opacity 0→1 로 떠오르기 때문에
+       열린 직후에 물어보면 아직 0 이라 ‘닫힌 것’으로 잘못 읽힙니다. */
+    if (!cs || cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return el.getClientRects().length > 0;
+  }
+
+  /* 화면을 거의 다 덮는 고정/절대 레이어인지 — 클래스 이름을 몰라도 잡는 안전망 */
+  function coversScreen(el) {
+    var r = el.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!vw || !vh || !r.width || !r.height) return false;
+    if (r.width < vw * 0.6 || r.height < vh * 0.5) return false;
+    var cs = window.getComputedStyle(el);
+    if (!cs || (cs.position !== 'fixed' && cs.position !== 'absolute')) return false;
+    if (cs.pointerEvents === 'none') return false;          /* 배경 장식은 제외 */
+    var z = parseInt(cs.zIndex, 10);
+    return isNaN(z) || z >= 10;                             /* z 0~3 배경 장식은 제외 */
+  }
+
+  function modalOpenNow() {
+    var i, el;
+    /* ① 빠른 길: hidden 속성으로 닫히는 대표 팝업들 */
+    var quick = document.querySelectorAll(
+      '.lightbox:not([hidden]),.modal:not([hidden]),.g-modal:not([hidden]),.invite:not([hidden]),' +
+      '.overlay:not([hidden]),.sheet:not([hidden]),.resume-overlay:not([hidden]),.resume-choice:not([hidden])');
+    for (i = 0; i < quick.length; i++) {
+      if (shown(quick[i])) return true;
+    }
+    /* ② 느린 길(이름·방식이 다른 팝업): 300ms 에 한 번만 훑습니다 */
+    var now = Date.now();
+    if (now - scanAt < 300) return scanResult;
+    scanAt = now;
+    scanResult = false;
+    var cand = document.querySelectorAll(MODAL_HINT);
+    for (i = 0; i < cand.length; i++) {
+      el = cand[i];
+      if (!shown(el)) continue;
+      if (el.matches(MODAL_EXACT) || coversScreen(el)) { scanResult = true; break; }
+    }
+    return scanResult;
+  }
+
+  function checkModalState() {
+    if (noBar || !document.body) return;
+    var open = modalOpenNow();
+    var has = document.body.classList.contains('skz-has-modal');
+    if (open === has) return;
+    if (open) document.body.classList.add('skz-has-modal');
+    else document.body.classList.remove('skz-has-modal');
+  }
+
+  function scheduleModalCheck() {
+    if (noBar) return;
+    if (!modalTick) {
+      var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+      modalTick = raf(function () { modalTick = 0; checkModalState(); });
+    }
+    /* 열리는 애니메이션·레이아웃이 끝난 뒤 한 번 더 — 첫 순간에 놓친 것을 스스로 바로잡습니다 */
+    if (!modalSettle) {
+      modalSettle = setTimeout(function () { modalSettle = 0; checkModalState(); }, 160);
+    }
+  }
+
+  function watchModals() {
+    if (noBar || modalWatchStarted || !document.body) return;
+    modalWatchStarted = true;
+    checkModalState();
+    /* 열고 닫는 순간을 바로 따라가기 (hidden·class·style·aria-hidden) */
+    if (window.MutationObserver) {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type === 'childList' && (m.addedNodes.length || m.removedNodes.length)) { scheduleModalCheck(); return; }
+          if (m.type === 'attributes') { scheduleModalCheck(); return; }
+        }
+      }).observe(document.body, {
+        childList: true, subtree: true,
+        attributes: true, attributeFilter: ['hidden', 'style', 'class', 'aria-hidden']
+      });
+    }
+    /* 페이지 스크립트가 바를 직접 건드리는 경우까지 대비한 가벼운 신호들 */
+    document.addEventListener('click', scheduleModalCheck, true);
+    document.addEventListener('keydown', scheduleModalCheck, true);
+    window.addEventListener('pageshow', scheduleModalCheck);
+    window.addEventListener('resize', scheduleModalCheck);
+    setTimeout(checkModalState, 250);
+    setTimeout(checkModalState, 1200);
   }
 
   /* ── 초대장 안 1차 언어 선택 ───────────────────────────── */
@@ -413,6 +549,7 @@
     mountPicker();
     syncBar();
     applyTitle();
+    watchModals();   /* 열려 있는 팝업이 있으면 상단 언어 바를 숨깁니다 */
     setTimeout(alignHashTarget, 700);
     window.addEventListener('hashchange', function () {
       setTimeout(alignHashTarget, 80);
@@ -454,7 +591,8 @@
     setLang: setLang,
     apply: apply,
     onChange: onChange,
-    remount: function () { mountPicker(); syncBar(); syncPicker(); }
+    remount: function () { mountPicker(); syncBar(); syncPicker(); },
+    checkModal: checkModalState
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
