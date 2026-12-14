@@ -820,9 +820,9 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const bands = [
-      { c:[110,255,190], y:0.15, amp:30, sp:0.50, th:78, ph:0,   al:0.60 },
-      { c:[120,210,255], y:0.24, amp:40, sp:0.36, th:64, ph:1.9, al:0.44 },
-      { c:[200,140,255], y:0.33, amp:26, sp:0.62, th:52, ph:3.7, al:0.42 }
+      { c:[110,255,190], y:0.15, amp:30, sp:0.50, th:62, ph:0,   al:0.52 },
+      { c:[120,210,255], y:0.24, amp:40, sp:0.36, th:54, ph:1.9, al:0.40 },
+      { c:[200,140,255], y:0.33, amp:26, sp:0.62, th:46, ph:3.7, al:0.38 }
     ];
     for (const b of bands){
       const baseY = viewH * b.y - ((cameraY * 0.05) % 280);
