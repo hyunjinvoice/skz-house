@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>🎮 미니게임방</title>
+<meta name="description" content="스트레이 키즈 8인 생일카페 하우스 · 방마다 모여드는 미니게임방. 지금은 생일 숫자 멈추기가 있어요.">
+<meta name="theme-color" content="#120c22">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --night-1:#100b1e;
+    --night-2:#1d1333;
+    --night-3:#2b1c44;
+    --cream:#fff6e6;
+    --cream-soft:rgba(255,246,230,.70);
+    --cream-dim:rgba(255,246,230,.45);
+    --gold:#ffd98a;
+    --gold-deep:#e9b45c;
+    --line:rgba(255,236,214,.16);
+    --accent:#ffd166;              /* 방 주인 컬러 — JS가 멤버 색으로 바꿉니다 */
+    --accent-soft:rgba(255,209,102,.22);
+    --sans:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    --display:"Jua","Gowun Dodum","Apple SD Gothic Neo",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    min-height:100svh;
+    color:var(--cream);
+    font-family:var(--sans);
+    background:
+      radial-gradient(1100px 700px at 50% -16%, #4a3168 0%, rgba(74,49,104,0) 62%),
+      linear-gradient(170deg, var(--night-1) 0%, var(--night-2) 48%, #2a1a3c 76%, #351f3c 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;}
+
+  /* ── 별이 흐르는 밤 배경 ───────────────────────────── */
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .sky .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;
+    box-shadow:0 0 8px 2px rgba(255,255,255,.55);opacity:.7;animation:twinkle 5.5s ease-in-out infinite;}
+  .s1{left:9%;top:12%;} .s2{left:23%;top:6%;animation-delay:.9s;width:2px;height:2px;}
+  .s3{left:73%;top:9%;animation-delay:1.7s;} .s4{left:88%;top:21%;animation-delay:2.4s;width:2px;height:2px;}
+  .s5{left:61%;top:3%;animation-delay:3.1s;width:2px;height:2px;} .s6{left:36%;top:18%;animation-delay:1.2s;}
+  .s7{left:15%;top:38%;animation-delay:2s;width:2px;height:2px;} .s8{left:82%;top:44%;animation-delay:.4s;width:2px;height:2px;}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8);}50%{opacity:.95;transform:scale(1.2);}}
+  .sky .bloom{position:absolute;left:50%;top:-8%;width:min(1200px,140vw);height:min(1200px,140vw);
+    transform:translateX(-50%);
+    background:radial-gradient(circle, var(--accent-soft) 0%, rgba(255,170,120,0) 62%);
+    filter:blur(10px);opacity:.85;transition:background .4s ease;}
+
+  /* ── 레이아웃 ───────────────────────────────────────── */
+  .wrap{
+    position:relative;z-index:1;
+    width:100%;max-width:980px;margin:0 auto;
+    padding:max(14px, env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:22px;
+  }
+
+  /* ── 상단 바: 방으로 돌아가기 + 언어 ─────────────────── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .back{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 15px 9px 12px;border-radius:999px;
+    font-size:12.5px;font-weight:700;letter-spacing:.01em;color:#ffeecb;
+    background:linear-gradient(180deg,rgba(58,40,92,.85),rgba(40,27,66,.92));
+    border:1px solid rgba(255,220,151,.42);
+    box-shadow:0 6px 18px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .back .arw{font-size:14px;line-height:1;transition:transform .16s ease;}
+  .back:hover{transform:translateY(-1px);border-color:rgba(255,220,151,.75);
+    box-shadow:0 10px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);}
+  .back:hover .arw{transform:translateX(-2px);}
+  .back:active{transform:translateY(0) scale(.98);}
+
+  .langs{display:flex;align-items:center;gap:4px;
+    padding:4px;border-radius:999px;background:rgba(20,13,36,.6);
+    border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .langs button{
+    appearance:none;cursor:pointer;border:0;background:transparent;color:var(--cream-soft);
+    font:700 10.5px/1 var(--mono);letter-spacing:.06em;
+    padding:7px 9px;border-radius:999px;transition:background .15s,color .15s;
+  }
+  .langs button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe6ad,#e9b45c);color:#2b1a12;}
+  .langs button:hover{background:rgba(255,246,230,.12);}
+  .langs button[aria-pressed="true"]:hover{background:linear-gradient(180deg,#ffe6ad,#e9b45c);}
+
+  /* ── 히어로 ─────────────────────────────────────────── */
+  .hero{text-align:center;padding:6px 0 2px;}
+  .kicker{margin:0 0 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.32em;
+    color:rgba(255,236,214,.52);text-transform:uppercase;}
+  .hero h1{
+    margin:0;font-family:var(--display);font-weight:400;line-height:1.16;
+    font-size:clamp(28px,6vw,44px);letter-spacing:-.01em;
+    display:inline-flex;align-items:center;gap:.34em;justify-content:center;
+    background:linear-gradient(175deg,#fffaf0 10%,#ffe7b6 52%,var(--accent) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));
+  }
+  .hero h1 .ico{-webkit-text-fill-color:initial;color:initial;filter:none;font-size:.92em;
+    animation:padsBounce 3.4s ease-in-out infinite;}
+  @keyframes padsBounce{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-5px) rotate(4deg);}}
+  .sub{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--cream-soft);}
+  .badges{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:700;
+    color:#fff3d8;background:rgba(255,246,230,.07);
+    border:1px solid rgba(255,236,214,.20);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .badge.is-accent{
+    color:#2c1a10;background:linear-gradient(180deg,var(--accent),rgba(255,255,255,.15));
+    border-color:rgba(255,255,255,.4);
+    box-shadow:0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+
+  /* ── 게임 목록 ──────────────────────────────────────── */
+  .games{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+    gap:16px;margin-top:4px;
+  }
+  .gcard{
+    position:relative;flex:1 1 300px;max-width:440px;
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    padding:18px 20px 17px;border-radius:24px;overflow:hidden;
+    text-align:left;
+    background:
+      radial-gradient(120% 90% at 12% -10%, var(--accent-soft) 0%, rgba(255,209,102,0) 58%),
+      linear-gradient(160deg,#1b1e2e 0%,#232040 56%,#2c2350 100%);
+    border:1.5px solid #0d1019;
+    box-shadow:0 18px 40px rgba(7,4,18,.55), inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .gcard::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    border:1px solid rgba(255,209,102,.34);
+    box-shadow:inset 0 0 26px rgba(255,209,102,.10);
+  }
+  .gcard:hover,.gcard:focus-visible{
+    transform:translateY(-4px);border-color:#0a0c14;
+    box-shadow:0 26px 52px rgba(7,4,18,.62), 0 0 0 2px rgba(255,209,102,.30), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .gcard:active{transform:translateY(-1px) scale(.992);}
+
+  .gcard .new{
+    position:absolute;top:14px;right:14px;z-index:2;
+    padding:4px 9px 3px;border-radius:999px;
+    background:linear-gradient(180deg,#ff7f5c,#f0432a);color:#fff;
+    font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;line-height:1.2;
+    box-shadow:0 4px 12px rgba(240,67,42,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    animation:newPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes newPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+  .ghead{position:relative;z-index:1;display:flex;align-items:center;gap:13px;}
+  .gico{
+    flex:0 0 auto;
+    width:56px;height:56px;display:grid;place-items:center;
+    border-radius:18px;font-size:27px;line-height:1;
+    background:rgba(255,209,102,.15);
+    box-shadow:inset 0 0 0 1px rgba(255,209,102,.34);
+  }
+  .gtext{display:flex;flex-direction:column;min-width:0;}
+  .gname{font-family:var(--display);font-size:19px;line-height:1.3;color:#fff6e4;
+    text-shadow:0 2px 10px rgba(255,190,110,.25);word-break:keep-all;}
+  .gdesc{margin-top:4px;font-size:12.5px;line-height:1.5;color:#d9cdbe;word-break:keep-all;}
+  .gdesc b{font-family:var(--mono);font-size:13px;color:var(--accent);}
+
+  .gmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;min-width:0;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 10px;border-radius:999px;
+    font-size:10.5px;font-weight:700;letter-spacing:.01em;
+    color:#e8dcff;background:rgba(255,246,230,.08);
+    border:1px solid rgba(255,236,214,.18);
+  }
+  .pill.win{color:#241a06;background:linear-gradient(180deg,#ffe6ad,#e9b45c);border-color:rgba(255,255,255,.45);}
+  .pill.mute{color:var(--cream-dim);background:transparent;border-style:dashed;}
+
+  .gfoot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;flex-wrap:wrap;margin-top:15px;}
+  .gfoot .gmeta{margin-top:0;}
+  .gplay{
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+    padding:9px 16px;border-radius:999px;
+    font-size:12px;font-weight:700;color:#2a1a10;
+    background:linear-gradient(180deg,#ffe9bd,#eebc68);
+    box-shadow:0 8px 20px rgba(233,180,92,.30), inset 0 1px 0 rgba(255,255,255,.6);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .gcard:hover .gplay{transform:translateX(3px);box-shadow:0 10px 24px rgba(233,180,92,.42), inset 0 1px 0 rgba(255,255,255,.7);}
+
+  /* ── 아래 안내 배지 ─────────────────────────────────── */
+  .soon{
+    margin:6px auto 0;max-width:560px;text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    padding:13px 18px;border-radius:999px;
+    font-size:12px;line-height:1.6;color:rgba(255,244,228,.68);
+    background:rgba(255,246,230,.045);
+    border:1px dashed rgba(255,236,214,.22);
+  }
+  .soon .spark{font-size:13px;}
+  .footnote{margin:0;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+    color:rgba(255,236,214,.26);text-transform:uppercase;}
+
+  /* ── 큰 화면: 내용을 화면 가운데로 모아 준다 ──────────── */
+  @media (min-width:700px){
+    .wrap{min-height:100svh;}
+    .hero{margin-top:auto;}
+    .soon{margin-bottom:auto;}
+    .games{margin-top:10px;}
+    .gcard{max-width:520px;}
+    .gname{font-size:21px;}
+    .gdesc{font-size:13px;}
+    .gico{width:62px;height:62px;font-size:30px;border-radius:19px;}
+  }
+
+  /* ── 작은 화면 ──────────────────────────────────────── */
+  @media (max-width:560px){
+    .wrap{padding-left:14px;padding-right:14px;gap:18px;}
+    .back{padding:8px 13px 8px 10px;font-size:11.5px;}
+    .langs button{padding:6px 7px;font-size:9.5px;}
+    .gcard{padding:16px 16px 15px;border-radius:21px;}
+    .ghead{gap:11px;}
+    .gico{width:48px;height:48px;font-size:23px;border-radius:15px;}
+    .gname{font-size:17px;}
+    .gdesc{font-size:11.5px;}
+    .gmeta{margin-top:12px;}
+    .gfoot{margin-top:13px;}
+    .soon{font-size:11px;padding:11px 14px;border-radius:18px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sky .star,.gcard .new,.hero h1 .ico{animation:none;}
+    .gcard,.back{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+  <span class="star s4"></span><span class="star s5"></span><span class="star s6"></span>
+  <span class="star s7"></span><span class="star s8"></span>
+  <span class="bloom"></span>
+</div>
+
+<div class="wrap">
+
+  <nav class="topbar">
+    <a class="back" id="backLink" href="../../hj/">
+      <span class="arw" aria-hidden="true">←</span>
+      <span data-t="back">방으로 돌아가기</span>
+    </a>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </nav>
+
+  <header class="hero">
+    <p class="kicker" data-t="kicker">MINIGAME ROOM</p>
+    <h1><span class="ico" aria-hidden="true">🎮</span><span data-t="title">미니게임방</span></h1>
+    <p class="sub" id="sub">현진의 방 · 미니게임 모음</p>
+    <div class="badges">
+      <span class="badge is-accent" id="badgeMember">현진 · 03.20</span>
+      <span class="badge" id="badgeCount">게임 1개</span>
+    </div>
+  </header>
+
+  <main class="games" id="games" aria-label="게임 목록"></main>
+
+  <p class="soon"><span class="spark" aria-hidden="true">✨</span><span data-t="soon">새로운 미니게임이 추가되면 이 방에 하나씩 모일 예정이에요</span></p>
+
+  <p class="footnote" aria-hidden="true">SKZ HOUSE · MINIGAME ROOM</p>
+</div>
+
+<noscript>
+  <p style="text-align:center;padding:0 20px;color:#fff6e6">자바스크립트를 켜면 게임 목록이 나타나요. 게임은 <a href="../bday-timer/?m=hj" style="text-decoration:underline">생일 숫자 멈추기</a>에서 바로 할 수 있어요.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     1) 방(멤버) 정보
+     ---------------------------------------------------------------------
+     ?m= 에 들어올 수 있는 값 — 방 주소(hj · felix …), 멤버 id(hyunjin …),
+     짧은 키(bc · lk · flx · sm · in …) 모두 받습니다. 값이 없거나 모르는
+     값이면 현진(hj) 방으로 열립니다.
+     ===================================================================== */
+  var MEMBERS = {
+    hj:       { id: 'hyunjin',  room: 'hj',       date: '03.20', color: '#FFD166',
+                name: { ko: '현진', en: 'Hyunjin',  ja: 'ヒョンジン',  zh: '铉辰' } },
+    in:       { id: 'jeongin',  room: 'in',       date: '02.08', color: '#FFB4A2',
+                name: { ko: '정인', en: 'I.N',      ja: 'ジョンイン',  zh: 'I.N' } },
+    cb:       { id: 'changbin', room: 'cb',       date: '08.11', color: '#FF8FB2',
+                name: { ko: '창빈', en: 'Changbin', ja: 'チャンビン',  zh: '彰彬' } },
+    han:      { id: 'han',      room: 'han',      date: '09.14', color: '#A6C96A',
+                name: { ko: '한',   en: 'HAN',      ja: 'ハン',        zh: 'HAN' } },
+    felix:    { id: 'felix',    room: 'felix',    date: '09.15', color: '#63D9BE',
+                name: { ko: '용복', en: 'Yongbok',  ja: 'ヨンボク',    zh: '龙馥' } },
+    seungmin: { id: 'seungmin', room: 'seungmin', date: '09.22', color: '#7FC4EE',
+                name: { ko: '승민', en: 'Seungmin', ja: 'スンミン',    zh: '昇玟' } },
+    bangchan: { id: 'bangchan', room: 'bangchan', date: '10.03', color: '#C194E4',
+                name: { ko: '방찬', en: 'Bang Chan', ja: 'バンチャン', zh: '方灿' } },
+    leeknow:  { id: 'leeknow',  room: 'leeknow',  date: '10.25', color: '#FFA96B',
+                name: { ko: '리노', en: 'Lee Know', ja: 'リノ',       zh: 'Lee Know' } }
+  };
+
+  var ALIAS = {
+    hj: 'hj', hyunjin: 'hj', jin: 'hj',
+    in: 'in', jeongin: 'in', ine: 'in', 'i.n': 'in',
+    cb: 'cb', changbin: 'cb',
+    han: 'han', jisung: 'han',
+    felix: 'felix', flx: 'felix', yongbok: 'felix', boku: 'felix',
+    seungmin: 'seungmin', sm: 'seungmin',
+    bangchan: 'bangchan', bc: 'bangchan', chan: 'bangchan',
+    leeknow: 'leeknow', lk: 'leeknow', lino: 'leeknow', minho: 'leeknow'
+  };
+
+  function readQuery() {
+    try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; }
+  }
+  var Q = readQuery();
+
+  function resolveMember() {
+    var raw = String((Q.get('m') || '')).trim().toLowerCase();
+    if (!raw) return 'hj';
+    if (MEMBERS[raw]) return raw;
+    if (ALIAS[raw]) return ALIAS[raw];
+    return 'hj';
+  }
+  var MKEY = resolveMember();
+  var M = MEMBERS[MKEY];
+
+  /* =====================================================================
+     2) 4개국어 문구 (ko · en · ja · zh)
+     ---------------------------------------------------------------------
+     ?lang=en 처럼 주소로도 고를 수 있고, 사이트 공통 저장값
+     localStorage('skz_house_lang')도 그대로 따라갑니다.
+     ===================================================================== */
+  var LANG_KEY = 'skz_house_lang';
+  var LANGS = [
+    { code: 'ko', short: 'KO', label: '한국어' },
+    { code: 'en', short: 'EN', label: 'English' },
+    { code: 'ja', short: 'JA', label: '日本語' },
+    { code: 'zh', short: 'ZH', label: '中文' }
+  ];
+
+  var STR = {
+    ko: {
+      docTitle: '미니게임방 · {name}',
+      kicker: 'MINIGAME ROOM',
+      title: '미니게임방',
+      back: '방으로 돌아가기',
+      sub: '{name}의 방 · 미니게임 모음',
+      badgeMember: '{name} · {date}',
+      gamesN: '게임 {n}개',
+      soon: '새로운 미니게임이 추가되면 이 방에 하나씩 모일 예정이에요',
+      gamesLabel: '게임 목록',
+      gBday: '생일 숫자 멈추기',
+      gBdayDesc: '{date}초 정각에 STOP',
+      best: '최고 {v}',
+      bestNone: '아직 기록 없음',
+      tries: '{n}번 도전',
+      perfect: 'PERFECT',
+      play: '플레이하기',
+      ariaPlay: '{name} — {desc} 플레이하기',
+      unitSec: '초',
+      sec: '초'
+    },
+    en: {
+      docTitle: 'Minigame Room · {name}',
+      kicker: 'MINIGAME ROOM',
+      title: 'Minigame Room',
+      back: 'Back to the room',
+      sub: "{name}'s room · minigames",
+      badgeMember: '{name} · {date}',
+      gamesN: '{n} game',
+      soon: 'New minigames will gather here one by one',
+      gamesLabel: 'Game list',
+      gBday: 'Birthday Number Stop',
+      gBdayDesc: 'Stop on the dot at {date}s',
+      best: 'Best {v}',
+      bestNone: 'No record yet',
+      tries: '{n} tries',
+      perfect: 'PERFECT',
+      play: 'Play',
+      ariaPlay: 'Play {name} — {desc}',
+      unitSec: 's',
+      sec: 's'
+    },
+    ja: {
+      docTitle: 'ミニゲーム部屋 · {name}',
+      kicker: 'MINIGAME ROOM',
+      title: 'ミニゲーム部屋',
+      back: '部屋に戻る',
+      sub: '{name}の部屋・ミニゲーム',
+      badgeMember: '{name} · {date}',
+      gamesN: 'ゲーム{n}個',
+      soon: '新しいミニゲームができたら、この部屋に少しずつ増えていきます',
+      gamesLabel: 'ゲーム一覧',
+      gBday: '誕生日の数字でSTOP',
+      gBdayDesc: '{date}秒ジャストでSTOP',
+      best: 'ベスト {v}',
+      bestNone: 'まだ記録なし',
+      tries: '{n}回チャレンジ',
+      perfect: 'PERFECT',
+      play: 'プレイ',
+      ariaPlay: '{name} — {desc} をプレイ',
+      unitSec: '秒',
+      sec: '秒'
+    },
+    zh: {
+      docTitle: '迷你游戏房 · {name}',
+      kicker: 'MINIGAME ROOM',
+      title: '迷你游戏房',
+      back: '返回房间',
+      sub: '{name}的房间・迷你游戏',
+      badgeMember: '{name} · {date}',
+      gamesN: '{n}个游戏',
+      soon: '新的迷你游戏会一个接一个地来到这个房间',
+      gamesLabel: '游戏列表',
+      gBday: '生日数字停表',
+      gBdayDesc: '{date}秒 正点停！',
+      best: '最佳 {v}',
+      bestNone: '暂无记录',
+      tries: '{n}次挑战',
+      perfect: 'PERFECT',
+      play: '开始游戏',
+      ariaPlay: '开始 {name} — {desc}',
+      unitSec: '秒',
+      sec: '秒'
+    }
+  };
+
+  function validLang(v) { return !!STR[v]; }
+
+  function detectLang() {
+    var fromUrl = String(Q.get('lang') || '').trim().toLowerCase();
+    if (validLang(fromUrl)) { try { localStorage.setItem(LANG_KEY, fromUrl); } catch (e) {} return fromUrl; }
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (validLang(saved)) return saved;
+    } catch (e) {}
+    return 'ko';
+  }
+
+  var lang = detectLang();
+  function L() { return STR[lang] || STR.ko; }
+  function fmt(tpl, map) {
+    return String(tpl).replace(/\{(\w+)\}/g, function (_, k) { return map && map[k] != null ? map[k] : ''; });
+  }
+
+  /* =====================================================================
+     3) 게임 목록 — 새 게임은 여기에 한 칸씩 추가하면 카드가 자동으로 생겨요.
+     ===================================================================== */
+  var GAMES = [
+    {
+      key: 'bday',
+      icon: '⏱️',
+      isNew: true,
+      name: function (t) { return t.gBday; },
+      desc: function (t) { return fmt(t.gBdayDesc, { date: M.date }); },
+      href: function () { return '../bday-timer/?m=' + encodeURIComponent(M.room); },
+      meta: function (t) {
+        var b = readBest();
+        var out = [];
+        if (b.best === null) out.push('<span class="pill mute">' + esc(t.bestNone) + '</span>');
+        else out.push('<span class="pill win">' + esc(fmt(t.best, { v: '±' + b.best.toFixed(2) + t.sec })) + '</span>');
+        if (b.perfect) out.push('<span class="pill">' + esc(t.perfect) + '</span>');
+        if (b.tries) out.push('<span class="pill">' + esc(fmt(t.tries, { n: b.tries })) + '</span>');
+        return out.join('');
+      }
+    }
+  ];
+
+  /* 생일 숫자 멈추기에서 쌓인 이 방의 기록 (게임과 같은 저장 키) */
+  function readBest() {
+    var res = { best: null, perfect: false, tries: 0 };
+    try {
+      var v = parseFloat(localStorage.getItem('bday_best_' + M.id) || '');
+      if (isFinite(v)) res.best = v;
+      res.perfect = localStorage.getItem('bday_perfect_' + M.id) === '1';
+      res.tries = parseInt(localStorage.getItem('bday_tries_' + M.id) || '0', 10) || 0;
+    } catch (e) {}
+    return res;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* =====================================================================
+     4) 그리기
+     ===================================================================== */
+  var el = {
+    back: document.getElementById('backLink'),
+    sub: document.getElementById('sub'),
+    badgeMember: document.getElementById('badgeMember'),
+    badgeCount: document.getElementById('badgeCount'),
+    games: document.getElementById('games'),
+    langs: document.getElementById('langs')
+  };
+
+  function paintStatic() {
+    var t = L();
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : lang);
+    document.title = '🎮 ' + fmt(t.docTitle, { name: M.name[lang] || M.name.ko });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (node) {
+      var k = node.getAttribute('data-t');
+      if (t[k] != null) node.textContent = t[k];
+    });
+
+    el.back.setAttribute('href', '../../' + M.room + '/');
+    el.sub.textContent = fmt(t.sub, { name: M.name[lang] || M.name.ko });
+    el.badgeMember.textContent = fmt(t.badgeMember, { name: M.name[lang] || M.name.ko, date: M.date });
+    el.badgeCount.textContent = fmt(t.gamesN, { n: GAMES.length });
+    el.games.setAttribute('aria-label', t.gamesLabel);
+  }
+
+  function paintGames() {
+    var t = L();
+    el.games.innerHTML = GAMES.map(function (g) {
+      var name = g.name(t);
+      var desc = g.desc(t);
+      return '' +
+        '<a class="gcard" href="' + esc(g.href()) + '" aria-label="' + esc(fmt(t.ariaPlay, { name: name, desc: desc })) + '">' +
+          (g.isNew ? '<span class="new" aria-hidden="true">NEW</span>' : '') +
+          '<span class="ghead">' +
+            '<span class="gico" aria-hidden="true">' + g.icon + '</span>' +
+            '<span class="gtext">' +
+              '<span class="gname">' + esc(name) + '</span>' +
+              '<span class="gdesc">' + esc(desc) + '</span>' +
+            '</span>' +
+          '</span>' +
+          '<span class="gfoot">' +
+            '<span class="gmeta">' + g.meta(t) + '</span>' +
+            '<span class="gplay">' + esc(t.play) + ' <span aria-hidden="true">→</span></span>' +
+          '</span>' +
+        '</a>';
+    }).join('');
+  }
+
+  function paintLangs() {
+    el.langs.innerHTML = LANGS.map(function (l) {
+      return '<button type="button" data-lang="' + l.code + '" aria-pressed="' +
+        (l.code === lang ? 'true' : 'false') + '" aria-label="' + l.label + '">' + l.short + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(el.langs.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+    });
+  }
+
+  function setLang(next) {
+    if (!validLang(next) || next === lang) return;
+    lang = next;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    paintStatic();
+    paintGames();
+    Array.prototype.forEach.call(el.langs.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    /* 주소의 ?lang= 도 같이 맞춰 둬서 새로고침·공유에 언어가 남게 */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('lang', lang);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+
+  /* 방 주인 색을 화면 전체 포인트 색으로 */
+  function paintTheme() {
+    document.documentElement.style.setProperty('--accent', M.color);
+    document.documentElement.style.setProperty('--accent-soft', hexA(M.color, 0.22));
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', '#120c22');
+  }
+  function hexA(hex, a) {
+    var h = String(hex).replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (!isFinite(n)) return hex;
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  paintTheme();
+  paintStatic();
+  paintGames();
+  paintLangs();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+/* ==========================================================================
+   SKZ HOUSE · 🎮 미니게임방 — 전체 메뉴 허브 카드
+   --------------------------------------------------------------------------
+   · 8개 방의 #hubGrid 두 번째 칸에 들어가는 전용 카드.
+   · 방마다 카드 클래스가 달라서 두 계열을 함께 받습니다.
+       hub-tile 계열 (in · cb · han · felix · seungmin · bangchan · leeknow)
+       hub-cell 계열 (hj)
+   · 깊은 남색 + 민트 네온 포인트(게임방 느낌), NEW 리본, 🎮 아이콘,
+     "게임 1개 · 곧 더".
+   · 방 CSS(테마 색)보다 항상 이기도록 .hub-*.is-minigame 로 잡습니다.
+   ========================================================================== */
+
+/* ── 카드 몸통 ───────────────────────────────────────── */
+.hub-tile.is-minigame,
+.hub-cell.is-minigame{
+  position:relative;
+  overflow:visible;
+  background:
+    radial-gradient(118% 86% at 50% -14%, rgba(99,217,190,.28) 0%, rgba(99,217,190,0) 60%),
+    linear-gradient(160deg, #141A2C 0%, #21214A 58%, #2E2456 100%);
+  border:1.5px solid #10131F;
+  box-shadow:
+    0 10px 22px rgba(21,24,38,.30),
+    inset 0 1px 0 rgba(255,255,255,.13);
+}
+
+/* 민트 안쪽 라인 */
+.hub-tile.is-minigame::after,
+.hub-cell.is-minigame::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  border:1px solid rgba(99,217,190,.38);
+  box-shadow:inset 0 0 20px rgba(99,217,190,.12);
+}
+
+.hub-tile.is-minigame:hover,
+.hub-tile.is-minigame:focus-visible,
+.hub-cell.is-minigame:hover,
+.hub-cell.is-minigame:focus-visible{
+  transform:translateY(-3px);
+  border-color:#0B0D16;
+  box-shadow:
+    0 16px 30px rgba(21,24,38,.42),
+    0 0 0 2px rgba(99,217,190,.32),
+    inset 0 1px 0 rgba(255,255,255,.16);
+}
+.hub-tile.is-minigame:active,
+.hub-cell.is-minigame:active{ transform:translateY(0) scale(.985); }
+
+/* ── NEW 리본 ───────────────────────────────────────── */
+.is-minigame .bt-new{
+  position:absolute;
+  top:-7px;
+  right:-4px;
+  z-index:3;
+  padding:3px 7px 2px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#FF7F5C,#F0432A);
+  color:#fff;
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:8.5px;
+  font-weight:800;
+  letter-spacing:.09em;
+  line-height:1.25;
+  box-shadow:0 3px 8px rgba(240,67,42,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  animation:mgNewPulse 2.6s ease-in-out infinite;
+}
+@keyframes mgNewPulse{
+  0%,100%{ transform:scale(1); }
+  50%    { transform:scale(1.08); }
+}
+
+/* ── 아이콘 ─────────────────────────────────────────── */
+.hub-tile.is-minigame .ht-ico{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  margin-bottom:3px;
+  border-radius:14px;
+  background:rgba(99,217,190,.16);
+  box-shadow:inset 0 0 0 1px rgba(99,217,190,.32);
+  font-size:22px;
+  line-height:1;
+}
+.hub-cell.is-minigame .hub-ico{
+  background:rgba(255,246,228,.13);
+  border-color:rgba(99,217,190,.34);
+  box-shadow:inset 0 0 0 1px rgba(99,217,190,.16);
+}
+
+/* ── 글씨 ───────────────────────────────────────────── */
+.hub-tile.is-minigame .ht-label,
+.hub-cell.is-minigame .hub-label{
+  color:#FFF6E4;
+  text-shadow:0 1px 6px rgba(99,217,190,.30);
+}
+.hub-tile.is-minigame .ht-desc,
+.hub-cell.is-minigame .hub-desc{
+  display:block;
+  color:#D6CABB;
+}
+.is-minigame .mg-n{
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#8FE8D2;
+}
+.hub-tile.is-minigame .ht-sub{ display:none; }
+
+/* ── 작은 화면 ──────────────────────────────────────── */
+@media (max-width:700px){
+  .hub-tile.is-minigame .ht-ico{ width:38px; height:38px; font-size:19px; border-radius:12px; }
+  .hub-cell.is-minigame .hub-desc{ display:block; font-size:9.5px; line-height:1.3; }
+  .is-minigame .mg-n{ font-size:11px; }
+}
+@media (max-width:420px){
+  .is-minigame .bt-new{ font-size:7.5px; padding:2px 6px 2px; top:-6px; right:-3px; }
+  .hub-tile.is-minigame .ht-ico{ width:34px; height:34px; font-size:17px; }
+  .hub-cell.is-minigame .hub-desc{ font-size:9px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .is-minigame .bt-new{ animation:none; }
+}

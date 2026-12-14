@@ -13,25 +13,27 @@ window.LK = window.LK || {};
     return Object.keys(c.menu).map((id) => ({ id, ...c.menu[id] }));
   }
 
-  /* ── 생일 숫자 멈추기 · 허브 두 번째 칸 (시안 B) ────────
+  /* ── 🎮 미니게임방 · 허브 두 번째 칸 ──────────────────────
      관리자 메뉴 글씨·4개국어와 부딪히지 않게, 방 메뉴 데이터는 건드리지 않고
-     허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다. */
-  const BDAY = { room: 'leeknow', date: '10.25' };
+     허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다.
+     카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기를 해요.
+     (게임이 늘면 cards 숫자와 아래 설명 문구도 같이 바꿔 주세요.) */
+  const MINIGAME = { room: 'leeknow', cards: 1 };
 
-  function mountBdayCard() {
+  function mountMinigameCard() {
     const grid = el('hubGrid');
-    if (!grid || grid.querySelector('.is-bday') || !grid.firstElementChild) return;
+    if (!grid || grid.querySelector('.is-minigame') || !grid.firstElementChild) return;
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'hub-tile is-bday';
-    card.setAttribute('aria-label', '생일 숫자 멈추기 — ' + BDAY.date + '초 정각에 STOP');
+    card.className = 'hub-tile is-minigame';
+    card.setAttribute('aria-label', '미니게임방 열기');
     card.innerHTML =
       '<span class="bt-new" aria-hidden="true">NEW</span>' +
-      '<span class="ht-ico" aria-hidden="true">⏱️</span>' +
-      '<b class="ht-label">생일 숫자 멈추기</b>' +
-      '<span class="ht-desc"><b class="bd-n">' + BDAY.date + '</b>초 정각에 STOP</span>' +
+      '<span class="ht-ico" aria-hidden="true">🎮</span>' +
+      '<b class="ht-label">미니게임방</b>' +
+      '<span class="ht-desc">게임 ' + MINIGAME.cards + '개 · 곧 더</span>' +
       '<span class="ht-sub" aria-hidden="true"></span>';
-    card.addEventListener('click', () => { location.href = '../games/bday-timer/?m=' + BDAY.room; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 
@@ -45,7 +47,7 @@ window.LK = window.LK || {};
         <span class="ht-sub">${U.esc(t.sub || '')}</span>
       </button>`).join('');
     el('hubGrid').querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => LK.App.go(b.dataset.go)));
-    mountBdayCard();
+    mountMinigameCard();
   }
 
   function renderMenu() {
