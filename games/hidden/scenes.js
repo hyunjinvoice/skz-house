@@ -724,7 +724,7 @@ function defs3(){
   +'<radialGradient id="gHole"><stop offset="0" stop-color="#ffffff"/><stop offset=".52" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></radialGradient>'
   +'<mask id="torchLit" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1150">'
   +'<rect x="0" y="0" width="800" height="1150" fill="#000000"/>'
-  +'<circle id="torchHole" cx="400" cy="600" r="182" fill="url(#gHole)"/>'
+  +'<circle id="torchHole" cx="400" cy="600" r="156" fill="url(#gHole)"/>'
   +'</mask>';
 }
 
