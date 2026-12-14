@@ -495,8 +495,9 @@ $("#btnHint").addEventListener("click",function(){
     /* 캠핑: 잠깐 전체를 밝히고 남은 스키주 반짝 */
     var lit=scene.querySelector("#lit");
     if(lit) lit.removeAttribute("mask");
-    cur.hintEls=left.map(function(h){ return ringAt(h,null,"pulse"); });
-    cur.hintTimer=performance.now()+1700;
+    var pick=left[Math.floor(Math.random()*left.length)];
+    cur.hintEls=[ringAt(pick,"hintring","pulse")];
+    cur.hintTimer=performance.now()+1500;
   } else {
     var h=left[Math.floor(Math.random()*left.length)];
     if(h.covered && h.cover){
