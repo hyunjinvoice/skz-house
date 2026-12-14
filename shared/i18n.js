@@ -294,17 +294,22 @@
          붙이기 전 한 순간을 위한 안전망입니다(늘 떠 있는 요소와 겹치지 않도록
          hidden 속성으로 닫히는 것만 골랐습니다). */
       '.skz-langbar{transition:opacity .15s ease,transform .15s ease,visibility .15s ease}',
-      'body.skz-has-modal .skz-langbar,',
-      'body:has(.lightbox:not([hidden])) .skz-langbar,',
-      'body:has(.modal:not([hidden])) .skz-langbar,',
-      'body:has(.g-modal:not([hidden])) .skz-langbar,',
-      'body:has(.invite:not([hidden])) .skz-langbar,',
-      'body:has(.overlay:not([hidden])) .skz-langbar,',
-      'body:has(.sheet:not([hidden])) .skz-langbar,',
-      'body:has(.resume-overlay:not([hidden])) .skz-langbar,',
-      'body:has(.resume-choice:not([hidden])) .skz-langbar{',
-        'opacity:0!important;pointer-events:none!important;visibility:hidden!important;',
-        'transform:translateY(-100%)!important;z-index:-1!important}',
+      /* ① 실제로 바를 숨기는 규칙 — 모든 브라우저에서 동작해야 하므로 :has() 와 섮지 않게 따로 */
+      'body.skz-has-modal .skz-langbar{opacity:0!important;pointer-events:none!important;',
+        'visibility:hidden!important;transform:translateY(-100%)!important;z-index:-1!important}',
+      /* ② 자바스크립트가 상태를 붙이기 전 한 순간을 막는 안전망 (지원 브라우저에서만) */
+      '@supports selector(:has(*)){',
+        'body:has(.lightbox:not([hidden])) .skz-langbar,',
+        'body:has(.modal:not([hidden])) .skz-langbar,',
+        'body:has(.g-modal:not([hidden])) .skz-langbar,',
+        'body:has(.invite:not([hidden])) .skz-langbar,',
+        'body:has(.overlay:not([hidden])) .skz-langbar,',
+        'body:has(.sheet:not([hidden])) .skz-langbar,',
+        'body:has(.resume-overlay:not([hidden])) .skz-langbar,',
+        'body:has(.resume-choice:not([hidden])) .skz-langbar{',
+          'opacity:0!important;pointer-events:none!important;visibility:hidden!important;',
+          'transform:translateY(-100%)!important;z-index:-1!important}',
+      '}',
       /* 라이트박스 닫기 버튼은 노치·상태바 있는 기기에서도 손이 닿게 */
       '.lightbox .lb-close{top:max(14px,calc(env(safe-area-inset-top,0px) + 10px))!important;',
         'right:max(14px,calc(env(safe-area-inset-right,0px) + 10px))!important}'
