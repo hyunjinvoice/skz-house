@@ -17,6 +17,7 @@
   --muted:#9b8571;
   --line:#e6d2b8;
   --accent:#e2703a;
+  --gold:#d9a441;
   --leaf:#6f9d5b;
   --sky:#8fc4dd;
   --shadow:0 14px 34px rgba(90,60,30,.16);
@@ -73,11 +74,16 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .stage:active{transform:scale(.985)}
 .stage .thumb{position:relative;overflow:hidden;background:#eee}
 .stage .thumb svg{display:block;width:100%;height:100%}
-.stage .body{padding:12px 13px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.stage .body{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
 .stage .body .no{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;color:var(--muted)}
-.stage .body b{font-family:var(--font-display);font-size:17px;letter-spacing:-.3px;line-height:1.15}
+.stage .body b{font-family:var(--font-display);font-size:16.5px;letter-spacing:-.3px;line-height:1.15}
 .stage .body .desc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage .body .best{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink);margin-top:3px}
+.stage .body .gim{
+  display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:2px;
+  font-family:var(--font-display);font-size:10.5px;padding:2px 7px;border-radius:99px;
+  background:rgba(226,112,58,.13);color:var(--accent);
+}
+.stage .body .best{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink);margin-top:2px}
 .stage .body .best.none{color:var(--muted)}
 .stage .body .best b{font-family:var(--font-mono);font-size:14px;color:var(--accent)}
 .lineup{margin-top:14px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:9px 6px;border-radius:16px;background:rgba(255,250,240,.6);border:1px solid var(--line)}
@@ -92,13 +98,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .select .made{margin-top:auto}
 
 /* ---------- play ---------- */
-.play{flex:1;display:flex;flex-direction:column;min-height:0;height:100svh;margin:0 -14px;padding:env(safe-area-inset-top) 10px 0}
-.bar{display:flex;align-items:center;gap:8px;padding:8px 4px 6px}
+.play{flex:1;display:flex;flex-direction:column;min-height:0;height:100svh;margin:0 -14px;padding:env(safe-area-inset-top) 8px 0}
+.bar{display:flex;align-items:center;gap:7px;padding:8px 4px 5px}
 .ghost{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);display:grid;place-items:center;font-size:15px;flex:0 0 auto}
 .stage-name{flex:1;min-width:0}
 .stage-name b{display:block;font-family:var(--font-display);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage-name span{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:1px}
-.timebox{display:flex;align-items:baseline;gap:2px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:4px 9px 3px;min-width:64px;justify-content:center}
+.timebox{display:flex;align-items:baseline;gap:2px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:4px 9px 3px;min-width:62px;justify-content:center}
 .timebox b{font-family:var(--font-mono);font-size:20px;letter-spacing:.02em;line-height:1}
 .timebox span{font-size:10px;color:var(--muted)}
 .timebox.low{border-color:var(--accent);background:rgba(226,112,58,.12)}
@@ -106,40 +112,76 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .hintbtn{position:relative;display:flex;align-items:center;gap:3px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);font-family:var(--font-display);font-size:12px;flex:0 0 auto}
 .hintbtn i{font-family:var(--font-mono);font-style:normal;font-size:11px;color:var(--accent)}
 .hintbtn:disabled{opacity:.45}
-.timerbar{height:5px;border-radius:99px;background:rgba(155,133,113,.2);margin:0 4px 8px;overflow:hidden}
+.timerbar{height:5px;border-radius:99px;background:rgba(155,133,113,.2);margin:0 4px 7px;overflow:hidden}
 .timerbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#6f9d5b,#d9b44a 60%,#e2703a);transition:width .12s linear}
 
-.framewrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:2px 0 4px}
+.framewrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:2px 0 4px}
 .frame{
-  position:relative;width:100%;max-width:calc((100svh - 200px) * 0.6957);
+  position:relative;width:100%;max-width:calc((100svh - 196px) * 0.6957);
   background:var(--paper2);border-radius:14px;padding:5px;
   box-shadow:var(--shadow), inset 0 0 0 1px var(--line);
 }
-.frame .mat{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#f4ead9}
-@media (prefers-color-scheme: dark){.frame .mat{background:#2a2018}}
-#scene{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
-#scene .cz{cursor:pointer}
-#scene .cz image{filter:drop-shadow(0 2px 3px rgba(70,45,20,.28))}
-#scene .cz.found{animation:czpop .5s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes czpop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.frame .mat{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#f4ead9;line-height:0}
+@media (prefers-color-scheme:dark){.frame .mat{background:#2a2018}}
+#scene{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene .cz{cursor:pointer;transform-box:fill-box;transform-origin:center}
+#scene .cover{transition:transform .5s cubic-bezier(.3,.9,.3,1);transform-box:fill-box;transform-origin:center;animation:cnudge 4.6s ease-in-out infinite}
+#scene .cover.shifted{animation:none}
+@keyframes cnudge{0%,84%,100%{transform:translate(0,0)}90%{transform:translate(-3px,-5px)}94%{transform:translate(2px,1px)}}
+#scene .cover.shifted{transform:translate(var(--tx,80px),var(--ty,0)) rotate(var(--rot,-6deg))}
+#scene .cz image{filter:drop-shadow(0 3px 4px rgba(50,30,10,.34))}
+#scene .cz.found{animation:czpop .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes czpop{0%{transform:scale(1)}42%{transform:scale(1.22)}100%{transform:scale(1)}}
+#scene.zoomed{cursor:grab}
+#scene.panning{cursor:grabbing}
 .shake{animation:shake .34s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-.4deg)}45%{transform:translateX(6px) rotate(.4deg)}70%{transform:translateX(-4px)}}
 .pulse{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.9;transform:scale(1.12)}}
-.floaty{position:absolute;font-family:var(--font-display);pointer-events:none;transform:translate(-50%,-50%);animation:floaty .9s ease-out forwards;font-size:15px;white-space:nowrap;z-index:3}
-@keyframes floaty{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}20%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.95;transform:scale(1.12)}}
+.sway{animation:sway 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:top center}
+.sway.b{animation-duration:8s;animation-delay:-2.2s}
+@keyframes sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.floaty{position:absolute;font-family:var(--font-display);pointer-events:none;transform:translate(-50%,-50%);animation:floaty .95s ease-out forwards;font-size:16px;white-space:nowrap;z-index:4;text-shadow:0 2px 0 rgba(255,255,255,.65)}
+@keyframes floaty{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}18%{opacity:1;transform:translate(-50%,-62%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-165%) scale(1)}}
 
+.zoombox{
+  position:absolute;right:7px;bottom:7px;z-index:5;display:flex;align-items:center;gap:3px;
+  padding:6px 9px;border-radius:99px;font-family:var(--font-display);font-size:11px;
+  background:rgba(255,250,240,.92);color:#4a3323;border:1px solid rgba(120,90,60,.28);
+  box-shadow:0 3px 10px rgba(80,50,20,.22);line-height:1;
+}
+@media (prefers-color-scheme:dark){.zoombox{background:rgba(38,28,21,.9);color:#f6ead9;border-color:rgba(255,255,255,.14)}}
+.zoombox.on{background:var(--accent);color:#fff8f0;border-color:transparent}
+.cmbbox{
+  position:absolute;left:50%;top:8px;transform:translateX(-50%) translateY(-6px);z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;
+  opacity:0;transition:opacity .18s ease, transform .18s ease;
+}
+.cmbbox.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.cmbbox b{
+  font-family:var(--font-display);font-size:16px;color:#fff;letter-spacing:.01em;
+  padding:3px 11px;border-radius:99px;background:linear-gradient(180deg,#f0a03c,#e2703a);
+  box-shadow:0 4px 12px rgba(200,110,40,.45), inset 0 1px 0 rgba(255,255,255,.45);
+  text-shadow:0 1px 0 rgba(140,60,10,.35);
+}
+.cmbbox.on b{animation:cbump .35s cubic-bezier(.2,1.7,.4,1)}
+@keyframes cbump{0%{transform:scale(.7)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+.cmbbox i{display:block;width:74px;height:4px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+.cmbbox i s{display:block;height:100%;width:100%;background:#ffd782;border-radius:99px}
+
+.tiprow{display:flex;align-items:center;justify-content:center;gap:8px}
 .tipline{text-align:center;font-size:11px;color:var(--muted);font-family:var(--font-hand);letter-spacing:.02em}
 .tipline b{color:var(--accent);font-family:var(--font-mono);font-size:13px}
-.shelf{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:8px 2px calc(6px + env(safe-area-inset-bottom))}
-.shelf .slot{position:relative;display:grid;place-items:center;gap:1px;opacity:.45;transition:opacity .3s}
-.shelf .slot img{width:100%;max-width:34px;height:26px;object-fit:contain;filter:brightness(.15) saturate(0);transition:filter .4s}
+.shelf{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:7px 2px calc(5px + env(safe-area-inset-bottom))}
+.shelf .slot{position:relative;display:grid;place-items:center;gap:1px;opacity:.4;transition:opacity .3s}
+.shelf .slot img{width:100%;max-width:35px;height:27px;object-fit:contain;filter:brightness(.2) saturate(0) blur(.4px);transition:filter .45s, transform .45s}
 .shelf .slot.on{opacity:1}
-.shelf .slot.on img{filter:none}
+.shelf .slot.on img{filter:none;transform:translateY(-2px)}
 .shelf .slot span{font-size:8px;color:var(--muted);white-space:nowrap;transform:scale(.95)}
 .shelf .slot.on span{color:var(--ink);font-family:var(--font-display);font-size:9px}
-.shelf .slot i{position:absolute;top:-1px;right:2px;font-size:8px;color:#6f9d5b;font-style:normal;opacity:0;transition:opacity .3s}
+.shelf .slot i{position:absolute;top:-2px;right:2px;font-size:8px;color:#6f9d5b;font-style:normal;opacity:0;transition:opacity .3s}
 .shelf .slot.on i{opacity:1}
+.shelfwrap{position:relative}
 
 /* ---------- overlay ---------- */
 .overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
@@ -162,6 +204,9 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   background:linear-gradient(180deg,#f09066,#e2703a);color:#fff8f0;box-shadow:0 8px 18px rgba(200,100,50,.3)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .ocard .made{padding:8px 0 0}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:fall 2.4s linear forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(-10px) rotate(0)}10%{opacity:1}100%{opacity:.15;transform:translateY(360px) rotate(540deg)}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -182,11 +227,12 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
         <p>SKZOO HIDE &amp; SEEK</p>
       </div>
     </header>
-    <div class="intro">아기자기한 그림 속에 <b>꼭꼭 숨은 스키주 8마리</b>를 60초 안에 모두 찾아보세요. 틀리면 <b>-2초</b>, 힌트는 <b>2번</b>!</div>
+    <div class="intro">아기자기한 그림 속에 <b>꼭꼭 숨은 스키주 8마리</b>를 모두 찾아보세요. 스테이지마다 <b>찾는 방법이 다르고</b>, 틀리면 <b>-2초</b>, 힌트는 <b>2번</b>!</div>
     <div class="stages" id="stageList"></div>
-    <div class="howto">
-      <div class="row"><span class="chip-i">1</span><span>고개·귀·꼬리를 내밀고 숨어 있어요</span></div>
-      <div class="row"><span class="chip-i">2</span><span>모두 찾으면 <b>클리어 타임</b>이 기록에 남아요</span></div>
+    <div class="howto" id="howto">
+      <div class="row"><span class="chip-i">1</span><span><b>거실</b>은 상자·쿠션을 눌러 밀치면 안쪽이 드러나요</span></div>
+      <div class="row"><span class="chip-i">2</span><span><b>김장 마당</b>은 4초 안에 연달아 찾으면 콤보 보너스!</span></div>
+      <div class="row"><span class="chip-i">3</span><span><b>별빛 캠핑</b>은 손전등을 들고 어둠 속을 비춰 찾아요</span></div>
     </div>
     <div class="lineup" id="lineup"></div>
     <footer class="made">made by hyunjinvoice</footer>
@@ -195,7 +241,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   <section class="play" id="scrPlay" hidden>
     <header class="bar">
       <button class="ghost" id="btnBack" aria-label="그만하기">←</button>
-      <div class="stage-name"><b id="hName">스키즈 하우스 거실</b><span id="hTag">LIVING ROOM</span></div>
+      <div class="stage-name"><b id="hName">숙소 거실</b><span id="hTag">COZY DORM</span></div>
       <div class="timebox" id="timebox"><b id="hTime">60</b><span>초</span></div>
       <button class="hintbtn" id="btnHint">힌트 <i id="hintN">2</i></button>
     </header>
@@ -204,10 +250,14 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
       <div class="frame">
         <div class="mat" id="mat">
           <svg id="scene" viewBox="0 0 800 1150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숨은 그림"></svg>
+          <div class="cmbbox" id="cmbbox"><b id="comboTxt">COMBO ×2</b><i><s id="comboFill"></s></i></div>
+          <button class="zoombox" id="btnZoom" aria-label="확대">🔍 <span>확대</span></button>
         </div>
       </div>
-      <div class="shelf" id="shelf"></div>
-      <div class="tipline" id="tipline">틀린 곳을 누르면 -2초 · 남은 스키주 <b id="leftN">8</b>마리</div>
+      <div class="shelfwrap">
+        <div class="shelf" id="shelf"></div>
+      </div>
+      <div class="tiprow"><div class="tipline" id="tipline">틀린 곳을 누르면 -2초 · 남은 스키주 <b id="leftN">8</b>마리</div></div>
     </div>
   </section>
 </div>
@@ -223,8 +273,9 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   host.innerHTML=html;
 })();
 </script>
+<script src="scenes.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
 
-<!-- build 2026-12-13b -->
+<!-- build 2026-12-14a -->
