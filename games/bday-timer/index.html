@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>생일 숫자 멈추기</title>
+<!-- 단일 HTML 빌드 · build 2026-12-14e
+     축하 불꽃놀이·컨페티·모달은 ±0.05초(PERFECT!)일 때만. GREAT(±0.05~±0.25초)는 폭죽 없이
+     결과 카드에 '아 아쉽다! 한 번 더 하면 잘할지도?' 한 줄만 띄웁니다. 외부 리소스 없음(캐시 버스터 해당 없음). -->
 <style>
   :root{
     --paper:#FFF4E4;
@@ -350,6 +353,19 @@
   .red{font-size:10px; color:rgba(255,246,228,.6); margin-top:2px; word-break:keep-all}
   .rnum{font-family:var(--mono); font-size:15px; color:#FFE9AE; margin-top:5px; letter-spacing:.02em}
   .rdif{font-family:var(--mono); font-size:9.5px; color:rgba(255,246,228,.55); margin-top:1px}
+  /* GREAT 구간 — 폭죽 대신 결과 카드에 붙는 한 줄 도전 문구 */
+  .rtease{
+    margin:9px 0 0; padding:6px 8px 7px;
+    border-radius:10px;
+    background:rgba(255,209,102,.14);
+    border:1px dashed rgba(255,209,102,.55);
+    color:#FFE9AE;
+    font-family:Jua,sans-serif; font-size:12.5px; line-height:1.3;
+    text-align:center; word-break:keep-all;
+    animation:rtease .32s ease both;
+  }
+  .rtease[hidden]{display:none}
+  @keyframes rtease{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   .rbtns{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px}
   .rb{
     border:1px solid rgba(255,246,228,.24);
@@ -708,7 +724,7 @@
         <span class="sep">·</span>
         <span>도전 <b id="myTries">0번</b></span>
       </div>
-      <p class="foot">PERFECT ±0.05초 · GREAT ±0.25초 · GOOD ±0.60초</p>
+      <p class="foot">PERFECT ±0.05초 · GREAT ±0.25초 · GOOD ±0.60초 · 🎆 축하는 PERFECT만</p>
 
       <div class="result" id="result" hidden>
         <div class="rcard">
@@ -725,6 +741,7 @@
               <div class="rdif" id="rDif">오차 0.00</div>
             </div>
           </div>
+          <p class="rtease" id="rTease" hidden></p>
           <div class="rbtns">
             <button class="rb primary" id="rAgain" type="button">한 번 더</button>
             <button class="rb" id="rClose" type="button">닫기</button>
@@ -736,7 +753,7 @@
     <aside class="side">
       <h2>멤버별 기록</h2>
       <ul id="board"></ul>
-      <p class="legend">PERFECT ±0.05초 · GREAT ±0.25초 · GOOD ±0.60초<br>±0.25초 안이면 축하가 터져요. 그 밖에는 RETRY. 멤버를 바꿔도 기록은 따로 쌓여요.</p>
+      <p class="legend">PERFECT ±0.05초 · GREAT ±0.25초 · GOOD ±0.60초<br>±0.05초 정각 성공(PERFECT!)에만 불꽃놀이 축하가 터져요. GREAT은 아쉽다 한 번 더, 그 밖에는 RETRY. 멤버를 바꿔도 기록은 따로 쌓여요.</p>
     </aside>
   </main>
 </div>
@@ -797,13 +814,21 @@
     {name:'RETRY',    max:99,   color:'#FF8FB2'}
   ];
 
-  /* 축하 모달 제목은 등급마다 달라요 — 3.44초(GREAT)를 '정각 성공'이라고 하면 어색해서
-     PERFECT는 정각 성공, GREAT는 '아쉽지만 성공'으로 나눠 씁니다. */
+  /* 축하 모달은 ±0.05초(PERFECT!)일 때만 뜨니까 제목도 하나면 돼요. */
   const FEST_TITLE = {
-    ko: {perfect:'🎂 정각 성공!',       great:'🎉 아쉽지만 성공!'},
-    en: {perfect:'🎂 Right on the dot!', great:'🎉 So Close — Success!'},
-    ja: {perfect:'🎂 ぴったり成功！',     great:'🎉 おしいっ、クリア！'},
-    zh: {perfect:'🎂 准点成功！',         great:'🎉 差一点就正点！过关！'}
+    ko: '🎂 정각 성공!',
+    en: '🎂 Right on the dot!',
+    ja: '🎂 ぴったり成功！',
+    zh: '🎂 准点成功！'
+  };
+
+  /* GREAT(±0.05초 초과 ~ ±0.25초)는 폭죽·모달 없이 결과 카드에 이 한 줄만 띄워요.
+     아깝다는 느낌을 살려서 '한 번 더' 버튼을 누르게 만드는 문구입니다. */
+  const TEASE_GREAT = {
+    ko: '아 아쉽다! 한 번 더 하면 잘할지도?',
+    en: "So close! One more try and you'll nail it!",
+    ja: 'おしい！もう一回やればいけるかも？',
+    zh: '好可惜！再来一次说不定就成了！'
   };
 
   const tabsEl = document.getElementById('tabs');
@@ -826,6 +851,7 @@
   const rEd = document.getElementById('rEd');
   const rNum = document.getElementById('rNum');
   const rDif = document.getElementById('rDif');
+  const rTease = document.getElementById('rTease');
   const rNew = document.getElementById('rNew');
 
   let idx = 0;
@@ -1058,6 +1084,14 @@
     rEd.textContent = m.zoo + ' · ' + m.ed;
     rNum.textContent = fmt(elapsed) + '초';
     rDif.textContent = (ad < 0.005 ? '±0.00초 · 정확히 맞췄어요!' : fmtDiff(d) + '초 ' + (d >= 0 ? '느림' : '빠름'));
+    /* 폭죽이 없는 GREAT는 이 카드가 결과의 전부라서, 도전 문구를 여기에 */
+    if(grade.name === 'GREAT'){
+      rTease.textContent = teaseFor(grade);
+      rTease.hidden = false;
+    }else{
+      rTease.textContent = '';
+      rTease.hidden = true;
+    }
     rNew.hidden = !isBest;
     resultEl.hidden = false;
   }
@@ -1156,8 +1190,13 @@
     paintTabs();
     showResult(m, grade, elapsed, d, ad, isBest);
 
-    if(grade.name === 'PERFECT!' || grade.name === 'GREAT'){
+    if(grade.name === 'PERFECT!'){
+      /* 진짜 정각(±0.05초)일 때만 폭죽·컨페티·축하 모달 */
       celebrate(m, grade, elapsed, d, ad, isBest);
+    }else if(grade.name === 'GREAT'){
+      /* 아까운 구간 — 폭죽 없이 결과 카드의 한 줄로만 */
+      blip(880, .07, 'triangle', .03);
+      blip(660, .12, 'triangle', .026, .085);
     }else if(grade.name === 'GOOD'){
       blip(560, .1, 'triangle', .035);
     }else{
@@ -1721,8 +1760,10 @@
     return 'ko';
   }
   function festTitleFor(grade){
-    const pack = FEST_TITLE[siteLang()] || FEST_TITLE.ko;
-    return grade.name === 'GREAT' ? pack.great : pack.perfect;
+    return FEST_TITLE[siteLang()] || FEST_TITLE.ko;
+  }
+  function teaseFor(grade){
+    return TEASE_GREAT[siteLang()] || TEASE_GREAT.ko;
   }
 
   function celebrate(m, grade, elapsed, d, ad, isBest){
@@ -1737,7 +1778,7 @@
     festBest.hidden = !isBest;
     if(shareBox) shareBox.hidden = true;
     festEl.hidden = false;
-    FX.start(grade.name === 'PERFECT!' ? 5600 : 4200);
+    FX.start(5600);
     fanfare();
     try{ festEl.focus({ preventScroll:true }); }catch(e){}
   }
