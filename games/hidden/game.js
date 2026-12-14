@@ -304,7 +304,8 @@ var drag=null;
 function onDown(ev){
   if(state!=="play"||!cur) return;
   var p=svgPoint(ev);
-  drag={sx:ev.clientX, sy:ev.clientY, t:performance.now(), moved:0, p:p, vb:{x:VB.x,y:VB.y}, panning:false};
+  drag={sx:ev.clientX, sy:ev.clientY, t:performance.now(), moved:0, p:p, vb:{x:VB.x,y:VB.y}, panning:false,
+        old:{x:cur.torch.x,y:cur.torch.y}};
   if(cur.data.night) setTorch(p.x,p.y);
   if(cur.zoom) scene.classList.add("panning");
 }
@@ -333,7 +334,10 @@ function onUp(ev){
   scene.classList.remove("panning");
   if(wasPan||d.moved>13||performance.now()-d.t>900) return;
   var p=svgPoint(ev);
+  var far=cur.data.night && d.old && Math.hypot(p.x-d.old.x,p.y-d.old.y)>170;
   if(cur.data.night) setTorch(p.x,p.y);
+  /* 손전등을 멀리 옮기려고 누른 것이면 벌점 없이 불빛만 이동 */
+  if(far) return;
   tap(p, ev);
 }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
