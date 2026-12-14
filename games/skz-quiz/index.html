@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>스키즈 킬링파트 퀴즈</title>
+<style>
+:root{
+  --font-display:"Black Han Sans","Jua",system-ui,sans-serif;
+  --font-body:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#0a0912;
+  --bg2:#151122;
+  --ink:#f8f6ff;
+  --muted:rgba(248,246,255,.62);
+  --line:rgba(255,255,255,.14);
+  --card:rgba(255,255,255,.055);
+  --accent:#ff2e7e;
+  --accent-soft:rgba(255,46,126,.16);
+  --accent2:#c4ff45;
+  --ok:#3ee08a;
+  --no:#ff5a5a;
+  --shadow:0 18px 40px rgba(0,0,0,.45);
+  --quote-bg:rgba(255,255,255,.06);
+  --score:#c4ff45;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#fbf7f2;
+    --bg2:#fff;
+    --ink:#171022;
+    --muted:rgba(23,16,34,.6);
+    --line:rgba(23,16,34,.14);
+    --card:#fff;
+    --accent:#e2006b;
+    --accent-soft:rgba(226,0,107,.1);
+    --accent2:#4f8c00;
+    --ok:#128a4d;
+    --no:#d0342c;
+    --shadow:0 14px 32px rgba(80,50,90,.16);
+    --quote-bg:#fff3f8;
+    --score:#d6006a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(90% 60% at 8% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(70% 45% at 100% 0%, rgba(196,255,69,.08), transparent 70%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stage{max-width:560px;margin:0 auto;padding:18px 16px 0}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mic{
+  width:42px;height:42px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(150deg,var(--accent),#a4004f);box-shadow:0 8px 20px rgba(226,0,107,.35)
+}
+h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;letter-spacing:-.3px}
+.sub{margin:2px 0 0;font-family:var(--font-mono);font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.best{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.best span{font-family:var(--font-mono);font-size:8px;letter-spacing:1.6px;color:var(--muted)}
+.best strong{font-family:var(--font-mono);font-size:15px;color:var(--score)}
+.snd{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:15px}
+.hdright{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+
+.screen{display:none;animation:fade .28s ease both}
+.screen.show{display:block}
+#screenStart.show{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 120px);min-height:calc(100svh - 120px)}
+#screenResult.show{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 120px);min-height:calc(100svh - 120px)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* start */
+.poster{
+  position:relative;overflow:hidden;border-radius:22px;padding:22px 18px 20px;
+  border:1px solid var(--line);background:linear-gradient(170deg,var(--bg2),transparent);box-shadow:var(--shadow)
+}
+.poster::after{
+  content:"";position:absolute;inset:auto -30% -60% -30%;height:150px;
+  background:radial-gradient(closest-side,var(--accent-soft),transparent);pointer-events:none
+}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:9px;letter-spacing:1.8px;color:var(--accent)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.poster h2{font-family:var(--font-display);font-size:30px;line-height:1.16;margin:10px 0 8px;letter-spacing:-.8px}
+.poster h2 em{font-style:normal;color:var(--accent)}
+.poster p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+.rule{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--card)}
+.rule b{display:block;font-family:var(--font-display);font-size:16px;margin-bottom:3px}
+.rule span{font-size:10.5px;color:var(--muted);line-height:1.35;display:block}
+.crew{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.crewLabel{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:1.6px;color:var(--muted);margin-bottom:7px;text-transform:uppercase}
+.crewRow{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:520px}
+.crewRow img{width:100%;height:40px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.16))}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;
+  font-family:var(--font-display);font-size:17px;letter-spacing:.2px;
+  background:linear-gradient(120deg,var(--accent),#ff6aa2);color:#fff;box-shadow:0 12px 26px rgba(226,0,107,.32);
+  transition:transform .12s ease,filter .12s ease
+}
+.btn:active{transform:scale(.985);filter:brightness(.96)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.startbtn{margin-top:16px}
+.hintrow{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:11px;color:var(--muted)}
+
+/* play */
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qno{font-family:var(--font-mono);font-size:11px;letter-spacing:1px;color:var(--muted);white-space:nowrap}
+.dots{display:flex;gap:4px;flex:1;min-width:0}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}
+.dots i.on{background:var(--accent2)}
+.dots i.cur{background:var(--accent)}
+.scorechip{display:flex;align-items:baseline;gap:3px;font-family:var(--font-mono);font-size:14px;white-space:nowrap}
+.scorechip b{color:var(--score)}
+.combo{font-family:var(--font-mono);font-size:9.5px;color:var(--accent);opacity:0;transition:opacity .2s;white-space:nowrap}
+.combo.on{opacity:1}
+
+.timerrow{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.timerline{position:relative;flex:1;min-width:0;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.timerline i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,var(--accent),#ff93ba);transition:transform .08s linear}
+.timerline.warn i{background:linear-gradient(90deg,#ffa93a,var(--no))}
+.tsec{flex:0 0 auto;min-width:40px;text-align:right;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+#fbSlot{order:3}
+.choices{order:2}
+.qcard{
+  position:relative;border-radius:20px;border:1px solid var(--line);background:var(--quote-bg);
+  padding:16px 16px 14px;box-shadow:var(--shadow);overflow:hidden
+}
+.qcard::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(var(--accent),var(--accent2))
+}
+.tag{
+  display:inline-block;font-family:var(--font-mono);font-size:9px;letter-spacing:1.5px;
+  padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:10px
+}
+.quote{
+  margin:0;font-size:16.5px;line-height:1.62;font-weight:600;letter-spacing:-.2px;white-space:pre-line;word-break:keep-all
+}
+.quote.empty{display:none}
+.qcard.noquote .ask{margin-top:2px;font-size:16px;color:var(--ink);font-weight:600;line-height:1.6}
+.ask{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--muted);word-break:keep-all}
+.ask b{color:var(--ink)}
+
+.choices{display:grid;gap:9px;margin-top:14px}
+.choice{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:13px 12px;border-radius:15px;border:1px solid var(--line);background:var(--card);
+  font-size:14.5px;font-weight:600;line-height:1.35;letter-spacing:-.2px;
+  transition:transform .12s ease,border-color .18s,background .18s;
+  word-break:keep-all
+}
+.choice:active{transform:scale(.99)}
+.choice .n{
+  flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:11px;color:var(--muted);border:1px solid var(--line)
+}
+.choice.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.choice.right .n{border-color:var(--ok);color:var(--ok)}
+.choice.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,transparent)}
+.choice.wrong .n{border-color:var(--no);color:var(--no)}
+.choice.dim{opacity:.42}
+
+.feedback{margin-top:14px;border-radius:16px;border:1px dashed var(--line);padding:13px 14px;background:var(--card);animation:fade .2s ease both}
+.feedback[hidden]{display:none}
+.fbhead{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:16px;margin-bottom:6px}
+.fbhead img.fbWho{width:30px;height:30px;object-fit:contain;flex:0 0 auto;margin-right:-2px}
+.feedback.ok .fbhead{color:var(--ok)}
+.feedback.no .fbhead{color:var(--no)}
+.fbtip{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.fbtip b{color:var(--ink)}
+.fbnext{margin-top:12px}
+
+/* result */
+.reshd{text-align:center;margin:4px 0 14px}
+.reshd .k{font-family:var(--font-mono);font-size:9px;letter-spacing:2.4px;color:var(--muted)}
+.reshd h2{font-family:var(--font-display);font-size:26px;margin:6px 0 0;letter-spacing:-.5px}
+.resCrew{width:118px;height:118px;object-fit:contain;display:block;margin:0 auto -4px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.22))}
+.resName{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:1.4px;color:var(--accent);margin-top:2px}
+.grade{
+  position:relative;overflow:hidden;border-radius:24px;padding:22px 18px;text-align:center;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(165deg,var(--bg2),transparent 70%)
+}
+.grade::before{
+  content:"";position:absolute;inset:-40% -20% auto -20%;height:220px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--accent));opacity:.16;filter:blur(28px);animation:spin 12s linear infinite
+}
+@keyframes spin{to{transform:rotate(1turn)}}
+.grade .em{position:relative;font-size:42px;line-height:1}
+.grade .name{position:relative;font-family:var(--font-display);font-size:26px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.6px}
+.grade .desc{position:relative;margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.grade .big{position:relative;font-family:var(--font-mono);font-size:40px;font-weight:700;margin-top:12px;color:var(--score);letter-spacing:-1px}
+.grade .big small{font-size:11px;color:var(--muted);letter-spacing:1px;margin-left:5px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.stat{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:var(--card)}
+.stat span{display:block;font-size:9.5px;letter-spacing:.6px;color:var(--muted);margin-bottom:3px}
+.stat b{font-family:var(--font-mono);font-size:15px}
+.newbest{
+  display:inline-block;margin-top:10px;font-family:var(--font-mono);font-size:10px;letter-spacing:1.4px;
+  color:var(--bg);background:var(--accent2);padding:4px 9px;border-radius:999px
+}
+.actions{display:grid;gap:9px;margin-top:16px}
+.mini{text-align:center;font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6}
+.nextup{text-align:center;font-size:11.5px;margin-top:6px;color:var(--accent);font-weight:600;letter-spacing:-.1px}
+.nextup:empty{display:none}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(560deg)}}
+
+/* desktop */
+@media (min-width:900px){
+  .stage{max-width:960px;padding-top:28px}
+  h1{font-size:24px}
+  .poster{padding:30px 28px}
+  .poster h2{font-size:40px}
+  .startbtn{max-width:520px;margin:16px auto 0}
+    #screenPlay.show{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 130px);min-height:calc(100svh - 130px)}
+  .qwrap{grid-template-columns:1.05fr .95fr;grid-template-areas:"card side" "fb side";gap:18px 20px}
+  .qcard{grid-area:card;padding:22px}
+  .quote{font-size:19px}
+  .choices{grid-area:side;margin-top:0}
+  #fbSlot{grid-area:fb}
+  .feedback{margin-top:16px}
+  .grade{padding:30px}
+  .grade .big{font-size:52px}
+  #screenResult .resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mic" aria-hidden="true">🎧</div>
+      <div>
+        <h1>킬링파트 퀴즈</h1>
+        <p class="sub">Killing Part Quiz</p>
+      </div>
+    </div>
+    <div class="hdright">
+      <button class="snd" id="sndBtn" type="button" aria-label="효과음 끄기">🔊</button>
+      <div class="best" title="최고 점수">
+        <span>BEST</span>
+        <strong id="bestTop">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ① 시작 -->
+  <section class="screen show" id="screenStart">
+    <div class="poster">
+      <span class="live"><i></i>ON AIR · STAY 전용</span>
+      <h2>이 킬링파트,<br><em>바로 나오지?</em></h2>
+      <p>神메뉴부터 SUIATSU까지 15개 킬링파트 중 <b>매번 10문제</b>가 랜덤 출제돼요. 한 문제 10초, 콤보를 이어가면 점수가 확 올라가요.</p>
+      <div class="rules">
+        <div class="rule"><b>10초</b><span>문제당 제한시간</span></div>
+        <div class="rule"><b>4지선다</b><span>정답 하나 고르기</span></div>
+        <div class="rule"><b>콤보</b><span>연속 정답 보너스</span></div>
+      </div>
+      <div class="crew">
+        <span class="crewLabel">SKZOO 감별단 · 바이닐 에디션</span>
+        <div class="crewRow" id="crewRow"></div>
+      </div>
+    </div>
+    <div class="startbtn">
+      <button class="btn" id="startBtn" type="button">퀴즈 시작하기 🎤</button>
+      <div class="hintrow">최고 점수 <b id="bestStart">0</b>점 · 15문제 풀에서 랜덤 10문제</div>
+    </div>
+  </section>
+
+  <!-- ② 플레이 -->
+  <section class="screen" id="screenPlay">
+    <div class="hud">
+      <span class="qno" id="qNo">Q 1 / 10</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span class="scorechip"><span class="combo" id="comboTop"></span><b id="scoreNow">0</b>점</span>
+    </div>
+    <div class="timerrow">
+      <div class="timerline" id="timerLine"><i id="timerBar"></i></div>
+      <span class="tsec" id="tsec">10.0s</span>
+    </div>
+    <div class="qwrap">
+      <div class="qcard">
+        <span class="tag" id="qTag">KILLING PART</span>
+        <p class="quote" id="quote"></p>
+        <p class="ask" id="ask"></p>
+      </div>
+      <div class="choices" id="choices"></div>
+      <div id="fbSlot"></div>
+    </div>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section class="screen" id="screenResult">
+    <div class="reshd">
+      <img class="resCrew" id="resCrew" alt="">
+      <span class="k">ROUND CLEAR</span>
+      <h2>오늘의 감별 결과</h2>
+      <span class="resName" id="resName"></span>
+    </div>
+    <div class="resultgrid">
+      <div class="grade" id="gradeCard">
+        <div class="em" id="gEmoji">💜</div>
+        <div class="name" id="gName">만렙 STAY</div>
+        <p class="desc" id="gDesc"></p>
+        <div class="big"><span id="gScore">0</span><small>점</small></div>
+        <div id="newBestSlot"></div>
+      </div>
+      <div>
+        <div class="statrow">
+          <div class="stat"><span>정답</span><b id="sCorrect">0/10</b></div>
+          <div class="stat"><span>최고 콤보</span><b id="sCombo">0</b></div>
+          <div class="stat"><span>최고 점수</span><b id="sBest">0</b></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="againBtn" type="button">한 판 더 🔁</button>
+          <button class="btn ghost" id="homeBtn" type="button">처음 화면으로</button>
+        </div>
+        <p class="mini" id="resultMini"></p>
+        <p class="nextup" id="nextUp"></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LIMIT_MS = 10000;
+  var ROUND_SIZE = 10;
+  var BEST_KEY = "skz_quiz_best";
+  var SOUND_KEY = "skz_quiz_sound";
+
+  var POOL = [
+    {
+      tag: "KILLING PART",
+      quote: "네 손님, 어서 오십시오\n이 가게는 참 메뉴가 고르기도 쉽죠\n뭘 시켜도 오감을 만족하지 하지",
+      ask: "이 오프닝, 어느 곡이에요?",
+      choices: ["神메뉴 (God's Menu)", "소리꾼 (Thunderous)", "Back Door", "CHEESE"],
+      answer: 0,
+      tip: "2020년 정규 1집 <b>GO生</b> 타이틀곡이에요. 'DU DU DU'와 '탕 탕 탕탕'이 시그니처."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "Oh 소리를 지르는 내가 oh ○○○이란다\n내 자리는 내가 취한다 태도는 터프하게",
+      ask: "곡 첫 소절부터 자기 이름을 외치는 이 멤버는?",
+      choices: ["창빈", "한 (HAN)", "방찬", "리노"],
+      answer: 0,
+      tip: "'소리꾼'의 1절 첫 줄이에요. 판소리 사설을 훔친 국악 힙합 트랙의 오프닝을 래퍼 <b>창빈</b>이 열어요."
+    },
+    {
+      tag: "KILLING PART",
+      quote: "우르르쾅쾅쾅쾅 천둥 (빠라바밤)\n구름 타고 두둥 (빠라바밤)\n바람과 함께 등장한 꾼 BANG BANG BANG BOOM",
+      ask: "이 킬링파트, 어느 곡이에요?",
+      choices: ["소리꾼 (Thunderous)", "락 (樂)", "특 (S-Class)", "神메뉴 (God's Menu)"],
+      answer: 0,
+      tip: "2021년 정규 2집 <b>NOEASY</b> 타이틀곡. '빠라바밤' 애드리브와 'Man I'm not sorry, I'm dirty'까지 이어져요."
+    },
+    {
+      tag: "빈칸 채우기",
+      quote: "여긴 ○○○ 특별시\n수많은 기적을 일으켰지\n가려진 별들 사이 떠오르는 특별",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["Seoul", "Busan", "Tokyo", "New York"],
+      answer: 0,
+      tip: "특(S-Class)의 오프닝. 이어서 '특별의 별의 별의 별의…' 별 놀이가 터지죠."
+    },
+    {
+      tag: "빈칸 채우기",
+      quote: "고막 터뜨려 bang bang\n흠뻑 젖은 머리 ○○○",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["헤드뱅잉", "손뼉치기", "어깨춤", "발구르기"],
+      answer: 0,
+      tip: "락(樂)의 2절. 다음 줄은 '졸라맸던 허리띠 더 꽉 매고 움직여 쉴 새 없게'."
+    },
+    {
+      tag: "KILLING PART",
+      quote: "Welcome to 극락 (락) 날벼락 (락)\n도시의 락 (락) 즐기면 그만 (락)",
+      ask: "이 인트로, 어느 곡이에요?",
+      choices: ["락 (樂) - LALALALA", "특 (S-Class)", "Christmas EveL", "MIROH"],
+      answer: 0,
+      tip: "2023년 EP <b>樂-STAR</b> 타이틀곡. '라라라라' 후렴이 대표 킬링파트죠."
+    },
+    {
+      tag: "빈칸 채우기",
+      quote: "깊이 더 파고들어 My bullet goes 탕탕탕\n이건 ○○○ 이건 good shot shot shot",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["La Vida Loca", "Viva La Vida", "Ratatata", "Lobos"],
+      answer: 0,
+      tip: "2024년 EP <b>ATE</b> 타이틀곡. 'Boom Boom Chk Chk Boom' 훅은 필릭스 파트예요."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "정중앙 흑색의 저 점도 맞춰\n내 재빠른 계획도\n허점 없이 완벽한 판도 위에서 춤춰 내 plan대로 keep going",
+      ask: "Chk Chk Boom을 여는 이 벌스, 누구 파트예요?",
+      choices: ["한 (HAN)", "창빈", "아이엔", "리노"],
+      answer: 0,
+      tip: "곡 오프닝은 <b>한</b>이고, 바로 다음을 창빈이 'Sick of this life, it's regular'로 받아요."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "Feliz Navidad Feliz Navidad\nI can feel the evil coming but ○○○, never bad",
+      ask: "빈칸이자, 이 파트를 부른 멤버는?",
+      choices: ["필릭스 (Felix)", "방찬", "리노", "승민"],
+      answer: 0,
+      tip: "2021년 스페셜 싱글. 자기 이름을 가사에 그대로 넣은 <b>필릭스</b> 파트가 킬링포인트."
+    },
+    {
+      tag: "빈칸 채우기",
+      quote: "MANIAC 나사 빠진 것처럼 미쳐 MANIAC\n○○○ 돌아버리겠지 MANIAC",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["핑핑", "빙빙", "둥둥", "꽝꽝"],
+      answer: 0,
+      tip: "2022년 EP <b>ODDINARY</b> 타이틀곡. 다음 줄은 'Frankenstein처럼 걸어 MANIAC'."
+    },
+    {
+      tag: "KILLING PART",
+      quote: "다 비슷한 길은 다 피해가\n미숙하지만 새로운 도전 Imma Bear Grylls\n내 꿈을 막는 것들은 모두 먹어 치워",
+      ask: "이 곡 후렴의 'Run through the ○○○ like a beast', 빈칸은?",
+      choices: ["미로", "정글", "도시", "바다"],
+      answer: 0,
+      tip: "2019년 <b>Clé 1 : MIROH</b> 타이틀곡. 제목 MIROH가 그대로 '미로'예요."
+    },
+    {
+      tag: "UNIT SONG",
+      quote: "The moment when I close my eyes\nAll I see is red lights",
+      ask: "이 유닛곡(강박)을 부른 두 멤버는?",
+      choices: ["방찬 · 현진", "창빈 · 한", "리노 · 승민", "필릭스 · 아이엔"],
+      answer: 0,
+      tip: "<b>NOEASY</b> 수록 '강박 (Red Lights)'. 방찬과 현진이 작사·작곡까지 맡은 유닛곡이에요."
+    },
+    {
+      tag: "UNIT SONG",
+      quote: "흙탕물 muddy muddy muddy water\n흙탕물 물 흐리지 말고 멀리 꺼져",
+      ask: "이 유닛곡(Muddy Water)을 부른 네 멤버는?",
+      choices: ["창빈 · 현진 · 한 · 필릭스", "방찬 · 리노 · 승민 · 아이엔", "방찬 · 창빈 · 한 · 필릭스", "현진 · 한 · 승민 · 아이엔"],
+      answer: 0,
+      tip: "<b>ODDINARY</b> 수록. 창빈·현진·한·필릭스가 작사에 참여한 힙합 유닛곡이에요."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "崩れた波 切り裂いて散るよ\n光へと この身を投げ出した",
+      ask: "일본 미니 4집 리드곡 'SUIATSU(水圧)' 프리코러스, 누구 파트예요?",
+      choices: ["현진", "필릭스", "승민", "아이엔"],
+      answer: 0,
+      tip: "'무너진 파도를 가르며 흩어져, 빛을 향해 이 몸을 내던졌어' — <b>현진</b> 프리코러스가 이 곡의 킬링포인트."
+    },
+    {
+      tag: "곡 정보",
+      quote: "",
+      ask: "2026년 11월 공개된 아이엔의 SKZ-PLAYER 솔로곡. 아이엔이 직접 작사·작곡하고 방찬이 힘을 보탠 신스팝은?",
+      choices: ["NO RETURN", "SUIATSU (水圧)", "Red Lights (강박)", "MANIAC"],
+      answer: 0,
+      tip: "뮤직비디오는 아이엔이 기획·연출까지 맡았고, '기존 자아와 광기의 자아' 대립 구도로 풀어냈어요."
+    }
+  ];
+
+  var GRADES = [
+    {min: 1250, name: "현진이목소리감별사급", emoji: "💜", desc: "킬링파트를 몸으로 기억하는, 진짜 감별사예요."},
+    {min: 1000, name: "만렙 STAY", emoji: "🏆", desc: "전주부터 후렴 애드리브까지 다 알고 있는 만렙 STAY."},
+    {min: 700,  name: "킬링파트 수집가", emoji: "🎵", desc: "좋아하는 파트만 골라 들어도 다 맞히는 사람."},
+    {min: 400,  name: "성덕 입문", emoji: "🌱", desc: "이제 곡이 귀에 붙기 시작한 단계예요."},
+    {min: 150,  name: "입덕 1일차", emoji: "🐣", desc: "오늘부터 스키즈 입덕, 같이 시작해 봐요."},
+    {min: 0,    name: "오늘부터 입덕", emoji: "🎧", desc: "이 게임이 첫 입덕의 문이 되어 줄게요."}
+  ];
+
+  var CREW = [
+    {k: "wolfchan", n: "울프찬"},
+    {k: "leebit", n: "리빗"},
+    {k: "dwaekki", n: "돼끼"},
+    {k: "jiniret", n: "지니렛"},
+    {k: "hanquokka", n: "한쿼카"},
+    {k: "bbokari", n: "뽁아리"},
+    {k: "puppym", n: "퍼핌"},
+    {k: "foxiny", n: "폭시니"}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screens = {start: $("screenStart"), play: $("screenPlay"), result: $("screenResult")};
+  var S = {
+    round: [], idx: 0, score: 0, streak: 0, bestCombo: 0, correct: 0,
+    locked: true, deadline: 0, raf: 0, timeoutId: 0, best: 0, sound: true,
+    friend: CREW[0]
+  };
+  var ac = null;
+
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("show", k === name); });
+    window.scrollTo(0, 0);
+  }
+
+  function readInt(key, dflt){
+    try{
+      var raw = localStorage.getItem(key);
+      if(raw === null) return dflt;
+      var n = parseInt(raw, 10);
+      return isFinite(n) ? n : dflt;
+    }catch(e){ return dflt; }
+  }
+  function writeVal(key, val){
+    try{ localStorage.setItem(key, String(val)); }catch(e){}
+  }
+
+  function paintCrew(){
+    var row = $("crewRow");
+    if(!row) return;
+    var rc = $("resCrew");
+    if(rc && !rc.getAttribute("src")) rc.src = "img/" + CREW[3].k + ".png";
+    row.innerHTML = "";
+    CREW.forEach(function(c){
+      var im = document.createElement("img");
+      im.src = "img/" + c.k + "_head.png";
+      im.alt = c.n;
+      im.loading = "lazy";
+      row.appendChild(im);
+    });
+  }
+
+  function paintSound(){
+    var b = $("sndBtn");
+    b.textContent = S.sound ? "🔊" : "🔇";
+    b.setAttribute("aria-label", S.sound ? "효과음 끄기" : "효과음 켜기");
+  }
+
+  function loadPrefs(){
+    S.best = readInt(BEST_KEY, 0);
+    var snd = "1";
+    try{ snd = localStorage.getItem(SOUND_KEY) || "1"; }catch(e){}
+    S.sound = snd !== "0";
+  }
+  function paintBest(){
+    $("bestTop").textContent = S.best;
+    $("bestStart").textContent = S.best;
+    $("sBest").textContent = S.best;
+  }
+
+  function beep(kind){
+    if(!S.sound) return;
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      if(!ac) ac = new Ctx();
+      if(ac.state === "suspended" && ac.resume) ac.resume();
+      var t0 = ac.currentTime;
+      var notes = kind === "ok" ? [660, 990] : (kind === "no" ? [300, 210] : [880]);
+      notes.forEach(function(f, i){
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = kind === "no" ? "triangle" : "sine";
+        o.frequency.setValueAtTime(f, t0 + i * 0.085);
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.085);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + i * 0.085 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.085 + 0.16);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + i * 0.085); o.stop(t0 + i * 0.085 + 0.19);
+      });
+    }catch(e){}
+  }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildRound(){
+    var picked = shuffle(POOL).slice(0, ROUND_SIZE);
+    return picked.map(function(q){
+      var correctText = q.choices[q.answer];
+      var opts = shuffle(q.choices);
+      return {q: q, opts: opts, ans: opts.indexOf(correctText)};
+    });
+  }
+
+  function paintDots(){
+    var d = $("dots");
+    d.innerHTML = "";
+    for(var i = 0; i < S.round.length; i++){
+      var el = document.createElement("i");
+      if(i < S.idx) el.className = "on";
+      if(i === S.idx) el.className = "cur";
+      d.appendChild(el);
+    }
+  }
+
+  function renderQuestion(){
+    var item = S.round[S.idx];
+    var q = item.q;
+    $("qNo").textContent = "Q " + (S.idx + 1) + " / " + S.round.length;
+    paintDots();
+    $("qTag").textContent = q.tag;
+    var quoteEl = $("quote");
+    quoteEl.textContent = q.quote || "";
+    quoteEl.classList.toggle("empty", !q.quote);
+    document.querySelector(".qcard").classList.toggle("noquote", !q.quote);
+    $("ask").innerHTML = "";
+    $("ask").appendChild(document.createTextNode(q.ask));
+    var combo = $("comboTop");
+    combo.textContent = S.streak > 1 ? ("🔥 " + S.streak + " COMBO") : "";
+    combo.classList.toggle("on", S.streak > 1);
+
+    var box = $("choices");
+    box.innerHTML = "";
+    item.opts.forEach(function(text, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.dataset.idx = String(i);
+      var n = document.createElement("span");
+      n.className = "n";
+      n.textContent = String(i + 1);
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = text;
+      b.appendChild(n); b.appendChild(t);
+      b.addEventListener("click", function(){ lockAnswer(i); });
+      box.appendChild(b);
+    });
+
+    $("fbSlot").innerHTML = "";
+    $("screenPlay").style.paddingBottom = "0";
+    $("scoreNow").textContent = S.score;
+    S.locked = false;
+    startTimer();
+  }
+
+  function startTimer(){
+    var line = $("timerLine");
+    var bar = $("timerBar");
+    line.classList.remove("warn");
+    bar.style.transform = "scaleX(1)";
+    $("tsec").textContent = "10.0s";
+    S.deadline = (window.performance && performance.now ? performance.now() : Date.now()) + LIMIT_MS;
+    cancelAnimationFrame(S.raf);
+    function tick(){
+      var now = (window.performance && performance.now ? performance.now() : Date.now());
+      var left = S.deadline - now;
+      if(left <= 0){ S.raf = 0; lockAnswer(null); return; }
+      var pct = left / LIMIT_MS;
+      bar.style.transform = "scaleX(" + pct.toFixed(4) + ")";
+      $("tsec").textContent = (left / 1000).toFixed(1) + "s";
+      line.classList.toggle("warn", left < 3500);
+      S.raf = requestAnimationFrame(tick);
+    }
+    S.raf = requestAnimationFrame(tick);
+  }
+
+  function stopTimer(){
+    if(S.raf) cancelAnimationFrame(S.raf);
+    S.raf = 0;
+  }
+
+  function lockAnswer(picked){
+    if(S.locked) return;
+    S.locked = true;
+    stopTimer();
+    var now = (window.performance && performance.now ? performance.now() : Date.now());
+    var left = Math.max(0, S.deadline - now);
+    var item = S.round[S.idx];
+    var q = item.q;
+    var isRight = picked !== null && picked === item.ans;
+
+    var nodes = $("choices").children;
+    for(var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      var idx = parseInt(el.dataset.idx, 10);
+      if(idx === item.ans) el.classList.add("right");
+      else if(idx === picked) el.classList.add("wrong");
+      else el.classList.add("dim");
+      if(idx === picked) el.classList.add("picked");
+      el.disabled = true;
+    }
+
+    var gain = 0, bonus = 0, comboBonus = 0;
+    if(isRight){
+      S.correct += 1;
+      S.streak += 1;
+      S.bestCombo = Math.max(S.bestCombo, S.streak);
+      bonus = Math.round((left / LIMIT_MS) * 50);
+      comboBonus = Math.min(S.streak - 1, 5) * 20;
+      gain = 100 + bonus + comboBonus;
+      S.score += gain;
+      $("scoreNow").textContent = S.score;
+    }else{
+      S.streak = 0;
+    }
+
+    var fb = document.createElement("div");
+    fb.className = "feedback " + (isRight ? "ok" : "no");
+    var head = document.createElement("div");
+    head.className = "fbhead";
+    var who = CREW[(S.idx * 3 + (isRight ? 1 : 5)) % CREW.length];
+    var wim = document.createElement("img");
+    wim.className = "fbWho";
+    wim.src = "img/" + who.k + "_head.png";
+    wim.alt = who.n;
+    var headTxt = document.createElement("span");
+    if(isRight){
+      headTxt.textContent = "+" + gain + "점" + (comboBonus > 0 ? " · 콤보 보너스 +" + comboBonus : "");
+    }else{
+      headTxt.textContent = picked === null ? "시간 초과!" : "아쉬워요";
+    }
+    head.appendChild(wim); head.appendChild(headTxt);
+    var tip = document.createElement("p");
+    tip.className = "fbtip";
+    tip.innerHTML = isRight
+      ? q.tip
+      : ("정답은 <b>" + item.opts[item.ans] + "</b>. " + q.tip);
+    fb.appendChild(head); fb.appendChild(tip);
+
+    var nb = document.createElement("button");
+    nb.type = "button";
+    nb.className = "btn fbnext";
+    nb.textContent = (S.idx === S.round.length - 1) ? "결과 보기 🏁" : "다음 문제 →";
+    nb.addEventListener("click", nextQuestion);
+    fb.appendChild(nb);
+    $("fbSlot").innerHTML = "";
+    $("fbSlot").appendChild(fb);
+    beep(isRight ? "ok" : "no");
+    $("comboTop").textContent = S.streak > 1 ? ("🔥 " + S.streak + " COMBO") : "";
+    $("comboTop").classList.toggle("on", S.streak > 1);
+
+    if(nb.scrollIntoView){ try{ nb.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){} }
+  }
+
+  function nextQuestion(){
+    if(!S.locked) return;
+    if(S.idx >= S.round.length - 1){ finish(); return; }
+    S.idx += 1;
+    renderQuestion();
+  }
+
+  function gradeOf(score){
+    for(var i = 0; i < GRADES.length; i++){
+      if(score >= GRADES[i].min) return GRADES[i];
+    }
+    return GRADES[GRADES.length - 1];
+  }
+
+  function finish(){
+    var g = gradeOf(S.score);
+    $("gEmoji").textContent = g.emoji;
+    $("gName").textContent = g.name;
+    $("gDesc").textContent = g.desc;
+    $("resCrew").src = "img/" + S.friend.k + ".png";
+    $("resCrew").alt = S.friend.n;
+    $("resName").textContent = "감별 도우미 · " + S.friend.n;
+    $("gScore").textContent = S.score;
+    $("sCorrect").textContent = S.correct + "/" + S.round.length;
+    $("sCombo").textContent = S.bestCombo;
+
+    var isNew = S.score > S.best && S.score > 0;
+    if(isNew){
+      S.best = S.score;
+      writeVal(BEST_KEY, S.best);
+    }
+    paintBest();
+    var slot = $("newBestSlot");
+    slot.innerHTML = "";
+    if(isNew){
+      var nb = document.createElement("span");
+      nb.className = "newbest";
+      nb.textContent = "NEW BEST ✨";
+      slot.appendChild(nb);
+    }
+    $("resultMini").textContent = (S.correct === S.round.length)
+      ? "전부 정답… 이건 진짜 감별사 인증이에요 💜"
+      : (S.correct >= 7 ? "거의 다 맞혔어요. 한 판 더 하면 최고 점수 갱신각!" : "틀린 문제 해설 다시 읽고 한 판 더 해 봐요.");
+
+    var nextGrade = null;
+    for(var gi = GRADES.length - 1; gi >= 0; gi--){
+      if(GRADES[gi].min > S.score){ nextGrade = GRADES[gi]; break; }
+    }
+    $("nextUp").textContent = nextGrade
+      ? ("다음 등급 '" + nextGrade.name + "'까지 " + (nextGrade.min - S.score) + "점")
+      : "최고 등급 달성 — 이 점수는 쉽게 안 나와요 🎉";
+
+    show("result");
+    if(S.score >= 1000 || S.correct === S.round.length) confetti(44);
+    beep("ok");
+  }
+
+  function confetti(n){
+    var box = $("confetti");
+    var colors = ["#ff2e7e", "#c4ff45", "#ffd166", "#7ad9ff", "#ffffff"];
+    for(var i = 0; i < n; i++){
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 100).toFixed(2) + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.width = (5 + Math.random() * 6).toFixed(1) + "px";
+      p.style.height = (8 + Math.random() * 6).toFixed(1) + "px";
+      p.style.animationDuration = (1.7 + Math.random() * 1.6).toFixed(2) + "s";
+      p.style.animationDelay = (Math.random() * 0.5).toFixed(2) + "s";
+      p.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
+      box.appendChild(p);
+    }
+    setTimeout(function(){ box.innerHTML = ""; }, 4200);
+  }
+
+  function startRound(){
+    S.round = buildRound();
+    S.idx = 0; S.score = 0; S.streak = 0; S.bestCombo = 0; S.correct = 0;
+    S.friend = CREW[Math.floor(Math.random() * CREW.length)];
+    $("scoreNow").textContent = "0";
+    show("play");
+    renderQuestion();
+  }
+
+  $("startBtn").addEventListener("click", startRound);
+  $("sndBtn").addEventListener("click", function(){
+    S.sound = !S.sound;
+    writeVal(SOUND_KEY, S.sound ? "1" : "0");
+    paintSound();
+  });
+  $("againBtn").addEventListener("click", function(){ $("confetti").innerHTML = ""; startRound(); });
+  $("homeBtn").addEventListener("click", function(){ show("start"); });
+
+  document.addEventListener("keydown", function(e){
+    if(screens.play.classList.contains("show") && !S.locked && e.key >= "1" && e.key <= "4"){
+      var idx = parseInt(e.key, 10) - 1;
+      if(idx < S.round[S.idx].opts.length){ lockAnswer(idx); }
+      return;
+    }
+    if(e.key === "Enter"){
+      if(screens.start.classList.contains("show")){ startRound(); }
+      else if(screens.play.classList.contains("show") && S.locked){ nextQuestion(); }
+      else if(screens.result.classList.contains("show")){ startRound(); }
+    }
+  });
+
+  loadPrefs();
+  paintSound();
+  paintBest();
+  paintCrew();
+})();
+</script>
+</body>
+</html>

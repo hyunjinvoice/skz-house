@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>숨은 스키주 찾기</title>
+<style>
+:root{
+  --font-display:"Jua",system-ui,sans-serif;
+  --font-body:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-hand:"Gaegu","Nanum Pen Script",cursive;
+  --font-mono:"Barlow Condensed",ui-monospace,monospace;
+  --paper:#fbf3e4;
+  --paper2:#fffaf0;
+  --ink:#3a2a1e;
+  --muted:#9b8571;
+  --line:#e6d2b8;
+  --accent:#e2703a;
+  --leaf:#6f9d5b;
+  --sky:#8fc4dd;
+  --shadow:0 14px 34px rgba(90,60,30,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#1c1510;
+    --paper2:#261c15;
+    --ink:#f6ead9;
+    --muted:#a9907a;
+    --line:#3c2d22;
+    --accent:#ef8154;
+    --shadow:0 16px 38px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font-body);color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(rgba(210,170,120,.22) 1px, transparent 1px),
+    radial-gradient(80% 50% at 50% -10%, rgba(226,112,58,.10), transparent 70%);
+  background-size:14px 14px, 100% 100%;
+  min-height:100svh;
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:0 14px}
+.made{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--muted);text-align:center;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
+
+/* ---------- select ---------- */
+.select{flex:1;display:flex;flex-direction:column;padding-top:calc(16px + env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{
+  width:52px;height:52px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(150deg,#ffe1c4,#f6b48c 55%,#efc9a2);
+  box-shadow:0 10px 22px rgba(190,120,70,.3), inset 0 1px 0 #fff;
+}
+.brandmark svg{width:30px;height:30px}
+.brand h1{font-family:var(--font-display);font-size:25px;line-height:1.1;margin:0;letter-spacing:-.6px}
+.brand p{margin:3px 0 0;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.3em;color:var(--muted)}
+.intro{margin:13px 0 12px;font-size:13px;line-height:1.6;color:var(--muted)}
+.intro b{color:var(--accent)}
+.stages{display:grid;gap:11px}
+.stage{
+  display:grid;grid-template-columns:104px 1fr;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;
+  border-radius:20px;background:var(--paper2);border:1px solid var(--line);box-shadow:var(--shadow);
+  transition:transform .15s ease;
+}
+.stage:active{transform:scale(.985)}
+.stage .thumb{position:relative;overflow:hidden;background:#eee}
+.stage .thumb svg{display:block;width:100%;height:100%}
+.stage .body{padding:12px 13px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.stage .body .no{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;color:var(--muted)}
+.stage .body b{font-family:var(--font-display);font-size:17px;letter-spacing:-.3px;line-height:1.15}
+.stage .body .desc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .body .best{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink);margin-top:3px}
+.stage .body .best.none{color:var(--muted)}
+.stage .body .best b{font-family:var(--font-mono);font-size:14px;color:var(--accent)}
+.lineup{margin-top:14px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:9px 6px;border-radius:16px;background:rgba(255,250,240,.6);border:1px solid var(--line)}
+.lineup .it{text-align:center;min-width:0}
+.lineup .it img{width:100%;max-width:32px;height:27px;object-fit:contain;display:block;margin:0 auto}
+.lineup .it span{display:block;font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lineup .tag{grid-column:1/-1;font-family:var(--font-mono);font-size:9px;letter-spacing:.24em;color:var(--muted);text-align:center;padding-bottom:2px;opacity:.8}
+.howto{margin-top:15px;padding:12px 14px;border-radius:16px;border:1px dashed var(--line);display:grid;gap:7px;background:rgba(255,250,240,.5)}
+.howto .row{display:flex;gap:9px;align-items:center;font-size:12px;color:var(--muted)}
+.howto .row b{color:var(--ink);font-size:13px}
+.chip-i{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:rgba(226,112,58,.14);color:var(--accent);flex:0 0 auto;font-family:var(--font-mono);font-weight:700}
+.select .made{margin-top:auto}
+
+/* ---------- play ---------- */
+.play{flex:1;display:flex;flex-direction:column;min-height:0;height:100svh;margin:0 -14px;padding:env(safe-area-inset-top) 10px 0}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 4px 6px}
+.ghost{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.stage-name{flex:1;min-width:0}
+.stage-name b{display:block;font-family:var(--font-display);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-name span{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:1px}
+.timebox{display:flex;align-items:baseline;gap:2px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:4px 9px 3px;min-width:64px;justify-content:center}
+.timebox b{font-family:var(--font-mono);font-size:20px;letter-spacing:.02em;line-height:1}
+.timebox span{font-size:10px;color:var(--muted)}
+.timebox.low{border-color:var(--accent);background:rgba(226,112,58,.12)}
+.timebox.low b{color:var(--accent)}
+.hintbtn{position:relative;display:flex;align-items:center;gap:3px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);font-family:var(--font-display);font-size:12px;flex:0 0 auto}
+.hintbtn i{font-family:var(--font-mono);font-style:normal;font-size:11px;color:var(--accent)}
+.hintbtn:disabled{opacity:.45}
+.timerbar{height:5px;border-radius:99px;background:rgba(155,133,113,.2);margin:0 4px 8px;overflow:hidden}
+.timerbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#6f9d5b,#d9b44a 60%,#e2703a);transition:width .12s linear}
+
+.framewrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:2px 0 4px}
+.frame{
+  position:relative;width:100%;max-width:calc((100svh - 200px) * 0.6957);
+  background:var(--paper2);border-radius:14px;padding:5px;
+  box-shadow:var(--shadow), inset 0 0 0 1px var(--line);
+}
+.frame .mat{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#f4ead9}
+@media (prefers-color-scheme: dark){.frame .mat{background:#2a2018}}
+#scene{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+#scene .cz{cursor:pointer}
+#scene .cz image{filter:drop-shadow(0 2px 3px rgba(70,45,20,.28))}
+#scene .cz.found{animation:czpop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes czpop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.shake{animation:shake .34s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-.4deg)}45%{transform:translateX(6px) rotate(.4deg)}70%{transform:translateX(-4px)}}
+.pulse{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.9;transform:scale(1.12)}}
+.floaty{position:absolute;font-family:var(--font-display);pointer-events:none;transform:translate(-50%,-50%);animation:floaty .9s ease-out forwards;font-size:15px;white-space:nowrap;z-index:3}
+@keyframes floaty{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}20%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+
+.tipline{text-align:center;font-size:11px;color:var(--muted);font-family:var(--font-hand);letter-spacing:.02em}
+.tipline b{color:var(--accent);font-family:var(--font-mono);font-size:13px}
+.shelf{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:8px 2px calc(6px + env(safe-area-inset-bottom))}
+.shelf .slot{position:relative;display:grid;place-items:center;gap:1px;opacity:.45;transition:opacity .3s}
+.shelf .slot img{width:100%;max-width:34px;height:26px;object-fit:contain;filter:brightness(.15) saturate(0);transition:filter .4s}
+.shelf .slot.on{opacity:1}
+.shelf .slot.on img{filter:none}
+.shelf .slot span{font-size:8px;color:var(--muted);white-space:nowrap;transform:scale(.95)}
+.shelf .slot.on span{color:var(--ink);font-family:var(--font-display);font-size:9px}
+.shelf .slot i{position:absolute;top:-1px;right:2px;font-size:8px;color:#6f9d5b;font-style:normal;opacity:0;transition:opacity .3s}
+.shelf .slot.on i{opacity:1}
+
+/* ---------- overlay ---------- */
+.overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  background:rgba(40,26,14,.55);backdrop-filter:blur(6px)}
+.ocard{
+  width:100%;max-width:350px;border-radius:24px;padding:20px 18px 12px;text-align:center;position:relative;overflow:hidden;
+  background:var(--paper2);border:1px solid var(--line);box-shadow:0 26px 60px rgba(60,35,15,.35)
+}
+.ocard .kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.28em;color:var(--muted)}
+.ocard h2{font-family:var(--font-display);font-size:24px;margin:6px 0 2px;letter-spacing:-.5px}
+.ocard .time{font-family:var(--font-mono);font-size:44px;line-height:1.1;margin:8px 0 0;color:var(--accent)}
+.ocard .time small{font-size:16px;color:var(--muted);margin-left:2px}
+.ocard .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.ocard .faces{display:flex;justify-content:center;gap:2px;margin:10px 0 2px;flex-wrap:wrap}
+.ocard .faces img{width:34px;height:34px;object-fit:contain}
+.ocard .bestline{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;margin-top:8px;color:var(--muted)}
+.ocard .bestline.new{color:var(--accent);font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;font-family:var(--font-display);font-size:15px;
+  background:linear-gradient(180deg,#f09066,#e2703a);color:#fff8f0;box-shadow:0 8px 18px rgba(200,100,50,.3)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.ocard .made{padding:8px 0 0}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section class="select" id="scrSelect">
+    <header class="brand">
+      <div class="brandmark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="14" cy="14" r="8.4" fill="none" stroke="#8a5a3a" stroke-width="3"/>
+          <path d="M20.4 20.4 L27 27" stroke="#8a5a3a" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="11" cy="12" r="1.5" fill="#8a5a3a"/><circle cx="16.6" cy="11" r="1.2" fill="#8a5a3a"/>
+        </svg>
+      </div>
+      <div>
+        <h1>숨은 스키주 찾기</h1>
+        <p>SKZOO HIDE &amp; SEEK</p>
+      </div>
+    </header>
+    <div class="intro">아기자기한 그림 속에 <b>꼭꼭 숨은 스키주 8마리</b>를 60초 안에 모두 찾아보세요. 틀리면 <b>-2초</b>, 힌트는 <b>2번</b>!</div>
+    <div class="stages" id="stageList"></div>
+    <div class="howto">
+      <div class="row"><span class="chip-i">1</span><span>고개·귀·꼬리를 내밀고 숨어 있어요</span></div>
+      <div class="row"><span class="chip-i">2</span><span>모두 찾으면 <b>클리어 타임</b>이 기록에 남아요</span></div>
+    </div>
+    <div class="lineup" id="lineup"></div>
+    <footer class="made">made by hyunjinvoice</footer>
+  </section>
+
+  <section class="play" id="scrPlay" hidden>
+    <header class="bar">
+      <button class="ghost" id="btnBack" aria-label="그만하기">←</button>
+      <div class="stage-name"><b id="hName">스키즈 하우스 거실</b><span id="hTag">LIVING ROOM</span></div>
+      <div class="timebox" id="timebox"><b id="hTime">60</b><span>초</span></div>
+      <button class="hintbtn" id="btnHint">힌트 <i id="hintN">2</i></button>
+    </header>
+    <div class="timerbar"><i id="timeFill"></i></div>
+    <div class="framewrap" id="framewrap">
+      <div class="frame">
+        <div class="mat" id="mat">
+          <svg id="scene" viewBox="0 0 800 1150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숨은 그림"></svg>
+        </div>
+      </div>
+      <div class="shelf" id="shelf"></div>
+      <div class="tipline" id="tipline">틀린 곳을 누르면 -2초 · 남은 스키주 <b id="leftN">8</b>마리</div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="ov" hidden><div class="ocard" id="ocard"></div></div>
+
+<script>
+(function(){
+  var CH=[["울프찬","wolfchan"],["리빗","leebit"],["돼끼","dwaekki"],["지니렛","jiniret"],["한쿼카","hanquokka"],["뽁아리","bbokari"],["퍼핌","puppym"],["폭시니","foxiny"]];
+  var host=document.getElementById("lineup"); if(!host) return;
+  var html='<div class="tag">SKZOO LINEUP</div>';
+  CH.forEach(function(c){ html+='<div class="it"><img src="img/'+c[1]+'_head.png" alt=""><span>'+c[0]+'</span></div>'; });
+  host.innerHTML=html;
+})();
+</script>
+<script src="game.js"></script>
+</body>
+</html>
+
+<!-- build 2026-12-13b -->

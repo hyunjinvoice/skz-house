@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생일 숫자 멈추기</title>
+<style>
+  :root{
+    --paper:#FFF4E4;
+    --paper-2:#FFEAD2;
+    --ink:#2A2438;
+    --ink-soft:#8A7E92;
+    --navy:#151826;
+    --navy-2:#0D0F18;
+    --cream:#FFF6E4;
+    --orange:#FF6B4A;
+    --gold:#FFD166;
+    --mint:#63D9BE;
+    --blue:#7FC4EE;
+    --pink:#FF8FB2;
+    --line:#EAD8BF;
+    --mono:"JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #FFE3C4 0%, rgba(255,227,196,0) 60%),
+      radial-gradient(90% 50% at 0% 100%, #DDF6EE 0%, rgba(221,246,238,0) 55%),
+      var(--paper);
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+  }
+  .wrap{
+    height:100dvh;
+    max-width:520px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:max(10px, env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- head ---------- */
+  .head{position:relative;}
+  .kicker{
+    margin:0;
+    font-family:var(--mono);
+    font-size:8.5px;
+    letter-spacing:.26em;
+    color:#B79C77;
+  }
+  .head h1{
+    margin:2px 0 0;
+    font-family:Jua, sans-serif;
+    font-weight:400;
+    font-size:clamp(22px, 6.4vw, 27px);
+    line-height:1.1;
+    color:#3A2C4A;
+    letter-spacing:-.01em;
+  }
+  .head .sub{
+    margin:3px 0 0;
+    font-size:11px;
+    color:#9A8A75;
+  }
+  .snd{
+    position:absolute; top:0; right:0;
+    width:30px;height:30px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    background:rgba(255,255,255,.7);
+    color:#C0A98A;
+    font-size:13px;
+    cursor:pointer;
+    padding:0;
+  }
+  .snd.on{color:var(--orange);}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:6px;
+    padding:2px 1px 4px;
+  }
+  .tab{
+    flex:0 0 auto;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1px;
+    padding:6px 4px 5px;
+    border-radius:14px;
+    border:1.5px solid var(--line);
+    background:rgba(255,255,255,.72);
+    cursor:pointer;
+    transition:transform .12s, background .15s, border-color .15s;
+    position:relative;
+    font-family:inherit;
+  }
+  .tab .av{
+    width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;overflow:hidden;
+    background:rgba(255,255,255,.75);
+    margin-bottom:1px;
+  }
+  .tab .av img{width:100%;height:100%;object-fit:contain;display:block}
+  .tab em{
+    font-style:normal;
+    font-family:Jua, sans-serif;
+    font-size:13px;
+    line-height:1.1;
+    color:#4B3B5C;
+    white-space:nowrap;
+  }
+  .tab.on .av{background:rgba(255,246,228,.16);}
+  .tab b{
+    font-family:var(--mono);
+    font-size:9.5px;
+    font-weight:500;
+    letter-spacing:.04em;
+    color:#A3958A;
+  }
+  .tab.on{
+    background:var(--navy);
+    border-color:var(--navy);
+    box-shadow:0 4px 0 #070810;
+  }
+  .tab.on em{color:var(--cream);}
+  .tab.on b{color:var(--gold);}
+  .tab .star{
+    position:absolute; top:-5px; right:-3px;
+    font-size:10px;
+    color:var(--gold);
+    display:none;
+  }
+  .tab.done .star{display:block;}
+  .tab:active{transform:translateY(1px);}
+
+  /* ---------- main ---------- */
+  .main{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px;}
+  .watch{
+    position:relative;
+    flex:1 1 auto;
+    justify-content:flex-start;
+    background:linear-gradient(180deg,#232838 0%, #141727 58%, #0F121D 100%);
+    border-radius:28px;
+    padding:20px 16px 18px;
+    box-shadow:0 16px 34px -20px rgba(21,24,38,.9), inset 0 1px 0 rgba(255,255,255,.14);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+  .watch::before{
+    content:"";
+    position:absolute; inset:6px;
+    border-radius:22px;
+    border:1px solid rgba(255,246,228,.07);
+    pointer-events:none;
+  }
+  .screw{
+    position:absolute; width:6px;height:6px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #6C7390, #2A2F42 70%);
+    box-shadow:inset 0 0 2px rgba(0,0,0,.8);
+  }
+  .screw.tl{left:11px;top:11px;} .screw.tr{right:11px;top:11px;}
+  .screw.bl{left:11px;bottom:11px;} .screw.br{right:11px;bottom:11px;}
+
+  .crown-row{
+    display:flex; align-items:center; gap:16px;
+    margin-top:2px;
+    margin-bottom:2px;
+  }
+  .crown-row i{
+    display:block; width:16px;height:9px;border-radius:5px;
+    background:linear-gradient(180deg,#565E7C,#2C3247);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .crown-row i.tall{width:11px;height:13px;border-radius:4px;}
+
+  .face{
+    position:relative;
+    width:min(296px, 72vw, 44vh);
+    aspect-ratio:1;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+  }
+  .dial{position:absolute; inset:0; width:100%; height:100%;}
+  .digits{
+    position:relative;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(34px, 11.4vw, 46px);
+    letter-spacing:.02em;
+    line-height:1;
+    color:var(--cream);
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 0 22px rgba(255,180,110,.35), 0 0 3px rgba(255,240,200,.7);
+    display:flex;
+    align-items:baseline;
+  }
+  .digits .ghost{
+    position:absolute; inset:0;
+    color:rgba(255,246,228,.055);
+    z-index:-1;
+  }
+  .digits.run{color:#FFEFC0;}
+  .unit{
+    font-family:Jua, sans-serif;
+    font-size:11px;
+    color:rgba(255,246,228,.45);
+    margin-left:4px;
+    align-self:flex-end;
+    padding-bottom:5px;
+  }
+
+  .target{
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,246,228,.08);
+    border:1px dashed rgba(255,209,102,.45);
+    border-radius:999px;
+    padding:4px 12px 5px;
+    margin-top:-2px;
+  }
+  .target span{
+    font-family:var(--mono);
+    font-size:8px; letter-spacing:.2em;
+    color:rgba(255,246,228,.5);
+  }
+  .target em{
+    font-style:normal;
+    font-family:Jua, sans-serif;
+    font-size:12px;
+    color:var(--cream);
+    padding-right:8px;
+    margin-right:1px;
+    border-right:1px solid rgba(255,246,228,.2);
+  }
+  .target b{
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--gold);
+    letter-spacing:.06em;
+  }
+
+  .readout{
+    display:flex; align-items:center; gap:8px;
+    min-height:30px;
+  }
+  .verdict{
+    font-family:Jua, sans-serif;
+    font-size:15px;
+    padding:3px 11px 2px;
+    border-radius:7px;
+    border:2px dashed currentColor;
+    transform:rotate(-3deg);
+    letter-spacing:.01em;
+    opacity:0;
+    transition:opacity .18s;
+    white-space:nowrap;
+  }
+  .verdict.show{opacity:1;}
+  .diff{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:rgba(255,246,228,.6);
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+
+  .ctrl{
+    width:100%;
+    max-width:280px;
+    border:none;
+    border-radius:18px;
+    padding:15px 0 16px;
+    font-family:Jua, sans-serif;
+    font-size:23px;
+    letter-spacing:.14em;
+    color:#fff;
+    background:linear-gradient(180deg,#FF8868,#F04E2E);
+    box-shadow:0 7px 0 #B32E16, 0 14px 26px -12px rgba(240,78,46,.8), inset 0 1px 0 rgba(255,255,255,.45);
+    cursor:pointer;
+    transition:transform .07s, box-shadow .07s, background .2s;
+    touch-action:manipulation;
+  }
+  .ctrl:active{transform:translateY(4px); box-shadow:0 3px 0 #B32E16, inset 0 1px 0 rgba(255,255,255,.35);}
+  .ctrl.stop{
+    background:linear-gradient(180deg,#FFD777,#F0A81E);
+    box-shadow:0 7px 0 #B77A0B, 0 14px 26px -12px rgba(240,168,30,.8), inset 0 1px 0 rgba(255,255,255,.5);
+    color:#4A2E00;
+  }
+  .ctrl.stop:active{box-shadow:0 3px 0 #B77A0B, inset 0 1px 0 rgba(255,255,255,.4);}
+
+  /* ---------- result card ---------- */
+  .result{
+    position:absolute; inset:8px; z-index:6;
+    border-radius:22px;
+    background:rgba(11,13,22,.74);
+    backdrop-filter:blur(3px);
+    display:grid; place-items:center;
+    padding:14px;
+    animation:rfade .22s ease both;
+  }
+  .result[hidden]{display:none}
+  @keyframes rfade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .rcard{
+    width:100%; max-width:270px;
+    background:linear-gradient(175deg,#242A3C 0%, #161A29 100%);
+    border:1.5px solid rgba(255,246,228,.22);
+    border-radius:20px;
+    padding:13px 13px 12px;
+    box-shadow:0 18px 34px -18px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.12);
+    position:relative;
+  }
+  .rpic .rnew{
+    position:absolute; top:5px; left:5px; z-index:3;
+    font-family:var(--mono); font-size:7px; letter-spacing:.16em;
+    color:#2A2438; background:var(--gold);
+    padding:2px 6px; border-radius:999px;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);
+  }
+  .rtop{display:flex; align-items:center; gap:10px}
+  .rpic{
+    position:relative;
+    width:96px;height:96px;flex:0 0 auto;border-radius:14px;
+    display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(circle at 50% 38%, rgba(255,246,228,.16), rgba(255,246,228,.04));
+    border:1px solid rgba(255,246,228,.14);
+  }
+  .rpic img{width:100%;height:100%;object-fit:contain}
+  .rtext{min-width:0;flex:1 1 auto}
+  .rgrade{
+    display:inline-block;
+    font-family:Jua,sans-serif; font-size:13px;
+    padding:2px 8px 1px; border-radius:6px;
+    border:2px dashed currentColor; transform:rotate(-3deg);
+    margin-bottom:4px;
+  }
+  .rname{font-family:Jua,sans-serif; font-size:17px; color:var(--cream); line-height:1.15; letter-spacing:-.01em}
+  .rname b{font-family:var(--mono); font-size:11px; color:var(--gold); margin-left:3px; font-weight:600}
+  .red{font-size:10px; color:rgba(255,246,228,.6); margin-top:2px; word-break:keep-all}
+  .rnum{font-family:var(--mono); font-size:15px; color:#FFE9AE; margin-top:5px; letter-spacing:.02em}
+  .rdif{font-family:var(--mono); font-size:9.5px; color:rgba(255,246,228,.55); margin-top:1px}
+  .rbtns{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:11px}
+  .rb{
+    border:1px solid rgba(255,246,228,.24);
+    background:rgba(255,246,228,.08);
+    color:var(--cream);
+    font-family:Jua,sans-serif; font-size:13.5px;
+    padding:8px 0 9px; border-radius:11px;
+    cursor:pointer;
+  }
+  .rb.primary{
+    background:linear-gradient(180deg,#FF8868,#F04E2E);
+    border-color:transparent; color:#fff;
+    box-shadow:0 3px 0 #B32E16;
+  }
+  .rb:active{transform:translateY(1px)}
+
+  .myrec{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    font-size:11.5px;
+    color:#B5A695;
+    margin-top:14px;
+  }
+  .myrec b{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#5A4B3C;
+    font-weight:600;
+  }
+  .myrec .sep{color:#6A6270;}
+  .foot{
+    margin-top:auto;
+    padding-top:12px;
+    font-family:var(--mono);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    color:rgba(255,246,228,.44);
+    text-align:center;
+  }
+
+  /* ---------- side ---------- */
+  .side{display:none;}
+
+  /* short screens (small phones, landscape) */
+  @media (max-height:660px) and (max-width:899px){
+    .wrap{gap:6px; padding-top:6px;}
+    .kicker{font-size:8px;}
+    .head h1{font-size:20px; margin-top:1px;}
+    .head .sub{display:none;}
+    .snd{width:26px; height:26px; font-size:11px;}
+    .tabs{gap:5px; padding-bottom:2px;}
+    .tab{padding:4px 4px 3px;}
+    .tab .av{display:none;}
+    .tab em{font-size:12px;}
+    .tab b{font-size:9px;}
+    .watch{padding:12px 12px 10px; gap:5px; border-radius:24px;}
+    .crown-row{display:none;}
+    .target{padding:2px 10px 3px;}
+    .readout{min-height:26px;}
+    .verdict{font-size:13px; padding:2px 8px 1px;}
+    .diff{font-size:10.5px;}
+    .ctrl{padding:10px 0 11px; font-size:19px; border-radius:15px;}
+    .myrec{margin-top:6px; font-size:10.5px;}
+    .foot{display:none;}
+  }
+
+  @media (min-width:900px){
+    .wrap{max-width:940px; padding-top:24px; padding-bottom:24px; gap:14px;}
+    .main{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 320px;
+      gap:28px;
+      align-items:stretch;
+    }
+    .watch{justify-content:center; padding:22px 24px 24px;}
+    .face{width:min(320px, 34vw);}
+    .head h1{font-size:30px;}
+    .tabs{grid-template-columns:repeat(8, minmax(0,1fr));}
+    .side{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      background:rgba(255,255,255,.66);
+      border:1.5px solid var(--line);
+      border-radius:24px;
+      padding:18px 18px 16px;
+      align-self:center;
+      max-height:100%;
+      overflow:auto;
+    }
+    .side h2{
+      margin:0 0 4px;
+      font-family:Jua, sans-serif;
+      font-weight:400;
+      font-size:14px;
+      color:#7B6A56;
+      letter-spacing:.04em;
+    }
+    .side ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+    .side li{
+      display:grid;
+      grid-template-columns:1fr auto auto;
+      align-items:center;
+      gap:8px;
+      padding:6px 6px 6px 8px;
+      border-radius:10px;
+      font-size:12px;
+    }
+    .side li.on{background:rgba(255,107,74,.1);}
+    .side li .nm{font-family:Jua, sans-serif; font-size:13px; color:#4B3B5C;}
+    .side li .dt{font-family:var(--mono); font-size:9.5px; color:#B0A08F;}
+    .side li .bs{font-family:var(--mono); font-size:11px; color:#5A4B3C;}
+    .side li .tr{font-family:var(--mono); font-size:9.5px; color:#B0A08F; min-width:34px; text-align:right;}
+    .side .legend{
+      margin-top:4px;
+      font-size:10.5px;
+      line-height:1.6;
+      color:#9A8A75;
+      border-top:1px dashed var(--line);
+      padding-top:8px;
+    }
+    .myrec{display:none;}
+    .foot{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <p class="kicker">SKZ BIRTHDAY STOPWATCH</p>
+    <h1>생일 숫자 멈추기</h1>
+    <p class="sub">START를 누르고 생일 숫자에 맞춰 STOP!</p>
+    <button class="snd on" id="snd" aria-label="소리">♪</button>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main class="main">
+    <section class="watch">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="crown-row"><i></i><i class="tall"></i><i></i></div>
+
+      <div class="face">
+        <svg class="dial" id="dial" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="digits" id="digits"><span class="ghost">88.88</span><span id="val">00.00</span><span class="unit">초</span></div>
+      </div>
+
+      <div class="target"><em id="tName">현진</em><span>TARGET</span><b id="target">03.20</b></div>
+
+      <div class="readout">
+        <span class="verdict" id="verdict">PERFECT!</span>
+        <span class="diff" id="diff">START를 눌러 시작</span>
+      </div>
+
+      <button class="ctrl" id="btn">START</button>
+      <div class="myrec">
+        <span>이 멤버 최고 <b id="myBest">—</b></span>
+        <span class="sep">·</span>
+        <span>도전 <b id="myTries">0번</b></span>
+      </div>
+      <p class="foot">PERFECT ±0.03초 · GREAT ±0.12초 · GOOD ±0.30초</p>
+
+      <div class="result" id="result" hidden>
+        <div class="rcard">
+          <div class="rtop">
+            <div class="rpic">
+              <span class="rnew" id="rNew" hidden>NEW BEST</span>
+              <img id="rImg" alt="">
+            </div>
+            <div class="rtext">
+              <span class="rgrade" id="rGrade">PERFECT!</span>
+              <div class="rname" id="rName">현진 <b>03.20</b></div>
+              <div class="red" id="rEd">지니렛 · 꼬마 화가</div>
+              <div class="rnum" id="rNum">03.20초</div>
+              <div class="rdif" id="rDif">오차 0.00</div>
+            </div>
+          </div>
+          <div class="rbtns">
+            <button class="rb primary" id="rAgain" type="button">한 번 더</button>
+            <button class="rb" id="rClose" type="button">닫기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h2>멤버별 기록</h2>
+      <ul id="board"></ul>
+      <p class="legend">PERFECT ±0.03초 · GREAT ±0.12초 · GOOD ±0.30초<br>그 밖에는 RETRY. 멤버를 바꿔도 기록은 따로 쌓여요.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const MEMBERS = [
+    {id:'jeongin', name:'정인', date:'02.08', target:2.08, color:'#FFB4A2', zoo:'폭시니', ed:'찜질방',       img:'img/jeongin.png'},
+    {id:'hyunjin', name:'현진', date:'03.20', target:3.20, color:'#FFD166', zoo:'지니렛', ed:'꼬마 화가',   img:'img/hyunjin.png'},
+    {id:'changbin',name:'창빈', date:'08.11', target:8.11, color:'#FF8FB2', zoo:'돼끼',   ed:'농부',       img:'img/changbin.png'},
+    {id:'han',     name:'한',   date:'09.14', target:9.14, color:'#A6C96A', zoo:'한쿼카', ed:'김장',       img:'img/han.png'},
+    {id:'felix',   name:'용복', date:'09.15', target:9.15, color:'#63D9BE', zoo:'뽁아리', ed:'핫초코 스파', img:'img/felix.png'},
+    {id:'seungmin',name:'승민', date:'09.22', target:9.22, color:'#7FC4EE', zoo:'퍼핌',   ed:'파스텔 구름', img:'img/seungmin.png'},
+    {id:'bangchan',name:'방찬', date:'10.03', target:10.03, color:'#C194E4', zoo:'울프찬', ed:'소방관',     img:'img/bangchan.png'},
+    {id:'leeknow', name:'리노', date:'10.25', target:10.25, color:'#FFA96B', zoo:'리빗',   ed:'소리꾼 한복', img:'img/leeknow.png'}
+  ];
+
+  const GRADES = [
+    {name:'PERFECT!', max:0.03, color:'#63D9BE'},
+    {name:'GREAT',    max:0.12, color:'#FFD166'},
+    {name:'GOOD',     max:0.30, color:'#7FC4EE'},
+    {name:'RETRY',    max:99,   color:'#FF8FB2'}
+  ];
+
+  const tabsEl = document.getElementById('tabs');
+  const boardEl = document.getElementById('board');
+  const dialEl = document.getElementById('dial');
+  const valEl = document.getElementById('val');
+  const digitsEl = document.getElementById('digits');
+  const targetEl = document.getElementById('target');
+  const tNameEl = document.getElementById('tName');
+  const verdictEl = document.getElementById('verdict');
+  const diffEl = document.getElementById('diff');
+  const btn = document.getElementById('btn');
+  const myBestEl = document.getElementById('myBest');
+  const myTriesEl = document.getElementById('myTries');
+  const sndBtn = document.getElementById('snd');
+  const resultEl = document.getElementById('result');
+  const rImg = document.getElementById('rImg');
+  const rGrade = document.getElementById('rGrade');
+  const rName = document.getElementById('rName');
+  const rEd = document.getElementById('rEd');
+  const rNum = document.getElementById('rNum');
+  const rDif = document.getElementById('rDif');
+  const rNew = document.getElementById('rNew');
+
+  let idx = 0;
+  try{
+    const saved = parseInt(sessionStorage.getItem('bday_member') || '', 10);
+    if(saved >= 0 && saved < MEMBERS.length) idx = saved;
+  }catch(e){}
+  let running = false;
+  let startT = 0;
+  let elapsed = 0;
+  let rafId = 0;
+  let stopped = false;
+
+  /* ---------- storage ---------- */
+  function keyBest(m){ return 'bday_best_' + m.id; }
+  function keyTries(m){ return 'bday_tries_' + m.id; }
+  function keyPerfect(m){ return 'bday_perfect_' + m.id; }
+  function readNum(k){
+    try{
+      const v = parseFloat(localStorage.getItem(k) || '');
+      return isFinite(v) ? v : null;
+    }catch(e){ return null; }
+  }
+  function readStr(k){
+    try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; }
+  }
+  function write(k, v){
+    try{ localStorage.setItem(k, String(v)); }catch(e){}
+  }
+
+  /* ---------- sound ---------- */
+  let actx = null;
+  let muted = false;
+  try{ muted = sessionStorage.getItem('bday_mute') === '1'; }catch(e){}
+  function paintSnd(){
+    sndBtn.classList.toggle('on', !muted);
+    sndBtn.textContent = muted ? '×' : '♪';
+  }
+  function blip(freq, dur, type, vol, delay){
+    if(muted) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    try{
+      if(!actx) actx = new AC();
+      if(actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.03, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.07));
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + (dur || 0.07) + 0.03);
+    }catch(e){}
+  }
+  sndBtn.addEventListener('click', function(){
+    muted = !muted;
+    try{ sessionStorage.setItem('bday_mute', muted ? '1' : '0'); }catch(e){}
+    paintSnd();
+    if(!muted) blip(700, .06, 'square', .03);
+  });
+  paintSnd();
+
+  /* ---------- dial ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  function mk(tag, attrs){
+    const el = document.createElementNS(NS, tag);
+    for(const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  const dial = {arc:null, needle:null, mark:null};
+  (function buildDial(){
+    dialEl.appendChild(mk('circle', {cx:100, cy:100, r:97, fill:'#0A0C14'}));
+    dialEl.appendChild(mk('circle', {cx:100, cy:100, r:93, fill:'none', stroke:'#2C3247', 'stroke-width':1}));
+
+    for(let i = 0; i < 60; i++){
+      const major = i % 5 === 0;
+      const a = (i / 60) * Math.PI * 2;
+      const r1 = major ? 74 : 80;
+      const r2 = 86;
+      const x1 = 100 + Math.sin(a) * r1, y1 = 100 - Math.cos(a) * r1;
+      const x2 = 100 + Math.sin(a) * r2, y2 = 100 - Math.cos(a) * r2;
+      dialEl.appendChild(mk('line', {
+        x1:x1.toFixed(2), y1:y1.toFixed(2), x2:x2.toFixed(2), y2:y2.toFixed(2),
+        stroke: major ? 'rgba(255,246,228,.55)' : 'rgba(255,246,228,.2)',
+        'stroke-width': major ? 1.6 : 1,
+        'stroke-linecap':'round'
+      }));
+    }
+
+    // faint full track of the 240° target zone
+    const track = mk('circle', {
+      cx:100, cy:100, r:66, fill:'none', stroke:'rgba(255,246,228,.09)',
+      'stroke-width':3, 'stroke-dasharray':(2*Math.PI*66*240/360).toFixed(2) + ' 999',
+      transform:'rotate(-90 100 100)', 'stroke-linecap':'round'
+    });
+    dialEl.appendChild(track);
+
+    dial.arc = mk('circle', {
+      cx:100, cy:100, r:66, fill:'none', stroke:'#FF6B4A',
+      'stroke-width':3, 'stroke-dasharray':'0 999', 'stroke-linecap':'round',
+      transform:'rotate(-90 100 100)'
+    });
+    dialEl.appendChild(dial.arc);
+
+    dial.mark = mk('g', {transform:'rotate(150 100 100)'});
+    dial.mark.appendChild(mk('line', {x1:100,y1:12,x2:100,y2:22,stroke:'#FFD166','stroke-width':2.4,'stroke-linecap':'round'}));
+    dialEl.appendChild(dial.mark);
+
+    dial.needle = mk('g', {transform:'rotate(0 100 100)'});
+    dial.needle.appendChild(mk('line', {x1:100,y1:100,x2:100,y2:52,stroke:'#FFF3D6','stroke-width':2,'stroke-linecap':'round',opacity:.85}));
+    dial.needle.appendChild(mk('circle', {cx:100, cy:100, r:3.4, fill:'#FFF3D6'}));
+    dialEl.appendChild(dial.needle);
+  })();
+
+  const ARC_LEN = 2 * Math.PI * 66 * 240 / 360;
+
+  function paintDial(v){
+    const t = MEMBERS[idx].target;
+    const f = Math.max(0, Math.min(1.5, v / t));
+    const ang = f * 240;
+    dial.mark.setAttribute('transform', 'rotate(' + 240 + ' 100 100)');
+    dial.needle.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 100 100)');
+    const len = Math.min(1, v / t) * ARC_LEN;
+    dial.arc.setAttribute('stroke-dasharray', len.toFixed(1) + ' 999');
+    const g = GRADES.find(function(gr){ return Math.abs(v - t) <= gr.max; });
+    dial.arc.setAttribute('stroke', g ? g.color : '#FF6B4A');
+  }
+
+  /* ---------- format ---------- */
+  function fmt(v){
+    if(v < 0) v = 0;
+    let s = Math.floor(v);
+    let cs = Math.floor((v - s) * 100 + 1e-6);
+    if(cs > 99) cs = 99;
+    if(s > 99) s = 99;
+    return String(s).padStart(2, '0') + '.' + String(cs).padStart(2, '0');
+  }
+  function fmtDiff(d){
+    const a = Math.abs(d);
+    return (d >= 0 ? '+' : '−') + a.toFixed(2);
+  }
+
+  /* ---------- render ---------- */
+  function paintMember(){
+    const m = MEMBERS[idx];
+    try{ sessionStorage.setItem('bday_member', String(idx)); }catch(e){}
+    targetEl.textContent = m.date;
+    tNameEl.textContent = m.name;
+    tabsEl.querySelectorAll('.tab').forEach(function(t, i){
+      t.classList.toggle('on', i === idx);
+    });
+    boardEl.querySelectorAll('li').forEach(function(li, i){
+      li.classList.toggle('on', i === idx);
+    });
+    const b = readNum(keyBest(m));
+    myBestEl.textContent = b === null ? '—' : '±' + b.toFixed(2) + '초';
+    myTriesEl.textContent = (parseInt(readStr(keyTries(m)) || '0', 10) || 0) + '번';
+    paintBoard();
+    paintDial(stopped ? elapsed : 0);
+  }
+
+  function paintBoard(){
+    if(!boardEl.children.length) return;
+    MEMBERS.forEach(function(m, i){
+      const li = boardEl.children[i];
+      if(!li) return;
+      const b = readNum(keyBest(m));
+      li.querySelector('.bs').textContent = b === null ? '—' : '±' + b.toFixed(2);
+      const tr = parseInt(readStr(keyTries(m)) || '0', 10) || 0;
+      li.querySelector('.tr').textContent = tr ? tr + '회' : '—';
+      li.classList.toggle('on', i === idx);
+    });
+  }
+
+  function showResult(m, grade, elapsed, d, ad, isBest){
+    rImg.src = m.img;
+    rImg.alt = m.zoo + ' ' + m.ed;
+    rGrade.textContent = grade.name;
+    rGrade.style.color = grade.color;
+    rName.innerHTML = m.name + ' <b>' + m.date + '</b>';
+    rEd.textContent = m.zoo + ' · ' + m.ed;
+    rNum.textContent = fmt(elapsed) + '초';
+    rDif.textContent = (ad < 0.005 ? '±0.00초 · 정확히 맞췄어요!' : fmtDiff(d) + '초 ' + (d >= 0 ? '느림' : '빠름'));
+    rNew.hidden = !isBest;
+    resultEl.hidden = false;
+  }
+  function hideResult(){ resultEl.hidden = true; }
+  document.getElementById('rClose').addEventListener('click', hideResult);
+  document.getElementById('rAgain').addEventListener('click', function(){
+    hideResult();
+    reset();
+    start();
+  });
+
+  function reset(){
+    hideResult();
+    running = false;
+    stopped = false;
+    elapsed = 0;
+    cancelAnimationFrame(rafId);
+    valEl.textContent = '00.00';
+    digitsEl.classList.remove('run');
+    verdictEl.classList.remove('show');
+    diffEl.textContent = 'START를 눌러 시작';
+    btn.textContent = 'START';
+    btn.classList.remove('stop');
+    paintDial(0);
+  }
+
+  function tick(){
+    if(!running) return;
+    elapsed = (performance.now() - startT) / 1000;
+    if(elapsed >= 30){
+      elapsed = 30;
+      finish();
+      return;
+    }
+    valEl.textContent = fmt(elapsed);
+    paintDial(elapsed);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function start(){
+    const m = MEMBERS[idx];
+    if(actx && actx.state === 'suspended') actx.resume();
+    running = true;
+    stopped = false;
+    startT = performance.now();
+    elapsed = 0;
+    digitsEl.classList.add('run');
+    verdictEl.classList.remove('show');
+    diffEl.textContent = 'STOP을 눌러 ' + m.date + '에 맞춰요';
+    btn.textContent = 'STOP';
+    btn.classList.add('stop');
+    blip(880, .06, 'square', .03);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function finish(){
+    if(!running) return;
+    running = false;
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    const m = MEMBERS[idx];
+    elapsed = (performance.now() - startT) / 1000;
+
+    valEl.textContent = fmt(elapsed);
+    digitsEl.classList.remove('run');
+    paintDial(elapsed);
+
+    const d = elapsed - m.target;
+    const ad = Math.abs(d);
+    const grade = GRADES.find(function(g){ return ad <= g.max; }) || GRADES[GRADES.length - 1];
+
+    verdictEl.textContent = grade.name;
+    verdictEl.style.color = grade.color;
+    verdictEl.classList.add('show');
+    if(ad < 0.005){
+      diffEl.textContent = '±0.00초 · 정확히 맞췄어요!';
+    }else{
+      diffEl.textContent = fmtDiff(d) + '초 ' + (d >= 0 ? '느림' : '빠름') + ' · 오차 ' + ad.toFixed(2);
+    }
+
+    btn.textContent = 'RETRY';
+    btn.classList.remove('stop');
+
+    // records
+    const prevBest = readNum(keyBest(m));
+    const isBest = prevBest === null || ad < prevBest - 1e-9;
+    if(isBest) write(keyBest(m), ad.toFixed(3));
+    if(grade.name === 'PERFECT!') write(keyPerfect(m), '1');
+    const tries = (parseInt(readStr(keyTries(m)) || '0', 10) || 0) + 1;
+    write(keyTries(m), tries);
+
+    myBestEl.textContent = '±' + (isBest ? ad : (prevBest === null ? ad : prevBest)).toFixed(2) + '초' + (isBest ? ' NEW' : '');
+    myTriesEl.textContent = tries + '번';
+    paintBoard();
+    paintTabs();
+    showResult(m, grade, elapsed, d, ad, isBest);
+
+    if(grade.name === 'PERFECT!'){
+      blip(784, .09, 'triangle', .045);
+      blip(988, .09, 'triangle', .04, .09);
+      blip(1319, .16, 'triangle', .04, .18);
+    }else if(grade.name === 'GREAT'){
+      blip(660, .08, 'triangle', .04); blip(880, .12, 'triangle', .035, .08);
+    }else if(grade.name === 'GOOD'){
+      blip(560, .1, 'triangle', .035);
+    }else{
+      blip(220, .18, 'sawtooth', .03);
+    }
+  }
+
+  /* ---------- build ui ---------- */
+  function paintTabs(){
+    MEMBERS.forEach(function(m, i){
+      const t = tabsEl.children[i];
+      if(!t) return;
+      t.classList.toggle('done', readStr(keyPerfect(m)) === '1');
+      t.classList.toggle('on', i === idx);
+    });
+  }
+
+  MEMBERS.forEach(function(m, i){
+    const b = document.createElement('button');
+    b.className = 'tab';
+    b.type = 'button';
+    b.setAttribute('data-i', i);
+    b.innerHTML = '<span class="av" style="background:' + m.color + '2e"><img src="' + m.img + '" alt="' + m.zoo + '" loading="lazy"></span>' +
+                  '<em>' + m.name + '</em><b>' + m.date + '</b><i class="star">★</i>';
+    b.addEventListener('click', function(){
+      if(i === idx) return;
+      idx = i;
+      reset();
+      paintMember();
+      blip(520 + i * 30, .05, 'sine', .025);
+    });
+    tabsEl.appendChild(b);
+
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="nm">' + m.name + ' <span class="dt">' + m.date + '</span></span>' +
+                   '<span class="bs">—</span><span class="tr">—</span>';
+    li.addEventListener('click', function(){ idx = i; reset(); paintMember(); });
+    boardEl.appendChild(li);
+  });
+
+  btn.addEventListener('click', function(){
+    if(running) finish();
+    else if(stopped) { reset(); start(); }
+    else start();
+  });
+
+  window.addEventListener('keydown', function(e){
+    if(e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); btn.click(); }
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+      const next = (idx + (e.key === 'ArrowRight' ? 1 : MEMBERS.length - 1)) % MEMBERS.length;
+      idx = next; reset(); paintMember();
+    }
+  });
+
+  paintMember();
+  paintTabs();
+  reset();
+  // debug hook for automated testing
+  window.__bday = {
+    member: function(){ return MEMBERS[idx].id; },
+    select: function(i){ idx = i; reset(); paintMember(); },
+    run: function(){ start(); },
+    stop: function(){ finish(); },
+    stopAt: function(t){ if(running){ startT = performance.now() - t * 1000; } finish(); },
+    elapsed: function(){ return elapsed; },
+    target: function(){ return MEMBERS[idx].target; },
+    state: function(){ return running ? 'running' : (stopped ? 'stopped' : 'idle'); },
+    storage: function(){
+      const out = {};
+      MEMBERS.forEach(function(m){
+        out[m.id] = {
+          best: localStorage.getItem('bday_best_' + m.id),
+          tries: localStorage.getItem('bday_tries_' + m.id)
+        };
+      });
+      return out;
+    }
+  };
+})();
+</script>
+</body>
+</html>
