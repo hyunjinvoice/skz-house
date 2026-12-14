@@ -644,6 +644,18 @@
     animation:ffade .16s ease both;
   }
   .fest-toast[hidden]{display:none;}
+  .share-box{
+    margin-top:10px;padding:9px 10px;border-radius:12px;text-align:left;
+    background:rgba(255,246,228,.07);border:1px dashed rgba(255,246,228,.28);
+    -webkit-user-select:text;user-select:text;
+  }
+  .share-box[hidden]{display:none;}
+  .share-box p{margin:0 0 4px;font-family:Jua,sans-serif;font-size:10.5px;color:rgba(255,246,228,.6);}
+  .share-box pre{
+    margin:0;white-space:pre-wrap;word-break:break-word;
+    font-family:var(--mono);font-size:9.5px;line-height:1.55;
+    color:#FFE9AE;-webkit-user-select:text;user-select:text;
+  }
 
   @media (max-height:660px){
     .fest-inner{max-width:320px;padding:14px 16px 10px;}
@@ -751,6 +763,10 @@
     <div class="fest-btns">
       <button class="rb primary" id="fShare" type="button">기록 공유</button>
       <button class="rb" id="fAgain" type="button">다시 도전</button>
+    </div>
+    <div class="share-box" id="fShareBox" hidden>
+      <p>아래 글을 길게 눌러 복사해요</p>
+      <pre id="fShareText"></pre>
     </div>
     <button class="fest-close" id="fClose" type="button">닫기</button>
     <p class="fest-foot">PICK! 0320 · SKZ HOUSE 온라인 생일카페</p>
@@ -1695,6 +1711,7 @@
     festImg.alt = m.zoo + ' ' + m.ed;
     document.getElementById('festZoo').textContent = m.zoo + ' · ' + m.ed;
     festBest.hidden = !isBest;
+    if(shareBox) shareBox.hidden = true;
     festEl.hidden = false;
     FX.start(grade.name === 'PERFECT!' ? 5600 : 4200);
     fanfare();
@@ -1705,11 +1722,14 @@
     if(festEl.hidden) return;
     festEl.hidden = true;
     fToast.hidden = true;
+    if(shareBox) shareBox.hidden = true;
     FX.stop();
   }
 
   function shareText(m, grade, ad){
     let root = location.origin + location.pathname.replace(/games\/bday-timer\/.*$/, '');
+    /* 미니앱 화면(pickle://)에서 복사해도 열리는 주소가 되도록 */
+    if(!/^https?:\/\//.test(root)) root = 'https://hyunjinvoice.github.io/skz-house/';
     return '⏱️ 생일 숫자 멈추기 · ' + m.name + '\n' +
            m.date + '초에 STOP — ' + grade.name + ' (오차 ±' + ad.toFixed(2) + '초)\n' +
            m.name + ' 생일카페 → ' + root + (m.room || '') + '/';
@@ -1717,12 +1737,12 @@
 
   function copyText(text, done){
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ legacyCopy(text, done); });
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
     }else{
-      legacyCopy(text, done);
+      done(legacyCopy(text));
     }
   }
-  function legacyCopy(text, done){
+  function legacyCopy(text){
     try{
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1730,10 +1750,17 @@
       ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      const ok = document.execCommand('copy');
       document.body.removeChild(ta);
-      done();
-    }catch(e){}
+      return !!ok;
+    }catch(e){ return false; }
+  }
+  /* 복사가 막힌 화면(앱)에서는 글을 그대로 보여 줘서 길게 눌러 복사하게 */
+  const shareBox = document.getElementById('fShareBox');
+  const shareTextEl = document.getElementById('fShareText');
+  function showShareBox(text){
+    shareTextEl.textContent = text;
+    shareBox.hidden = false;
   }
   let toastT = 0;
   function toast(msg){
@@ -1753,7 +1780,10 @@
       navigator.share({ title:'생일 숫자 멈추기 · ' + m.name, text:text }).catch(function(){});
       return;
     }
-    copyText(text, function(){ toast('기록을 복사했어요!'); });
+    copyText(text, function(ok){
+      if(ok){ toast('기록을 복사했어요!'); }
+      else{ showShareBox(text); }
+    });
   });
   document.getElementById('fAgain').addEventListener('click', function(){
     closeFest();
