@@ -291,7 +291,7 @@
   /* ───────── tuning ───────── */
   const W = 400, PW = 62, PH = 62;
   const G = 1560;          // 중력 (부드럽게)
-  const JUMP = 900;        // 기본 바운스
+  const JUMP = 950;        // 기본 바운스
   const SPRING = 1600;     // 무지개 발판
   const BOOSTV = 1130;     // 로켓 상승 속도
   const ACC = 2350, MAXV = 332, FRIC = 1850;
@@ -383,7 +383,7 @@
       const diff = clamp(altM / 1600, 0, 1);
 
       /* 발판 간격: 초반은 촘촘하게, 높아질수록 조금씩 벌어짐 (점프 높이 259 안쪽) */
-      const gap = lerp(60, 96, diff) + rnd(-4, 12);
+      const gap = lerp(58, 90, diff) + rnd(-4, 12);
 
       /* 발판 폭: 초반 넓게 */
       const roll = Math.random();
