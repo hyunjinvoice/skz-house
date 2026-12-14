@@ -52,6 +52,7 @@ var scene=$("#scene");
 var state="select", cur=null;
 var VB={x:0,y:0,w:800,h:1150};
 var ZOOM_W=430;
+var REDUCE=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 function read_(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -206,6 +207,7 @@ function startStage(st){
   };
   cur=G;
   resetView();
+  hideSpot();
   $("#scrSelect").hidden=true; $("#scrPlay").hidden=false; $("#ov").hidden=true;
   G.data=buildStage(st);
 
@@ -436,13 +438,36 @@ function burst(x,y,color,n){
 }
 
 /* ==================== 발견 ==================== */
+var spotTimer=0;
+function spotlight(h){
+  var box=$("#spot"), inner=$("#spotBox"), halo=$("#spotHalo");
+  if(!box||!inner) return;
+  var art=h.art||artKey(cur.stage.id,h.c);
+  $("#spotImg").src="img/"+art+".png";
+  $("#spotName").textContent="🎉 "+nm(h.c)+" 발견!";
+  $("#spotCount").textContent="도감 "+cur.found+" / 8";
+  box.hidden=false;
+  inner.classList.remove("run"); if(halo) halo.classList.remove("run");
+  void inner.offsetWidth;
+  if(!REDUCE){ inner.classList.add("run"); if(halo) halo.classList.add("run"); }
+  clearTimeout(spotTimer);
+  spotTimer=setTimeout(function(){ box.hidden=true; },920);
+}
+function hideSpot(){
+  clearTimeout(spotTimer);
+  var box=$("#spot"); if(box) box.hidden=true;
+}
+
 function found(h,ev){
   if(h.found) return;
   h.found=true; cur.found++;
   h.el.classList.add("found");
+  if(REDUCE){ h.el.style.display="none"; }
+  else setTimeout(function(){ h.el.style.display="none"; },640);
   var cy=h.y-h.h/2;
   burst(h.x,cy,"#e2703a",12);
   shelfMark(cur.data.hides);
+  spotlight(h);
   var left=8-cur.found;
   var ln=$("#leftN"); if(ln) ln.textContent=String(left);
 
@@ -459,17 +484,20 @@ function found(h,ev){
       $("#comboFill").style.width="100%";
       box.classList.add("on");
       box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
-      floatAt(h.x,cy-h.dh*0.4,"+"+(100+(cur.combo-1)*60),"#d98324");
+      floatAt(h.x,cy-h.h*0.4,"+"+(100+(cur.combo-1)*60),"#d98324");
     } else {
       box.classList.remove("on");
-      floatAt(h.x,cy-h.dh*0.4,"+"+100,"#d98324");
+      floatAt(h.x,cy-h.h*0.4,"+"+100,"#d98324");
     }
   } else {
-    floatAt(h.x,cy-h.dh*0.4,nm(h.c)+" 발견!","#6f9d5b");
+    floatAt(h.x,cy-h.h*0.4,nm(h.c)+" 발견!","#6f9d5b");
   }
   if(navigator.vibrate){ try{ navigator.vibrate([12,30,12]); }catch(e){} }
   if(cur.hintTimer) endHint();
-  if(cur.found>=8) setTimeout(clearStage,460);
+  if(cur.found>=8){
+    cur.finishLeft=remaining();
+    setTimeout(clearStage,1000);
+  }
 }
 
 /* ==================== 힌트 ==================== */
@@ -563,7 +591,9 @@ function clearStage(){
   cur.over=true; state="done";
   cancelAnimationFrame(cur.raf);
   endHint();
-  var used=cur.time-remaining();
+  hideSpot();
+  var left=(cur.finishLeft!=null)?cur.finishLeft:remaining();
+  var used=cur.time-left;
   if(used<0) used=cur.time;
   used=Math.round(used*10)/10;
   var best=readBest(cur.stage.id);
@@ -595,9 +625,11 @@ function clearStage(){
 
 function fail(){
   if(!cur||cur.over) return;
+  if(cur.found>=8){ clearStage(); return; }
   cur.over=true; state="done";
   cancelAnimationFrame(cur.raf);
   endHint();
+  hideSpot();
   var faces=cur.data.hides.map(function(h){
     return h.found?'<img src="img/'+h.art+'_head.png" alt="">'
                   :'<img src="img/'+h.art+'_head.png" alt="" style="opacity:.22;filter:grayscale(1)">';
@@ -624,6 +656,7 @@ function fail(){
 function quitToSelect(){
   if(cur){ cur.over=true; cancelAnimationFrame(cur.raf); }
   endHint();
+  hideSpot();
   cur=null; state="select"; drag=null;
   resetView();
   renderSelect();
