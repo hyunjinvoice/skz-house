@@ -182,10 +182,11 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
       </div>
       <button class="soundbtn" id="btnSound" aria-label="소리 켜기/끄기">🔊</button>
     </header>
-    <div class="intro">내려오는 스키주 8마리를 판정선에서 톡톡! PC는 <b>D F J K</b>, 모바일은 아래 4개 버튼을 엄지로 눌러요.</div>
+    <div class="intro">내려오는 노트를 판정선에서 톡톡! <b>맞힌 노트만큼 멜로디가 이어져요.</b> PC는 <b>D F J K</b>, 모바일은 아래 4개 버튼이나 <b>화면 아래쪽을 직접 터치</b>해도 돼요.</div>
     <div class="songs" id="songList"></div>
     <div class="howto">
       <div class="howto-row"><span class="keycap">D</span><span class="keycap">F</span><span class="keycap">J</span><span class="keycap">K</span><span class="howto-txt">PC 키보드 4레인</span></div>
+      <div class="howto-row"><span class="finger">🎹</span><span class="howto-txt">노트를 놓치면 그 음이 비어요 — 멜로디를 끝까지 이어 보기</span></div>
       <div class="howto-row"><span class="finger">👍</span><span class="howto-txt">콤보를 쌓으면 피버! 피버 중엔 점수 2배</span></div>
     </div>
     <div class="lineup" id="lineup"></div>
@@ -195,7 +196,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   <section class="screen play" id="scrPlay" hidden>
     <header class="playbar">
       <button class="ghost" id="btnExit" aria-label="그만하기">←</button>
-      <div class="nowplaying"><b id="npName">Slow Breeze</b><span id="npBpm">105 BPM</span></div>
+      <div class="nowplaying"><b id="npName">CASE 143</b><span id="npBpm">104 BPM</span></div>
       <button class="ghost" id="btnPause" aria-label="일시정지">❚❚</button>
     </header>
     <div class="hud">
@@ -222,7 +223,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   <div class="card">
     <div class="st">RESULT</div>
     <div class="grade" id="rGrade">S</div>
-    <div class="gsong" id="rSong">Slow Breeze</div>
+    <div class="gsong" id="rSong">CASE 143</div>
     <div class="bigscore" id="rScore">0</div>
     <div class="bestline" id="rBest">BEST 0</div>
     <div class="rows">
@@ -256,13 +257,60 @@ var CHARS=[
 ];
 var LANE=[0,1,2,3];
 var LANE_COL=["#38e8ff","#ff4d8d","#b9ff5c","#ffd166"];
+/*
+  각 곡의 멜로디 악보 데이터
+  ─ ph.A / ph.B / ph.C : 4마디(16분음표 64칸) 프레이즈. [시작칸, MIDI음, 길이칸]
+  ─ form : [프레이즈, 시작마디] 순서. 배경 반주는 0마디부터, 멜로디는 2마디 인트로 뒤 첫 음.
+  ─ 이 멜로디가 곧 채보가 되어, 노트를 맞히면 그 음정이 그대로 들린다.
+*/
 var SONGS=[
-  {id:"stage1", title:"Slow Breeze", sub:"느린 산들바람", bpm:105, bars:20, level:1, approach:1250, accent:"#38e8ff", seed:10517, set:"pj", ed:"파자마",
-   prog:[{r:48,ch:[0,4,7]},{r:43,ch:[0,4,7]},{r:45,ch:[0,3,7]},{r:41,ch:[0,4,7]}]},
-  {id:"stage2", title:"SKZ Groove", sub:"스키즈 그루브", bpm:125, bars:24, level:2, approach:1080, accent:"#ff4d8d", seed:12533, set:"vn", ed:"바이닐",
-   prog:[{r:45,ch:[0,3,7]},{r:41,ch:[0,4,7]},{r:48,ch:[0,4,7]},{r:43,ch:[0,4,7]}]},
-  {id:"stage3", title:"God's Beat", sub:"갓 비트", bpm:148, bars:28, level:3, approach:940, accent:"#ffd166", seed:14891, set:"rs", ed:"락스타",
-   prog:[{r:45,ch:[0,3,7]},{r:41,ch:[0,4,7]},{r:43,ch:[0,4,7]},{r:40,ch:[0,4,7]}]}
+  {id:"case143", title:"CASE 143", sub:"케이스 143 · 스키즈 대표 러브송", bpm:104, bars:34, level:1, approach:1300, accent:"#38e8ff", set:"pj", ed:"파자마",
+   prog:[{r:57,ch:[0,3,7]},{r:53,ch:[0,4,7]},{r:48,ch:[0,4,7]},{r:55,ch:[0,4,7]}],
+   ph:{
+     A:[[0,76,2],[4,74,2],[6,72,4],[12,76,2],[14,79,2],
+        [16,81,4],[22,79,2],[24,77,4],[28,74,2],[30,72,2],
+        [32,72,2],[34,74,2],[36,76,2],[38,79,4],[44,76,2],[46,72,2],
+        [48,74,2],[50,76,2],[52,79,6],[58,81,2],[60,79,2],[62,76,2]],
+     B:[[0,81,2],[2,79,2],[4,76,2],[6,79,2],[8,81,4],[14,84,2],
+        [16,81,2],[18,79,2],[20,77,2],[22,74,4],[28,76,2],[30,77,2],
+        [32,79,2],[34,81,2],[36,84,4],[42,81,2],[44,79,2],
+        [48,76,2],[50,79,2],[52,81,4],[56,79,2],[58,77,2],[60,74,4]],
+     C:[[0,72,6],[8,76,6],[16,74,6],[24,77,6],[32,76,6],[40,79,6],[48,74,4],[54,72,2],[56,71,8]]
+   },
+   form:[["A",2],["A",6],["B",10],["A",14],["C",18],["B",22],["A",26],["B",30]]},
+
+  {id:"maniac", title:"MANIAC", sub:"매니악 · 프리코러스 훅", bpm:120, bars:30, level:2, approach:1150, accent:"#ff4d8d", set:"vn", ed:"바이닐",
+   prog:[{r:50,ch:[0,3,7]},{r:46,ch:[0,4,7]},{r:53,ch:[0,4,7]},{r:48,ch:[0,4,7]}],
+   ph:{
+     A:[[0,74,2],[3,74,2],[6,77,2],[8,77,2],[10,79,4],[14,79,2],
+        [16,77,2],[19,77,2],[22,74,2],[24,74,2],[26,79,6],
+        [32,74,2],[35,74,2],[38,77,2],[40,77,2],[42,81,4],[46,79,2],
+        [48,77,2],[50,76,2],[52,74,4],[56,72,2],[58,74,2],[60,77,4]],
+     B:[[0,81,2],[2,81,2],[4,79,2],[6,74,4],[12,77,2],[14,79,2],
+        [16,81,2],[18,81,2],[20,84,2],[22,81,4],[28,79,2],[30,77,2],
+        [32,79,2],[34,79,2],[36,77,2],[38,74,4],[44,76,2],[46,77,2],
+        [48,79,2],[50,81,2],[52,74,6],[58,76,2],[60,74,4]],
+     C:[[0,74,1],[2,76,1],[4,77,1],[6,79,1],[8,81,1],[10,82,1],[12,84,4],
+        [16,82,1],[18,81,1],[20,79,1],[22,77,1],[24,76,1],[26,74,1],[28,72,4],
+        [32,74,1],[34,77,1],[36,81,1],[38,84,1],[40,86,4],[46,84,2],
+        [48,81,1],[50,79,1],[52,77,1],[54,76,1],[56,74,4],[60,74,2]]
+   },
+   form:[["A",2],["A",6],["B",10],["A",14],["C",18],["B",22],["A",26]]},
+
+  {id:"godsmenu", title:"神메뉴", sub:"God's Menu · 탕탕탕탕", bpm:152, bars:34, level:3, approach:990, accent:"#ffd166", set:"rs", ed:"락스타",
+   prog:[{r:52,ch:[0,3,7]},{r:48,ch:[0,4,7]},{r:55,ch:[0,4,7]},{r:50,ch:[0,4,7]}],
+   ph:{
+     A:[[0,83,1],[3,83,1],[6,83,1],[8,83,1],[10,76,2],[12,79,2],[14,83,2],
+        [16,84,1],[19,84,1],[22,84,1],[24,84,1],[26,79,2],[28,76,2],[30,72,2],
+        [32,79,1],[34,79,1],[36,79,1],[38,79,1],[40,83,2],[42,86,2],[44,83,2],[46,79,2],
+        [48,81,1],[50,81,1],[52,81,1],[54,81,1],[56,78,2],[58,76,2],[60,74,4]],
+     B:[[0,88,1],[1,86,1],[2,84,1],[3,83,1],[4,81,1],[5,79,1],[6,78,1],[7,76,1],[8,79,2],[10,83,2],[12,84,2],[13,86,1],[14,88,2],
+        [16,86,1],[17,84,1],[18,83,1],[19,81,1],[20,79,1],[21,78,1],[22,76,1],[23,74,1],[24,76,2],[26,79,2],[28,83,4],
+        [32,83,1],[33,84,1],[34,86,1],[35,88,1],[36,86,2],[38,84,2],[40,83,2],[42,79,2],[44,83,2],[46,86,2],
+        [48,84,1],[49,83,1],[50,81,1],[51,79,1],[52,78,2],[54,76,2],[56,74,4],[60,71,4]],
+     C:[[0,76,6],[8,79,6],[16,81,6],[24,83,6],[32,84,6],[40,86,6],[48,83,4],[54,79,2],[56,76,8]]
+   },
+   form:[["A",2],["A",6],["B",10],["A",14],["C",18],["B",22],["A",26],["B",30]]}
 ];
 
 /* ---------------- helpers ---------------- */
@@ -289,61 +337,69 @@ function readBest(id){ try{ var r=read("rhythm.best."+id); return r?JSON.parse(r
 
 /* ---------------- chart ---------------- */
 var CHART={};
-function levelFor(song,bar){
-  var p=bar/Math.max(1,song.bars-1);
-  if(bar<2) return 0;
-  if(p<0.30) return song.level*0.55;
-  if(p<0.46) return song.level*0.8;
-  if(p<0.70) return song.level*0.9;
-  if(p<0.88) return song.level;
-  return Math.min(3.2, song.level*1.18);
-}
+/* 멜로디 악보 → 채보. 각 노트가 자기 음정(midi)과 길이(dur)을 들고 있다. */
 function buildChart(song){
   if(CHART[song.id]) return CHART[song.id];
-  var rnd=mulberry32(song.seed);
-  var st=60000/song.bpm/4;           /* 16th note in ms */
-  var intro=2*st*16;                 /* two bars of intro before the first note */
-  var notes=[], last=[-1e9,-1e9,-1e9,-1e9], prev=-1;
-  function add(t,lane){
-    if(t-last[lane]<125) return false;
-    last[lane]=t; notes.push({t:t,lane:lane,hit:false,j:0}); prev=lane; return true;
+  var stepMs=(60000/song.bpm)/4;      /* 16分음표 1칸 */
+  var raw=[];
+  song.form.forEach(function(f){
+    var ph=song.ph[f[0]]; if(!ph) return;
+    var base=f[1]*16;
+    ph.forEach(function(n){ raw.push({step:base+n[0], midi:n[1], dur:n[2]}); });
+  });
+  raw.sort(function(a,b){ return a.step-b.step || a.midi-b.midi; });
+
+  var notes=[];
+  raw.forEach(function(n){
+    var t=n.step*stepMs;
+    if(notes.length){
+      var p=notes[notes.length-1];
+      if(Math.abs(p.t-t)<8 && p.midi===n.midi) return;   /* 같은 음 중복 제거 */
+    }
+    notes.push({t:t, midi:n.midi, dur:Math.max(110, n.dur*stepMs*0.92), hit:false, j:0, lane:0});
+  });
+
+  /* 음높이 → 레인: 주변 13개 음 안에서의 높낮이 순위로 배치(높은 음일수록 오른쪽) */
+  var lo=1e9, hi=-1e9;
+  notes.forEach(function(n){ if(n.midi<lo) lo=n.midi; if(n.midi>hi) hi=n.midi; });
+  var WIN=6, GAP=120;
+  var lastLaneT=[-1e9,-1e9,-1e9,-1e9];
+  notes.forEach(function(n,i){
+    var a=Math.max(0,i-WIN), b=Math.min(notes.length-1,i+WIN);
+    var less=0, eq=0;
+    for(var k=a;k<=b;k++){ if(notes[k].midi<n.midi) less++; else if(notes[k].midi===n.midi) eq++; }
+    var rank=(less+(eq-1)/2)/Math.max(1,b-a);
+    var lane=clamp(Math.round(rank*3),0,3);
+    var alt=(i>0 && notes[i-1].midi===n.midi && n.t-notes[i-1].t<420);   /* 같은 음 연달아면 손 번갈아 */
+    var tries=alt?[1,-1,2,-2,0,3,-3]:[0,1,-1,2,-2,3,-3];
+    for(var t2=0;t2<tries.length;t2++){
+      var cand=lane+tries[t2];
+      if(cand<0||cand>3) continue;
+      if(n.t-lastLaneT[cand] >= GAP){ lane=cand; break; }
+    }
+    n.lane=lane; lastLaneT[lane]=n.t;
+  });
+
+  /* Lv.3은 후렴 다운비트에 옥타브 아래 중주를 붙여 손맛을 준다 */
+  if(song.level>=3){
+    var extra=[];
+    notes.forEach(function(n){
+      var step=Math.round(n.t/stepMs);
+      if(step%16===0 && n.midi>=lo+(hi-lo)*0.5){
+        extra.push({t:n.t, midi:n.midi-12, dur:n.dur, hit:false, j:0, lane:(n.lane+2)%4});
+      }
+    });
+    notes=notes.concat(extra);
+    notes.sort(function(a,b){ return a.t-b.t || a.lane-b.lane; });
   }
-  for(var bar=0; bar<song.bars; bar++){
-    var lv=levelFor(song,bar), bt=bar*st*16;
-    var steps;
-    if(lv<0.45) steps=[0,8];
-    else if(lv<1.0) steps=[0,4,8,12];
-    else steps=[0,2,4,6,8,10,12,14];
-    if(lv>=1.0){
-      steps=steps.filter(function(s,i){ return lv>1.9 || i===0 || rnd()>0.10; });
-    }
-    var runs = lv>=2.7 ? 2 : (lv>=1.7 ? 1 : 0);
-    for(var r=0;r<runs;r++){
-      var start=2*Math.floor(rnd()*7);
-      for(var s=start;s<start+4;s++){
-        if(s>12) continue;
-        if(steps.indexOf(s)<0) steps.push(s);
-      }
-    }
-    steps.sort(function(a,b){return a-b;});
-    for(var i2=0;i2<steps.length;i2++){
-      var lane;
-      if(prev<0){ lane=Math.floor(rnd()*4); }
-      else{
-        var dir=rnd()<0.5?-1:1;
-        var jump=(rnd()<0.18)?2:1;
-        lane=prev+dir*jump;
-        if(lane<0||lane>3){ dir=-dir; lane=prev+dir*jump; }
-        if(lane<0||lane>3) lane=(prev+2)%4;
-        if(rnd()<0.12) lane=Math.floor(rnd()*4);
-      }
-      var t=intro+bt+steps[i2]*st;
-      if(add(t,lane) && lv>=2.5 && i2===0 && rnd()<0.45){
-        add(t,(lane+2)%4);                       /* chord in the heavy part */
-      }
-    }
-  }
-  notes.sort(function(a,b){ return a.t-b.t; });
+  /* 같은 시각 같은 레인 중복 제거 */
+  var clean=[];
+  notes.forEach(function(n){
+    var q=clean[clean.length-1];
+    if(q && Math.abs(q.t-n.t)<8 && q.lane===n.lane) return;
+    clean.push(n);
+  });
+  notes=clean;
   notes.forEach(function(n,i){ n.ch=(i*3+Math.floor(i/8))%8; });
   CHART[song.id]={notes:notes,bpm:song.bpm,bars:song.bars};
   return CHART[song.id];
@@ -404,38 +460,65 @@ function playEvent(e,at){
     case "bass": tone(at,{type:"triangle",f:mtof(c.r-12),dur:0.22,g:0.22,filter:"lowpass",fc:420,q:1.2}); break;
     case "pad":
       c.ch.forEach(function(iv,i){
-        tone(at,{type:"sawtooth",f:mtof(c.r+12+iv),dur:0.9,g:0.035,attack:0.12,filter:"lowpass",fc:1500,q:0.6});
+        tone(at,{type:"sawtooth",f:mtof(c.r+12+iv),dur:0.9,g:0.030,attack:0.14,filter:"lowpass",fc:1300,q:0.6});
       });
       break;
-    case "lead": tone(at,{type:"square",f:mtof(c.r+24+c.ch[e.lane%c.ch.length]),dur:0.13,g:0.055,filter:"lowpass",fc:2600,q:0.9}); break;
-    case "stab": c.ch.forEach(function(iv){ tone(at,{type:"square",f:mtof(c.r+24+iv),dur:0.12,g:0.035,filter:"lowpass",fc:2200}); }); break;
   }
 }
-function buildEvents(song,chart){
+/* 배경 반주: 드럼 + 베이스 + 코드 패드만. 리드(멜로디)는 절대 자동 재생하지 않는다. */
+function buildEvents(song){
   var beat=60000/song.bpm, ev=[];
   for(var bar=0; bar<song.bars+3; bar++){
     var bt=bar*beat*4, c=song.prog[bar%song.prog.length];
-    var lv=levelFor(song,Math.min(bar,song.bars-1));
     ev.push({t:bt,kind:"pad",ch:c});
     for(var i=0;i<8;i++) ev.push({t:bt+i*beat/2,kind:"bass",ch:c});
     [0,1.5,2,3.5].forEach(function(b){ ev.push({t:bt+b*beat,kind:"kick",ch:c}); });
     [1,3].forEach(function(b){ ev.push({t:bt+b*beat,kind:"snare",ch:c}); });
     for(var j=0;j<8;j++) ev.push({t:bt+j*beat/2,kind:"hat",ch:c,open:j%4===3});
-    if(lv>1.6) ev.push({t:bt+3.5*beat,kind:"stab",ch:c});
   }
-  chart.notes.forEach(function(n){ ev.push({t:n.t,kind:"lead",ch:song.prog[Math.floor(n.t/(beat*4))%song.prog.length],lane:n.lane}); });
   ev.sort(function(a,b){ return a.t-b.t; });
   return ev;
 }
-function tapSound(lane){
+/* 건반/피아노 느낌의 맑은 리드 — 노트를 맞힐 때만 울린다 */
+function playMelodyNote(midi,durMs){
+  if(!A||muted) return;
+  var ac=A.ctx, at=ac.currentTime+0.001;
+  var d=clamp((durMs||180)/1000,0.14,0.95);
+  var f=mtof(midi);
+  var out=ac.createGain();
+  out.gain.setValueAtTime(0.0001,at);
+  out.gain.exponentialRampToValueAtTime(0.30,at+0.008);
+  out.gain.exponentialRampToValueAtTime(0.16,at+0.10);
+  out.gain.exponentialRampToValueAtTime(0.0001,at+d);
+  var flt=ac.createBiquadFilter(); flt.type="lowpass"; flt.frequency.setValueAtTime(5200,at); flt.frequency.exponentialRampToValueAtTime(2600,at+d); flt.Q.value=0.5;
+  var o1=ac.createOscillator(); o1.type="triangle"; o1.frequency.value=f;
+  var o2=ac.createOscillator(); o2.type="sine"; o2.frequency.value=f*2.002;
+  var g2=ac.createGain(); g2.gain.setValueAtTime(0.34,at); g2.gain.exponentialRampToValueAtTime(0.06,at+d*0.7);
+  var o3=ac.createOscillator(); o3.type="square"; o3.frequency.value=f*0.5;
+  var g3=ac.createGain(); g3.gain.setValueAtTime(0.09,at); g3.gain.exponentialRampToValueAtTime(0.01,at+d*0.5);
+  o1.connect(flt); o2.connect(g2); g2.connect(flt); o3.connect(g3); g3.connect(flt);
+  flt.connect(out); out.connect(A.master);
+  o1.start(at); o2.start(at); o3.start(at);
+  o1.stop(at+d+0.05); o2.stop(at+d+0.05); o3.stop(at+d+0.05);
+  if(G && G.feverOn){                       /* 피버 중엔 한 옥타브 위로 반짝 */
+    var o4=ac.createOscillator(); o4.type="sine"; o4.frequency.value=f*2;
+    var g4=ac.createGain(); g4.gain.setValueAtTime(0.0001,at);
+    g4.gain.exponentialRampToValueAtTime(0.09,at+0.01);
+    g4.gain.exponentialRampToValueAtTime(0.0001,at+d*0.8);
+    o4.connect(g4); g4.connect(A.master); o4.start(at); o4.stop(at+d);
+  }
+}
+/* 빈 패드 헛타: 멜로디를 망치지 않는 아주 작은 퍼커션 틱 */
+function tickSound(){
   if(!A||muted) return;
   var at=A.ctx.currentTime+0.001;
-  tone(at,{type:"triangle",f:mtof(72+lane*3),dur:0.09,g:0.20,filter:"lowpass",fc:3200});
+  noiseHit(at,{filter:"highpass",fc:6200,g:0.05,dur:0.028});
+  tone(at,{type:"sine",f:1900,f2:1400,dur:0.035,g:0.035});
 }
 function missSound(){
   if(!A||muted) return;
   var at=A.ctx.currentTime+0.001;
-  tone(at,{type:"sine",f:150,f2:90,dur:0.12,g:0.16});
+  tone(at,{type:"sine",f:132,f2:82,dur:0.11,g:0.12});
 }
 
 /* ---------------- layout ---------------- */
@@ -483,8 +566,32 @@ function buildPads(){
 }
 function press(i,on){
   if(pads[i]) pads[i].classList.toggle("on",!!on);
-  if(on && !G) tapSound(i);
 }
+/* 캔버스 하단 판정선 부근을 직접 터치해도 4레인으로 동작 */
+var touchLane={};
+function canvasLane(ev){
+  var r=cv.getBoundingClientRect();
+  var y=ev.clientY-r.top;
+  if(y<r.height*0.65) return -1;
+  var x=ev.clientX-r.left;
+  return clamp(Math.floor(x/(r.width/4)),0,3);
+}
+cv.addEventListener("pointerdown",function(ev){
+  if(mode!=="play") return;
+  var lane=canvasLane(ev);
+  if(lane<0) return;
+  ev.preventDefault();
+  touchLane[ev.pointerId]=lane;
+  press(lane,true); hitLane(lane);
+});
+function releaseCanvas(ev){
+  var lane=touchLane[ev.pointerId];
+  if(lane===undefined) return;
+  press(lane,false); delete touchLane[ev.pointerId];
+}
+cv.addEventListener("pointerup",releaseCanvas);
+cv.addEventListener("pointercancel",releaseCanvas);
+cv.addEventListener("pointerleave",releaseCanvas);
 
 /* ---------------- game state ---------------- */
 var G=null;
@@ -540,7 +647,7 @@ function startSong(song){
     fever:0, feverOn:false, feverStart:0,
     startPerf:performance.now()+1500, pausedSum:0, pauseStarted:0,
     audioT0: A ? A.ctx.currentTime+1.5 : 0,
-    ev: buildEvents(song,chart), evIdx:0,
+    ev: buildEvents(song), evIdx:0,
     laneNotes:[[],[],[],[]], lanePtr:[0,0,0,0],
     fx:[], judge:null, lastJudge:0, shake:0,
     lastTick:-1, ended:false
@@ -576,7 +683,7 @@ function hitLane(i){
     if(d<-WIN.good){ continue; }
     if(Math.abs(d)<Math.abs(bestD)){ bestD=d; best=k; }
   }
-  if(best<0){ return; }
+  if(best<0){ tickSound(); return; }          /* 빈 패드: 가벼운 틱만 */
   var note=arr[best], ad=Math.abs(bestD), w=judgeWord(ad);
   if(!w) return;
   note.hit=true;
@@ -591,7 +698,7 @@ function hitLane(i){
   }
   addFever(w);
   G.judge={word:w, at:performance.now(), lane:i};
-  tapSound(i);
+  playMelodyNote(note.midi, note.dur);        /* 맞힌 음정만 멜로디로 이어짐 */
   G.fx.push({x:(i+0.5)*laneW, y:judgeY, t:performance.now(), word:w, ch:note.ch});
   $("#hudScore").textContent=fmt(G.score);
   $("#hudCombo").textContent=G.combo;
