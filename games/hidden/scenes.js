@@ -283,6 +283,14 @@ function scene1(){
     +ln(482,958,482,1004,"#b08643",2.4)
     +rc(452,966,60,14,4,"#f4ecd8",'transform="rotate(-2 482 973)"')
     +'</g>');
+  /* 노란 쿠션·종이봉투 더미 (뽁아리) — 종이상자 위 */
+  F.push(rc(438,884,124,34,14,"#f0d878"));
+  F.push(rc(446,890,108,10,5,"#f8e8a8",'opacity=".8"'));
+  F.push(rc(456,852,96,34,12,"#e8c860"));
+  F.push(ln(464,858,464,884,"#d9b44a",2,'opacity=".55"'));
+  F.push(ln(496,858,496,884,"#d9b44a",2,'opacity=".55"'));
+  F.push(pa("M436 918 L470 906 L470 934 L436 934 Z","#e6d6b8"));
+  F.push(pa("M436 918 L470 906 L470 912 L436 924 Z","#d3c0a0"));
   /* 바닥 방석 (폭시니) */
   F.push(el(628,944,74,34,"#e0a86a")+el(628,936,68,28,"#efc48c"));
   F.push(pa("M574 932 C 590 916 612 914 628 922","none",'stroke="#d99a5e" stroke-width="3" fill="none"'));
@@ -320,14 +328,14 @@ function scene1(){
   F.push(rc(0,1010,800,140,"url(#vign)"));
 
   var hides=[
-    {c:"wolfchan", x:262, y:534, dh:118, rot:-3},
-    {c:"dwaekki",  x:470, y:726, dh:76,  rot:0},
-    {c:"leebit",   x:150, y:906, dh:128, rot:3},
-    {c:"hanquokka",x:356, y:1000, dh:140, rot:-2},
-    {c:"bbokari",  x:716, y:660, dh:84,  sprite:"head", rot:-3},
-    {c:"puppym",   x:470, y:1034, dh:104, rot:2, covered:"sh-box"},
-    {c:"jiniret",  x:642, y:1094, dh:112, rot:-5, covered:"sh-cushions"},
-    {c:"foxiny",   x:752, y:960, dh:150, rot:2}
+    {c:"wolfchan", x:716, y:660, dh:72, rot:-4, hit:{x:690,y:581,w:52,h:73}},
+    {c:"dwaekki",  x:604, y:1022, dh:60, rot:-6, covered:"sh-cushions", hit:{x:570,y:966,w:61,h:63}},
+    {c:"leebit",   x:176, y:906, dh:78, rot:5, hit:{x:151,y:837,w:58,h:76}},
+    {c:"hanquokka",x:340, y:972, dh:84, rot:-3, hit:{x:307,y:879,w:56,h:42}},
+    {c:"bbokari",  x:492, y:912, dh:80, rot:3, hit:{x:468,y:820,w:57,h:42}},
+    {c:"puppym",   x:474, y:1052, dh:72, rot:3, covered:"sh-box", hit:{x:447,y:968,w:59,h:42}},
+    {c:"jiniret",  x:640, y:960, dh:84, rot:-4, hit:{x:599,y:870,w:83,h:52}},
+    {c:"foxiny",   x:262, y:534, dh:78, rot:4, hit:{x:233,y:447,w:71,h:46}}
   ];
   var covers=[
     {id:"sh-box",      x:392, y:952, w:180, h:64},
@@ -486,7 +494,14 @@ function scene2(){
   F.push(rc(340,676,84,10,3,"#e8dcc2",'transform="rotate(-3 382 681)"'));
   /* 큰 독 (울프찬) */
   F.push(onggi(624,762,120,164,"#8d5b3c","#6f452c"));
-  /* 김치통 (지니렛) */
+  /* 독 뚜껑 (울프찬) — 기대 세워 어깨를 가림 */
+  F.push('<g id="sh-onggi" class="cover" style="--tx:136px;--ty:28px;--rot:18deg">'
+    +'<ellipse cx="626" cy="584" rx="70" ry="23" fill="#96683c" stroke="#7a5236" stroke-width="3" transform="rotate(-12 626 584)"/>'
+    +'<ellipse cx="626" cy="580" rx="45" ry="12" fill="#b3804f" transform="rotate(-12 626 580)"/>'
+    +'<circle cx="626" cy="552" r="7" fill="#7a5236"/>'
+    +'<path d="M602 556 C 602 544 650 544 650 556" fill="none" stroke="#7a5236" stroke-width="5"/>'
+    +'</g>');
+  /* 김치통 (지니렛) — 뒤에 숨고, 앞에 기대 세운 뚜껑으로 가림 */
   F.push(rc(300,900,104,72,7,"#c08a5c")+rc(300,900,104,11,5,"#a9744a"));
   F.push(ln(312,918,312,966,"#a9744a",3)+ln(392,918,392,966,"#a9744a",3));
   F.push(rc(326,920,52,10,3,"#e8dcc2",'transform="rotate(-2 352 925)"'));
@@ -507,22 +522,31 @@ function scene2(){
     return el(cx,cy,26*s,21*s,"#7fae5f")+el(cx-10*s,cy+2*s,15*s,13*s,"#93c172")+el(cx+10*s,cy+2*s,13*s,11*s,"#6f9d5b")
       +pa("M"+(cx-15*s)+" "+(cy+5*s)+" C "+(cx-7*s)+" "+(cy-6*s)+" "+(cx+6*s)+" "+(cy-7*s)+" "+(cx+14*s)+" "+(cy+3*s),"none",'stroke="#5f8a4c" stroke-width="2" opacity=".5" fill="none"');
   }
-  F.push(cabbage(210,872,1.15)+cabbage(276,880,1.05)+cabbage(146,876,.95)+cabbage(330,874,.9));
-  F.push(cabbage(186,918,1.2)+cabbage(252,928,1.15)+cabbage(316,916,1.1)+cabbage(222,946,1.0)+cabbage(288,952,.95));
-  F.push(cabbage(120,912,.95)+cabbage(348,940,.9));
+  /* 배추 더미 (리빗) — 통째로 밀쳐야 열림 */
+  F.push('<g id="sh-cabbage" class="cover" style="--tx:-158px;--ty:44px;--rot:-13deg">'
+    +cabbage(210,872,1.15)+cabbage(276,880,1.05)+cabbage(146,876,.95)+cabbage(330,874,.9)
+    +cabbage(186,918,1.2)+cabbage(252,928,1.15)+cabbage(316,916,1.1)+cabbage(222,946,1.0)+cabbage(288,952,.95)
+    +cabbage(120,912,.95)+cabbage(348,940,.9)
+    +'</g>');
   /* 김치통 앞 (지니렛) */
   F.push(rc(300,932,104,4,2,"#a9744a",'opacity=".5"'));
   F.push(ln(312,936,312,968,"#a9744a",3)+ln(392,936,392,968,"#a9744a",3));
+  /* 김치통 뚜껑 (지니렛) — 기대 세워 앞을 가림 */
+  F.push('<g id="sh-kimchi" class="cover" style="--tx:122px;--ty:42px;--rot:24deg">'
+    +'<ellipse cx="352" cy="884" rx="62" ry="22" fill="#e8dcc2" stroke="#c9b48e" stroke-width="3" transform="rotate(-15 352 884)"/>'
+    +'<ellipse cx="352" cy="882" rx="39" ry="12" fill="#d7c6a4" transform="rotate(-15 352 882)"/>'
+    +'<rect x="334" y="860" width="36" height="10" rx="5" fill="#b08643" transform="rotate(-15 352 884)"/>'
+    +'</g>');
   /* 광주리 (한쿼카 자리 아님: 소품) */
   F.push(pa("M420,930 L520,930 L512,978 L428,978 Z","#d9b071")+rc(416,918,108,14,7,"#e6c58f"));
   for(var by2=940;by2<974;by2+=12) F.push(ln(424,by2,516,by2,"#c39a5e",2,'opacity=".6"'));
   F.push(pa("M436 918 C 442 900 456 902 460 918 Z","#8fbf6e")+pa("M468 918 C 476 894 494 898 498 918 Z","#7fae5f"));
   /* 소금 자루 (지니렛 옆 소품) */
-  F.push(pa("M420 840 C 410 868 414 898 422 920 L484 920 C 492 898 496 868 486 840 Z","#e8d9bb"));
-  F.push(pa("M430 846 C 442 838 464 838 476 846","none",'stroke="#d3c1a0" stroke-width="3" fill="none"'));
-  F.push(rc(430,872,44,20,3,"#b8734a",'opacity=".9"'));
+  F.push(pa("M406 840 C 396 868 400 898 408 920 L470 920 C 478 898 482 868 472 840 Z","#e8d9bb"));
+  F.push(pa("M416 846 C 428 838 450 838 462 846","none",'stroke="#d3c1a0" stroke-width="3" fill="none"'));
+  F.push(rc(416,872,44,20,3,"#b8734a",'opacity=".9"'));
   /* 고춧가루 대야 */
-  F.push(el(486,846,54,20,"#c9bfae")+el(486,840,48,17,"#b0a48f")+ci(462,836,7,"#d5452f")+ci(480,834,6,"#cf3f2b")+ci(498,838,6,"#d5452f")+ci(514,834,5,"#e0503a"));
+  F.push(el(512,846,54,20,"#c9bfae")+el(512,840,48,17,"#b0a48f")+ci(488,836,7,"#d5452f")+ci(506,834,6,"#cf3f2b")+ci(524,838,6,"#d5452f")+ci(540,834,5,"#e0503a"));
   /* 고추 멍석(앞) */
   F.push(pa("M560 884 L700 878 L712 940 L568 948 Z","#d9c08d"));
   for(var pc=0;pc<12;pc++){var px=578+((pc*37)%116), py=892+((pc*23)%40); F.push(el(px,py,7,10,"#d5452f",'transform="rotate('+((pc*29)%50-25)+' '+px+' '+py+')"'));}
@@ -534,16 +558,21 @@ function scene2(){
   F.push(rc(0,1010,800,140,"url(#vign)"));
 
   var hides=[
-    {c:"dwaekki",  x:520, y:648, dh:78,  rot:0},
-    {c:"hanquokka",x:322, y:560, dh:112, rot:-2},
-    {c:"bbokari",  x:222, y:560, dh:120, rot:3},
-    {c:"wolfchan", x:624, y:706, dh:150, rot:-2},
-    {c:"leebit",   x:250, y:915, dh:128, rot:3},
-    {c:"jiniret",  x:352, y:992, dh:132, rot:-3},
-    {c:"foxiny",   x:742, y:1012, dh:132, rot:2},
-    {c:"puppym",   x:118, y:1052, dh:130, rot:-3}
+    {c:"wolfchan", x:626, y:664, dh:96, rot:-3, covered:"sh-onggi", hit:{x:601,y:561,w:55,h:64}},
+    {c:"leebit",   x:206, y:968, dh:84, rot:4, covered:"sh-cabbage", hit:{x:175,y:876,w:65,h:97}},
+    {c:"jiniret",  x:352, y:958, dh:84, rot:-3, covered:"sh-kimchi", hit:{x:325,y:866,w:59,h:77}},
+    {c:"dwaekki",  x:236, y:1021, dh:52, rot:-4, hit:{x:209,y:962,w:56,h:65}},
+    {c:"hanquokka",x:744, y:988, dh:72, rot:3, hit:{x:725,y:904,w:50,h:42}},
+    {c:"puppym",   x:500, y:978, dh:82, rot:-2, hit:{x:468,y:887,w:63,h:42}},
+    {c:"bbokari",  x:120, y:1043, dh:76, rot:5, hit:{x:106,y:956,w:52,h:42}},
+    {c:"foxiny",   x:636, y:940, dh:84, rot:-3, hit:{x:589,y:847,w:69,h:42}}
   ];
-  return {defs:defs2(), back:B.join(""), front:F.join(""), hides:hides, covers:[]};
+  var covers=[
+    {id:"sh-onggi",   x:556, y:548, w:146, h:74},
+    {id:"sh-cabbage", x:92,  y:836, w:208, h:150},
+    {id:"sh-kimchi",  x:288, y:852, w:130, h:70}
+  ];
+  return {defs:defs2(), back:B.join(""), front:F.join(""), hides:hides, covers:covers};
 }
 
 function defs2(){
@@ -677,10 +706,15 @@ function scene3(){
   F.push(pa("M62 652 C 118 742 246 746 298 656 C 296 716 246 786 178 786 C 116 786 72 716 62 652 Z","#d9c8a6"));
   F.push(pa("M78 690 C 130 762 232 764 282 690","none",'stroke="#c2ae86" stroke-width="4" fill="none" opacity=".8"'));
   F.push(pa("M92 744 C 132 776 228 778 268 744","none",'stroke="#c2ae86" stroke-width="3" fill="none" opacity=".55"'));
-  /* 텐트 문 앞자락 (뽁아리) */
-  F.push(pa("M236 868 L300 640 L312 868 Z","#31526d"));
-  F.push(pa("M236 868 L300 640 L262 868 Z","#2a4660"));
-  F.push(pa("M236 868 L300 640","none",'stroke="#3f627f" stroke-width="2" opacity=".6" fill="none"'));
+  /* 텐트 문 앞자락 (뽁아리) — 통째로 젖혀야 열림 */
+  F.push('<g id="sh-tent" class="cover" style="--tx:-164px;--ty:-26px;--rot:-17deg">'
+    +pa("M300 640 L344 868 L256 868 Z","#31526d")
+    +pa("M236 868 L300 640 L312 868 Z","#2f4d68")
+    +pa("M236 868 L300 640 L262 868 Z","#2a4660")
+    +pa("M236 868 L300 640","none",'stroke="#3f627f" stroke-width="2" opacity=".6" fill="none"')
+    +pa("M300 640 L344 868","none",'stroke="#3f627f" stroke-width="2" opacity=".55" fill="none"')
+    +ln(300,700,306,700,"#8aa8bf",3)+ln(300,760,308,760,"#8aa8bf",3)+ln(300,820,306,820,"#8aa8bf",3)
+    +'</g>');
   /* 통나무 의자 (한쿼카) */
   F.push(rc(300,978,180,34,16,"#6f5540")+el(300,995,12,17,"#8a6d52")+ci(322,994,3,"#5b4630")+ci(350,996,3,"#5b4630")+ci(424,996,3,"#5b4630"));
   F.push(pa("M470 978 q 14 -20 0 -34","none",'stroke="#8a6d52" stroke-width="4" fill="none"'));
@@ -688,15 +722,23 @@ function scene3(){
   for(var wd=0;wd<3;wd++){
     F.push(rc(486,986+wd*18,120,17,8,"#7d6148")+el(488,994+wd*18,9,9,"#c9a86f")+el(604,994+wd*18,9,9,"#c9a86f"));
   }
-  /* 쿨러 (돼끼) */
-  F.push(rc(654,940,96,64,6,"#5f7f8f")+rc(654,934,96,10,4,"#cfd9e2")+ln(666,958,738,958,"#4f6b7a",2)+ln(666,980,738,980,"#4f6b7a",2));
-  F.push(rc(676,924,14,12,3,"#cfd9e2")+rc(712,924,14,12,3,"#cfd9e2"));
+  /* 쿨러 (돼끼) — 뚜껑을 들어야 열림 */
+  F.push(rc(654,940,96,64,6,"#5f7f8f")+ln(666,958,738,958,"#4f6b7a",2)+ln(666,980,738,980,"#4f6b7a",2));
+  F.push('<g id="sh-cooler" class="cover" style="--tx:-30px;--ty:-104px;--rot:-13deg">'
+    +rc(650,926,104,15,6,"#cfd9e2")+rc(658,930,88,7,3,"#eef4f6")
+    +rc(674,910,16,15,4,"#cfd9e2")+rc(712,910,16,15,4,"#cfd9e2")
+    +ln(660,940,746,940,"#a9bac4",2)+'</g>');
   /* 의자 (폭시니) */
   F.push(chair(742,1000,.9,"#4b6b5f"));
-  /* 배낭·캐리어 (퍼핌) */
+  /* 배낭 (퍼핌) — 덮개를 잡아당겨야 열림 */
   F.push(pa("M250 968 C 250 934 306 934 306 968 L306 1040 L250 1040 Z","#8a5f4a"));
-  F.push(rc(258,952,40,18,7,"#a9744a")+ln(266,984,294,984,"#5f4030",2)+ln(266,1004,294,1004,"#5f4030",2));
+  F.push(ln(266,984,294,984,"#5f4030",2)+ln(266,1004,294,1004,"#5f4030",2));
   F.push(rc(312,982,44,58,6,"#c9a06e")+ln(320,1012,348,1012,"#8a7d6a",2)+ci(334,984,3,"#8a7d6a"));
+  F.push('<g id="sh-pack" class="cover" style="--tx:86px;--ty:-62px;--rot:21deg">'
+    +pa("M246 948 C 246 898 310 898 310 948 L310 970 L246 970 Z","#a9744a")
+    +pa("M252 944 C 252 914 304 914 304 944","none",'stroke="#8a5f4a" stroke-width="3" fill="none"')
+    +rc(266,952,24,11,5,"#5f4030")
+    +'</g>');
   /* 풀숲 (리빗) */
   F.push(el(120,1044,86,48,"#2b4a41")+el(86,1056,34,28,"#26443b")+el(158,1050,34,28,"#26443b")+el(120,1018,44,30,"#315246"));
   F.push(el(760,1012,78,44,"#2b4a41")+el(726,1022,30,24,"#26443b")+el(792,1018,30,24,"#26443b"));
@@ -704,16 +746,21 @@ function scene3(){
   F.push(ci(430,970,7,"#4a5a5f")+ci(512,976,6,"#4a5a5f")+ci(470,984,5,"#4a5a5f"));
 
   var hides=[
-    {c:"jiniret",  x:194, y:742, dh:126, rot:-8},
-    {c:"bbokari",  x:296, y:868, dh:150, rot:2},
-    {c:"hanquokka",x:392, y:1000, dh:130, rot:-2},
-    {c:"wolfchan", x:546, y:1040, dh:138, rot:3},
-    {c:"dwaekki",  x:700, y:1002, dh:132, rot:-3},
-    {c:"foxiny",   x:744, y:1060, dh:122, rot:4},
-    {c:"puppym",   x:280, y:1042, dh:140, rot:2},
-    {c:"leebit",   x:126, y:1058, dh:136, rot:-4}
+    {c:"bbokari",  x:300, y:866, dh:96, rot:2, covered:"sh-tent", hit:{x:259,y:763,w:86,h:109}},
+    {c:"puppym",   x:278, y:994, dh:88, rot:-2, covered:"sh-pack", hit:{x:234,y:899,w:87,h:99}},
+    {c:"dwaekki",  x:702, y:992, dh:80, rot:3, covered:"sh-cooler", hit:{x:679,y:904,w:51,h:42}},
+    {c:"jiniret",  x:112, y:778, dh:82, rot:-4, hit:{x:65,y:688,w:91,h:97}},
+    {c:"hanquokka",x:390, y:1012, dh:52, rot:3, hit:{x:372,y:947,w:48,h:42}},
+    {c:"wolfchan", x:546, y:1026, dh:56, rot:-3, hit:{x:524,y:956,w:48,h:42}},
+    {c:"foxiny",   x:792, y:1020, dh:64, rot:4, hit:{x:762,y:943,w:48,h:42}},
+    {c:"leebit",   x:112, y:1040, dh:64, rot:-5, hit:{x:83,y:962,w:48,h:42}}
   ];
-  return {defs:defs3(), back:B.join(""), front:F.join(""), hides:hides, covers:[], night:true};
+  var covers=[
+    {id:"sh-tent",   x:250, y:634, w:100, h:240},
+    {id:"sh-pack",   x:242, y:904, w:72, h:68},
+    {id:"sh-cooler", x:646, y:906, w:112, h:40}
+  ];
+  return {defs:defs3(), back:B.join(""), front:F.join(""), hides:hides, covers:covers, night:true};
 }
 
 function defs3(){
@@ -724,7 +771,7 @@ function defs3(){
   +'<radialGradient id="gHole"><stop offset="0" stop-color="#ffffff"/><stop offset=".52" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></radialGradient>'
   +'<mask id="torchLit" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="1150">'
   +'<rect x="0" y="0" width="800" height="1150" fill="#000000"/>'
-  +'<circle id="torchHole" cx="400" cy="600" r="156" fill="url(#gHole)"/>'
+  +'<circle id="torchHole" cx="400" cy="620" r="118" fill="url(#gHole)"/>'
   +'</mask>';
 }
 

@@ -16,9 +16,9 @@ var CH={}; CHARS.forEach(function(c){ CH[c.k]=c; });
 function nm(k){ return (CH[k]||{n:k}).n; }
 
 var STAGES=[
-  {id:"stage1", name:"복작복작 숙소 거실", tag:"COZY DORM",     desc:"커튼·소파·옷걸이 사이",   gim:"push",  gimName:"🖐 밀쳐서 찾기",  time:65, tip:"상자·쿠션을 눌러 밀치면 안쪽이 드러나요"},
-  {id:"stage2", name:"북적북적 김장 마당", tag:"KIMJANG YARD",  desc:"장독대·배추·감나무 사이", gim:"combo", gimName:"⚡ 연속 콤보",     time:65, tip:"4초 안에 연달아 찾으면 콤보 보너스!"},
-  {id:"stage3", name:"반짝반짝 별빛 캠핑", tag:"STARLIGHT CAMP", desc:"텐트·모닥불·별빛 사이",   gim:"torch", gimName:"🔦 손전등 탐색",   time:75, tip:"손전등을 끌어 어둠 속을 비춰 보세요"}
+  {id:"stage1", name:"복작복작 숙소 거실", tag:"COZY DORM",     desc:"커튼·소파·옷걸이 사이",   gim:"push",  gimName:"🖐 밀쳐서 찾기",  time:50, tip:"상자·쿠션을 눌러 밀치면 안쪽이 드러나요"},
+  {id:"stage2", name:"북적북적 김장 마당", tag:"KIMJANG YARD",  desc:"장독대·배추·감나무 사이", gim:"combo", gimName:"⚡ 콤보 · 🖐 뒤집기", time:55, tip:"배추 더미·뚜껑을 눌러 뒤집고, 4초 안에 연달아 찾으면 콤보!"},
+  {id:"stage3", name:"반짝반짝 별빛 캠핑", tag:"STARLIGHT CAMP", desc:"텐트·모닥불·별빛 사이",   gim:"torch", gimName:"🔦 손전등 · 🖐 열기", time:65, tip:"손전등으로 비추고, 텐트 문·배낭·쿨러를 열어 보세요"}
 ];
 
 /* stage art: file key + intrinsic size(px) of the trimmed sprite */
@@ -51,7 +51,7 @@ var $=function(s){ return document.querySelector(s); };
 var scene=$("#scene");
 var state="select", cur=null;
 var VB={x:0,y:0,w:800,h:1150};
-var ZOOM_W=470;
+var ZOOM_W=430;
 
 function read_(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function save(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -265,11 +265,22 @@ function charAt(p){
   var best=null,bd=1e9;
   cur.data.hides.forEach(function(h){
     if(h.found||h.covered) return;
-    var cx=h.x, cy=h.y-h.h/2;
-    var rx=Math.max(h.w*0.58,30), ry=Math.max(h.h*0.56,30);
-    var dx=(p.x-cx)/rx, dy=(p.y-cy)/ry;
-    var d=dx*dx+dy*dy;
-    if(d<1&&d<bd){ bd=d; best=h; }
+    var d;
+    if(h.hit){
+      /* 보이는 부분만 겨냥하는 사각 판정 */
+      var r=h.hit, pad=7;
+      var x0=r.x-pad, y0=r.y-pad, x1=r.x+r.w+pad, y1=r.y+r.h+pad;
+      if(p.x<x0||p.x>x1||p.y<y0||p.y>y1) return;
+      var nx=(p.x-(r.x+r.w/2))/(r.w/2+pad), ny=(p.y-(r.y+r.h/2))/(r.h/2+pad);
+      d=0.5+nx*nx+ny*ny;
+    } else {
+      var cx=h.x, cy=h.y-h.h/2;
+      var rx=Math.max(h.w*0.58,30), ry=Math.max(h.h*0.56,30);
+      var dx=(p.x-cx)/rx, dy=(p.y-cy)/ry;
+      d=dx*dx+dy*dy;
+      if(d>=1) return;
+    }
+    if(d<bd){ bd=d; best=h; }
   });
   return best;
 }
@@ -288,8 +299,9 @@ function openCover(c){
   if(el) el.classList.add("shifted");
   var h=cur.data.hides.filter(function(x){ return x.cover===c.id; })[0];
   if(h) h.covered=false;
-  if(h) burst(h.x,h.y-h.h*0.5,"#f0a04a",10);
-  floatAt(c.x+c.w/2,c.y+c.h*0.5,"밀쳤다!","#c96f4a");
+  var word=(cur.stage.id==="stage1")?"밀쳤다!":(cur.stage.id==="stage2"?"뒤집었다!":"열었다!");
+  if(h){ burst(h.x,h.y-h.h*0.5,"#f0a04a",10); floatAt(c.x+c.w/2,c.y+c.h*0.5,word,"#c96f4a"); }
+  else { floatAt(c.x+c.w/2,c.y+c.h*0.5,"텅 비었어!","#9b8571"); }
 }
 function setTorch(x,y){
   if(!cur||!cur.data.night) return;
@@ -475,7 +487,7 @@ function ringAt(h,id,cls){
   if(cls) ring.setAttribute("class",cls);
   ring.setAttribute("cx",h.x);
   ring.setAttribute("cy",h.y-h.h*0.5);
-  ring.setAttribute("r",String(Math.max(h.w,h.h)*0.62));
+  ring.setAttribute("r",String(Math.max(40,Math.max(h.w,h.h)*0.62)));
   ring.setAttribute("fill","none");
   ring.setAttribute("stroke","#ffb648");
   ring.setAttribute("stroke-width","7");
@@ -496,8 +508,12 @@ $("#btnHint").addEventListener("click",function(){
     var lit=scene.querySelector("#lit");
     if(lit) lit.removeAttribute("mask");
     var pick=left[Math.floor(Math.random()*left.length)];
+    if(pick.covered && pick.cover){
+      var cc=cur.data.covers.filter(function(x){ return x.id===pick.cover; })[0];
+      if(cc) openCover(cc);
+    }
     cur.hintEls=[ringAt(pick,"hintring","pulse")];
-    cur.hintTimer=performance.now()+1500;
+    cur.hintTimer=performance.now()+1700;
   } else {
     var h=left[Math.floor(Math.random()*left.length)];
     if(h.covered && h.cover){
