@@ -28,6 +28,14 @@ function gp(pts,f,ex){return '<polygon points="'+pts+'" fill="'+f+'"'+(ex?' '+ex
 function gr(tr,inner){return '<g transform="'+tr+'">'+inner+'</g>';}
 function rnd(seed){var s=(seed*2654435761)%2147483647; if(s<=0)s+=2147483646; return function(){s=(s*16807)%2147483647; return (s-1)/2147483646;};}
 
+/* ---------------- 덮개(가림막) 공통 ----------------
+   덮개는 한 번 누르면 열리고, 열린 덮개를 다시 누르면 제자리로 돌아온다(토글).
+   아래 CV 의 tx/ty/rot = '열렸을 때 놓일 자리'. 그 자리는 스키주·다른 덮개를 가리지 않는
+   빈 자리로 골라 둔 것이니, 값을 바꿀 때는 화면에서 겹침을 꼭 다시 확인한다.
+   x,y,w,h = 닫혀 있을 때의 자리(요소를 못 잴 때의 대비값). */
+function covStyle(c){ return '--tx:'+c.tx+'px;--ty:'+c.ty+'px;--rot:'+c.rot+'deg'; }
+function coverOf(id,c){ c.id=id; return c; }
+
 function cloud(cx,cy,s,op){
   return el(cx,cy,42*s,15*s,"#ffffff",'opacity="'+op+'"')
     +el(cx+30*s,cy-7*s,26*s,12*s,"#ffffff",'opacity="'+op+'"')
@@ -111,6 +119,10 @@ function sleepingCat(cx,cy,s){
    ===================================================================== */
 function scene1(){
   var B=[],F=[];
+  var CV={
+    box:     {x:392, y:952, w:180, h:64,  tx:-88, ty:104,  rot:6},
+    cushions:{x:544, y:982, w:186, h:130, tx:-8,  ty:-264, rot:0}
+  };
   /* ---- 벽지 ---- */
   B.push(rc(0,0,800,652,"url(#gW1)"));
   for(var wy=20;wy<584;wy+=46){
@@ -277,7 +289,7 @@ function scene1(){
   F.push(rc(400,1000,164,14,5,"#e6c58f"));
   F.push(ln(412,1018,412,1090,"#c39a5e",3)+ln(552,1018,552,1090,"#c39a5e",3));
   F.push(rc(466,1024,34,22,3,"#fdf6ea")+ln(472,1030,494,1030,"#d9c9b0",2)+ln(472,1037,488,1037,"#d9c9b0",2));
-  F.push('<g id="sh-box" class="cover" style="--tx:-104px;--ty:-46px;--rot:-24deg">'
+  F.push('<g id="sh-box" class="cover" style="'+covStyle(CV.box)+'">'
     +pa("M398 1004 L566 1004 L536 958 L428 958 Z","#c9a05e")
     +pa("M398 1004 L566 1004 L544 984 L420 984 Z","#d9b071")
     +ln(482,958,482,1004,"#b08643",2.4)
@@ -296,7 +308,7 @@ function scene1(){
   F.push(pa("M574 932 C 590 916 612 914 628 922","none",'stroke="#d99a5e" stroke-width="3" fill="none"'));
   F.push(ci(690,940,4,"#d99a5e",'opacity=".6"'));
   /* 쿠션 더미 = 덮개 (지니렛) */
-  F.push('<g id="sh-cushions" class="cover" style="--tx:-74px;--ty:-18px;--rot:-8deg">'
+  F.push('<g id="sh-cushions" class="cover" style="'+covStyle(CV.cushions)+'">'
     +cushion(612,1010,104,58,"#cfe0c2","#a9c49a")
     +cushion(668,1044,108,60,"#f0c0cb","#dd9fae")
     +cushion(596,1058,96,54,"#f6cf9e","#e8b878")
@@ -338,8 +350,8 @@ function scene1(){
     {c:"foxiny",   x:262, y:534, dh:78, rot:4, hit:{x:233,y:447,w:71,h:46}}
   ];
   var covers=[
-    {id:"sh-box",      x:392, y:952, w:180, h:64},
-    {id:"sh-cushions", x:544, y:982, w:186, h:130}
+    coverOf("sh-box",      CV.box),
+    coverOf("sh-cushions", CV.cushions)
   ];
   return {defs:defs1(), back:B.join(""), front:F.join(""), hides:hides, covers:covers};
 }
@@ -359,6 +371,11 @@ function defs1(){
    ===================================================================== */
 function scene2(){
   var B=[],F=[],r2=rnd(29);
+  var CV={
+    onggi:  {x:556, y:548, w:146, h:74,  tx:0,   ty:-80,  rot:-14},
+    cabbage:{x:92,  y:836, w:208, h:150, tx:-16, ty:-152, rot:-10},
+    kimchi: {x:288, y:852, w:130, h:70,  tx:0,   ty:144,  rot:-8}
+  };
   /* ---- 하늘 ---- */
   B.push(rc(0,0,800,364,"url(#gSky2)"));
   B.push(ci(660,112,40,"#fff0b8",'opacity=".92"'));
@@ -495,7 +512,7 @@ function scene2(){
   /* 큰 독 (울프찬) */
   F.push(onggi(624,762,120,164,"#8d5b3c","#6f452c"));
   /* 독 뚜껑 (울프찬) — 기대 세워 어깨를 가림 */
-  F.push('<g id="sh-onggi" class="cover" style="--tx:136px;--ty:28px;--rot:18deg">'
+  F.push('<g id="sh-onggi" class="cover" style="'+covStyle(CV.onggi)+'">'
     +'<ellipse cx="626" cy="584" rx="70" ry="23" fill="#96683c" stroke="#7a5236" stroke-width="3" transform="rotate(-12 626 584)"/>'
     +'<ellipse cx="626" cy="580" rx="45" ry="12" fill="#b3804f" transform="rotate(-12 626 580)"/>'
     +'<circle cx="626" cy="552" r="7" fill="#7a5236"/>'
@@ -523,7 +540,7 @@ function scene2(){
       +pa("M"+(cx-15*s)+" "+(cy+5*s)+" C "+(cx-7*s)+" "+(cy-6*s)+" "+(cx+6*s)+" "+(cy-7*s)+" "+(cx+14*s)+" "+(cy+3*s),"none",'stroke="#5f8a4c" stroke-width="2" opacity=".5" fill="none"');
   }
   /* 배추 더미 (리빗) — 통째로 밀쳐야 열림 */
-  F.push('<g id="sh-cabbage" class="cover" style="--tx:-158px;--ty:44px;--rot:-13deg">'
+  F.push('<g id="sh-cabbage" class="cover" style="'+covStyle(CV.cabbage)+'">'
     +cabbage(210,872,1.15)+cabbage(276,880,1.05)+cabbage(146,876,.95)+cabbage(330,874,.9)
     +cabbage(186,918,1.2)+cabbage(252,928,1.15)+cabbage(316,916,1.1)+cabbage(222,946,1.0)+cabbage(288,952,.95)
     +cabbage(120,912,.95)+cabbage(348,940,.9)
@@ -532,7 +549,7 @@ function scene2(){
   F.push(rc(300,932,104,4,2,"#a9744a",'opacity=".5"'));
   F.push(ln(312,936,312,968,"#a9744a",3)+ln(392,936,392,968,"#a9744a",3));
   /* 김치통 뚜껑 (지니렛) — 기대 세워 앞을 가림 */
-  F.push('<g id="sh-kimchi" class="cover" style="--tx:122px;--ty:42px;--rot:24deg">'
+  F.push('<g id="sh-kimchi" class="cover" style="'+covStyle(CV.kimchi)+'">'
     +'<ellipse cx="352" cy="884" rx="62" ry="22" fill="#e8dcc2" stroke="#c9b48e" stroke-width="3" transform="rotate(-15 352 884)"/>'
     +'<ellipse cx="352" cy="882" rx="39" ry="12" fill="#d7c6a4" transform="rotate(-15 352 882)"/>'
     +'<rect x="334" y="860" width="36" height="10" rx="5" fill="#b08643" transform="rotate(-15 352 884)"/>'
@@ -568,9 +585,9 @@ function scene2(){
     {c:"foxiny",   x:636, y:940, dh:84, rot:-3, hit:{x:589,y:847,w:69,h:42}}
   ];
   var covers=[
-    {id:"sh-onggi",   x:556, y:548, w:146, h:74},
-    {id:"sh-cabbage", x:92,  y:836, w:208, h:150},
-    {id:"sh-kimchi",  x:288, y:852, w:130, h:70}
+    coverOf("sh-onggi",   CV.onggi),
+    coverOf("sh-cabbage", CV.cabbage),
+    coverOf("sh-kimchi",  CV.kimchi)
   ];
   return {defs:defs2(), back:B.join(""), front:F.join(""), hides:hides, covers:covers};
 }
@@ -587,6 +604,11 @@ function defs2(){
    ===================================================================== */
 function scene3(){
   var B=[],F=[];
+  var CV={
+    tent:  {x:250, y:634, w:100, h:240, tx:118, ty:0, rot:6},
+    pack:  {x:242, y:904, w:72,  h:68,  tx:-80, ty:0, rot:8},
+    cooler:{x:646, y:906, w:112, h:40,  tx:-80, ty:0, rot:-13}
+  };
   /* ---- 밤하늘 ---- */
   B.push(rc(0,0,800,480,"url(#gSky3)"));
   B.push(pa("M-20 300 C 160 210 320 150 470 92 C 590 46 720 30 830 12 L830 44 C 700 62 580 84 470 126 C 330 182 160 246 -20 336 Z","#8fa8e0",'opacity=".16"'));
@@ -707,7 +729,7 @@ function scene3(){
   F.push(pa("M78 690 C 130 762 232 764 282 690","none",'stroke="#c2ae86" stroke-width="4" fill="none" opacity=".8"'));
   F.push(pa("M92 744 C 132 776 228 778 268 744","none",'stroke="#c2ae86" stroke-width="3" fill="none" opacity=".55"'));
   /* 텐트 문 앞자락 (뽁아리) — 통째로 젖혀야 열림 */
-  F.push('<g id="sh-tent" class="cover" style="--tx:-164px;--ty:-26px;--rot:-17deg">'
+  F.push('<g id="sh-tent" class="cover" style="'+covStyle(CV.tent)+'">'
     +pa("M300 640 L344 868 L256 868 Z","#31526d")
     +pa("M236 868 L300 640 L312 868 Z","#2f4d68")
     +pa("M236 868 L300 640 L262 868 Z","#2a4660")
@@ -724,7 +746,7 @@ function scene3(){
   }
   /* 쿨러 (돼끼) — 뚜껑을 들어야 열림 */
   F.push(rc(654,940,96,64,6,"#5f7f8f")+ln(666,958,738,958,"#4f6b7a",2)+ln(666,980,738,980,"#4f6b7a",2));
-  F.push('<g id="sh-cooler" class="cover" style="--tx:-30px;--ty:-104px;--rot:-13deg">'
+  F.push('<g id="sh-cooler" class="cover" style="'+covStyle(CV.cooler)+'">'
     +rc(650,926,104,15,6,"#cfd9e2")+rc(658,930,88,7,3,"#eef4f6")
     +rc(674,910,16,15,4,"#cfd9e2")+rc(712,910,16,15,4,"#cfd9e2")
     +ln(660,940,746,940,"#a9bac4",2)+'</g>');
@@ -734,7 +756,7 @@ function scene3(){
   F.push(pa("M250 968 C 250 934 306 934 306 968 L306 1040 L250 1040 Z","#8a5f4a"));
   F.push(ln(266,984,294,984,"#5f4030",2)+ln(266,1004,294,1004,"#5f4030",2));
   F.push(rc(312,982,44,58,6,"#c9a06e")+ln(320,1012,348,1012,"#8a7d6a",2)+ci(334,984,3,"#8a7d6a"));
-  F.push('<g id="sh-pack" class="cover" style="--tx:86px;--ty:-62px;--rot:21deg">'
+  F.push('<g id="sh-pack" class="cover" style="'+covStyle(CV.pack)+'">'
     +pa("M246 948 C 246 898 310 898 310 948 L310 970 L246 970 Z","#a9744a")
     +pa("M252 944 C 252 914 304 914 304 944","none",'stroke="#8a5f4a" stroke-width="3" fill="none"')
     +rc(266,952,24,11,5,"#5f4030")
@@ -756,9 +778,9 @@ function scene3(){
     {c:"leebit",   x:112, y:1040, dh:64, rot:-5, hit:{x:83,y:962,w:48,h:42}}
   ];
   var covers=[
-    {id:"sh-tent",   x:250, y:634, w:100, h:240},
-    {id:"sh-pack",   x:242, y:904, w:72, h:68},
-    {id:"sh-cooler", x:646, y:906, w:112, h:40}
+    coverOf("sh-tent",   CV.tent),
+    coverOf("sh-pack",   CV.pack),
+    coverOf("sh-cooler", CV.cooler)
   ];
   return {defs:defs3(), back:B.join(""), front:F.join(""), hides:hides, covers:covers, night:true};
 }

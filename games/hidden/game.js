@@ -100,7 +100,7 @@ function buildStage(st){
             found:false, covered:!!h.covered, cover:h.covered||null, el:g,
             peek:0, tw:performance.now()+1200+Math.random()*2600};
   });
-  return {hides:hides, covers:(sc.covers||[]).slice(), night:!!sc.night};
+  return {hides:hides, covers:(sc.covers||[]).map(function(c){ c.open=false; return c; }), night:!!sc.night};
 
 }
 
@@ -286,25 +286,55 @@ function charAt(p){
   });
   return best;
 }
-function coverAt(p){
-  var hit=null;
-  cur.data.covers.forEach(function(c){
-    if(c.open) return;
-    if(p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h) hit=c;
-  });
-  return hit;
-}
-function openCover(c){
-  if(c.open) return;
-  c.open=true;
+/* 덮개 위치 — 열려 있으면 지금(옮겨간) 자리, 닫혀 있으면 제자리.
+   실제로 그려진 자리를 재서 쓰므로 옮기는 거리·회전을 바꾸어도 판정이 따라온다. */
+function coverRect(c){
   var el=scene.querySelector("#"+c.id);
-  if(el) el.classList.add("shifted");
-  var h=cur.data.hides.filter(function(x){ return x.cover===c.id; })[0];
-  if(h) h.covered=false;
-  var word=(cur.stage.id==="stage1")?"밀쳤다!":(cur.stage.id==="stage2"?"뒤집었다!":"열었다!");
-  if(h){ burst(h.x,h.y-h.h*0.5,"#f0a04a",10); floatAt(c.x+c.w/2,c.y+c.h*0.5,word,"#c96f4a"); }
-  else { floatAt(c.x+c.w/2,c.y+c.h*0.5,"텅 비었어!","#9b8571"); }
+  if(el){
+    var er=el.getBoundingClientRect(), r=scene.getBoundingClientRect();
+    if(er.width>0&&er.height>0&&r.width>0&&r.height>0){
+      var scale=Math.min(r.width/VB.w, r.height/VB.h);
+      var offX=(r.width-VB.w*scale)/2, offY=(r.height-VB.h*scale)/2;
+      return {x:VB.x+(er.left-r.left-offX)/scale, y:VB.y+(er.top-r.top-offY)/scale,
+              w:er.width/scale, h:er.height/scale};
+    }
+  }
+  /* 못 쟀을 때의 대비값 */
+  return {x:c.x+(c.open?(c.tx||0):0), y:c.y+(c.open?(c.ty||0):0), w:c.w, h:c.h};
 }
+function coverAt(p){
+  var list=cur.data.covers;
+  /* 위에 그려진 덮개부터 집는다 — 화면에서 보이는 순서와 같게 */
+  for(var i=list.length-1;i>=0;i--){
+    var c=list[i], r=coverRect(c), pad=c.open?2:6;
+    if(p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad) return c;
+  }
+  return null;
+}
+function hideUnder(c){
+  var list=cur.data.hides;
+  for(var i=0;i<list.length;i++) if(list[i].cover===c.id) return list[i];
+  return null;
+}
+/* 덮개 열기/닫기 — 열면 아래 스키주가 드러나고, 닫으면 다시 가려진다(토글) */
+function setCover(c,open){
+  if(!!c.open===open) return;
+  c.open=open;
+  var el=scene.querySelector("#"+c.id);
+  if(el){ if(open) el.classList.add("shifted"); else el.classList.remove("shifted"); }
+  var h=hideUnder(c);
+  if(h){ if(open) h.covered=false; else if(!h.found) h.covered=c.id; }
+  var cx=c.x+c.w/2, cy=c.y+c.h*0.5;
+  if(open){
+    var word=(cur.stage.id==="stage1")?"밀쳤다!":(cur.stage.id==="stage2"?"뒤집었다!":"열었다!");
+    if(h){ burst(h.x,h.y-h.h*0.5,"#f0a04a",10); floatAt(cx,cy,word,"#c96f4a"); }
+    else { floatAt(cx,cy,"텅 비었어!","#9b8571"); }
+  } else {
+    floatAt(cx,cy,"제자리로!","#6f8d5b");
+  }
+}
+function openCover(c){ setCover(c,true); }
+function toggleCover(c){ setCover(c,!c.open); }
 function setTorch(x,y){
   if(!cur||!cur.data.night) return;
   cur.torch.x=x; cur.torch.y=y;
@@ -369,7 +399,7 @@ function tap(p,ev){
   });
   if(again) return;
   var c=coverAt(p);
-  if(c){ openCover(c); return; }
+  if(c){ toggleCover(c); return; }
   /* 빈 곳 */
   cur.wrong++;
   cur.penalty+=2;
