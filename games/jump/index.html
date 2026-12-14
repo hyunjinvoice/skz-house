@@ -1260,6 +1260,13 @@
     render(performance.now() / 1000);
   }
 
+  function withJosa(name, withBatchim, withoutBatchim){
+    if (!name) return '';
+    const code = name.charCodeAt(name.length - 1) - 0xAC00;
+    const hasBatchim = code >= 0 && code <= 11171 && (code % 28) !== 0;
+    return name + (hasBatchim ? withBatchim : withoutBatchim);
+  }
+
   function gameOver(){
     state = 'over';
     const m = Math.floor(meters);
@@ -1273,7 +1280,7 @@
     const zi = zoneIndexAt(meters);
     document.getElementById('overImg').src = 'img/' + charId + '.png';
     document.getElementById('overTitle').textContent = ['구름 산책 끝!', '수고했어요!', '한 번 더?'][Math.floor(Math.random()*3)];
-    document.getElementById('overSub').textContent = (me ? me.name : '스키주') + '가 ' + (m > 0 ? m + 'm · ' + ZONES[zi].icon + ' ' + ZONES[zi].name + '까지' : '아직 몸을 안 풀었나 봐요');
+    document.getElementById('overSub').textContent = withJosa(me ? me.name : '스키주', '이가', '가') + ' ' + (m > 0 ? m + 'm · ' + ZONES[zi].icon + ' ' + ZONES[zi].name + '까지' : '아직 몸을 안 풀었나 봐요');
     document.getElementById('ovHeight').innerHTML = m + '<small>m</small>';
     document.getElementById('ovScore').textContent = String(score);
     const tag = document.getElementById('ovBest');
@@ -1328,7 +1335,8 @@
       },
       drop: function(){ player.y = cameraY + viewH + 120; },
       jumpTo: function(m){
-        const dy = (START_BOTTOM - (player.y + PH/2)) - m * M_UNIT;
+        const bottom = player.y + PH/2;
+        const dy = bottom - (START_BOTTOM - m * M_UNIT);
         player.y -= dy; cameraY -= dy; topY -= dy;
         for (const p of platforms) p.y -= dy;
         for (const it of items) it.y -= dy;
