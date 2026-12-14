@@ -559,7 +559,7 @@ function scene2(){
 
   var hides=[
     {c:"wolfchan", x:626, y:664, dh:96, rot:-3, covered:"sh-onggi", hit:{x:601,y:561,w:55,h:64}},
-    {c:"leebit",   x:206, y:968, dh:84, rot:4, covered:"sh-cabbage", hit:{x:175,y:876,w:65,h:97}},
+    {c:"leebit",   x:206, y:968, dh:84, rot:4, covered:"sh-cabbage", hit:{x:175,y:876,w:65,h:84}},
     {c:"jiniret",  x:352, y:958, dh:84, rot:-3, covered:"sh-kimchi", hit:{x:325,y:866,w:59,h:77}},
     {c:"dwaekki",  x:236, y:1021, dh:52, rot:-4, hit:{x:209,y:962,w:56,h:65}},
     {c:"hanquokka",x:744, y:988, dh:72, rot:3, hit:{x:725,y:904,w:50,h:42}},
