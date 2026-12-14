@@ -311,9 +311,10 @@ function buildChart(song){
   if(CHART[song.id]) return CHART[song.id];
   var stepMs=(60000/song.bpm)/4;
   var raw=song.mel, notes=[];
+  var LEAD=32;                       /* 2마디 인트로: 반주만 흐른 뒤 첫 멜로디 */
   for(var i=0;i<raw.length;i++){
-    var t=raw[i][0]*stepMs, midi=raw[i][1];
-    var nextT=(i+1<raw.length)? raw[i+1][0]*stepMs : t+stepMs*3;
+    var t=(raw[i][0]+LEAD)*stepMs, midi=raw[i][1];
+    var nextT=(i+1<raw.length)? (raw[i+1][0]+LEAD)*stepMs : t+stepMs*3;
     var dur=clamp((nextT-t)*0.94, 110, 640);
     if(notes.length){
       var p=notes[notes.length-1];
