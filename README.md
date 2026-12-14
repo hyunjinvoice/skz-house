@@ -34,3 +34,10 @@ made by hyunjinvoice · IG `hyunjinvoice`
 - 사전: `shared/lang/common.<lang>.json` (한국어 원문 → 번역)
 - 방 입장 초대장 안에서 언어를 먼저 고르고, 이후에는 화면 오른쪽 위 KO/EN/JA/ZH 버튼으로 바꿉니다.
 - 게임 iframe(`*/game/`)도 같은 사전을 씁니다.
+
+## 🐛 오류 신고 (방문자 → 관리자)
+
+- 모든 페이지(하우스 메인 + 8개 방)의 상단 언어 바 왼쪽에 `🐛 오류 신고` 버튼이 있고, 누르면 유형(화면·버튼 / 사진·소리 / 오타·번역 / 기타)과 내용(최대 1000자)을 적어 보낼 수 있습니다.
+- 신고는 Supabase `public.bug_reports` 에 쌓이고, 하우스 메인 `🔑 → 🐛 오류 신고함` 에서만 읽습니다(관리자 PIN `3311`). 각 신고는 `해결 완료 / 다시 열기` 와 `삭제` 가 됩니다.
+- 켜려면 `skz_house_bug_reports.sql`(작업 폴더 `downloads/`)을 Supabase SQL Editor 에서 한 번 실행하세요. 실행 전에는 신고를 보내면 "아직 오류 신고함이 열리지 않았어요" 안내만 뜨고 아무것도 저장되지 않습니다.
+- 코드: `shared/bug-report.js`(버튼·모달) · `js/admin.js`(신고함) · `css/style.css`(신고함 목록 스타일)
