@@ -441,7 +441,7 @@ function buildEvents(song){
   var bars=Math.ceil((song.steps+32)/16)+3;   /* +LEAD(32칸)까지 반주 */
   for(var st=0; st<bars*16; st+=2){
     var t=st*stepMs;
-    var k=Math.min(song.prog.length-1, Math.floor(st/cols));
+    var k=Math.min(song.prog.length-1, Math.max(0, Math.floor((st-32)/cols)));  /* 32칸 인트로 뒤부터 멜로디 줄과 코드 맞춤 */
     var c=song.prog[k], s16=st%16;
     if(s16===0||s16===6||s16===8||s16===11) ev.push({t:t,kind:"kick"});
     if(s16===4||s16===12) ev.push({t:t,kind:"snare"});
