@@ -402,7 +402,7 @@
       let type = 'normal';
       const r = Math.random();
       const pMove   = altM > 120 ? 0.13 : 0;
-      const pCandy  = altM > 220 ? Math.min(0.20, 0.05 + (altM - 220) * 0.00022) : 0;
+      const pCandy  = (altM > 220 && lastP.type !== 'candy') ? Math.min(0.20, 0.05 + (altM - 220) * 0.00022) : 0;
       const pSpring = 0.11;
       if (r < pMove) type = 'move';
       else if (r < pMove + pCandy) type = 'candy';
