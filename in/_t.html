@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex,nofollow" />
+<title>SKZ HOUSE 진단 · 테스트 (임시)</title>
+<style>
+  body { font: 13px/1.5 -apple-system, "Segoe UI", sans-serif; background:#111; color:#eee; padding:16px; }
+  pre { white-space: pre-wrap; background:#000; padding:12px; border-radius:8px; }
+  .ok { color:#6ee7a8 } .bad { color:#ff8b8b } .warn { color:#ffd479 }
+</style>
+</head>
+<body>
+<h3>SKZ HOUSE 진단 · 테스트 (임시 페이지)</h3>
+<pre id="out">준비 중…</pre>
+<script>
+/* ────────────────────────────────────────────────────────────────
+   임시 진단 페이지 — 방 이름은 ?room=in 처럼 지정합니다.
+   · diag : 큰 게시글 저장이 브라우저에서 왜 실패하는지 크기별로 확인
+   · race : 갤러리 여러 장 업로드 도중 무대직캠 전체 삭제 (증발 버그)
+   · sec  : 5개 섹션 등록·수정·개별삭제·전체삭제가 서버에 남는지
+   · share: 나눔존 등록·마감·삭제
+   결과는 아래 #out 에 줄 단위로 쌓입니다. 끝나면 window.__done = true
+   ──────────────────────────────────────────────────────────────── */
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var room = qs.get('room') || 'in';
+  var mode = qs.get('mode') || 'sec';
+  var scriptDir = room === 'in' ? 'js' : '../' + room + '/js';
+  function load(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = function () { no(new Error('load fail ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var out = document.getElementById('out');
+  var lines = [];
+  function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
+  window.__done = false;
+  window.__log = lines;
+
+  var SUPA = 'https://prklnseapbbblufzghup.supabase.co';
+  var KEY = 'sb_publishable_LMsfYBHS0JYStGoshkOueA_K_JIDvJY';
+  var TBL = { in: 'in', cb: 'cb', han: 'han', felix: 'fx', seungmin: 'sm', bangchan: 'bc', leeknow: 'lk' };
+
+  var c = console.warn, e2 = console.error;
+  console.warn = function () { log('  warn: ' + [].map.call(arguments, String).join(' ').slice(0, 220)); c.apply(console, arguments); };
+  console.error = function () { log('  error: ' + [].map.call(arguments, String).join(' ').slice(0, 220)); e2.apply(console, arguments); };
+
+  function t() { return TBL[room]; }
+  function rest(path) {
+    return fetch(SUPA + '/rest/v1/' + path, { headers: { apikey: KEY } }).then(function (r) {
+      if (!r.ok) throw new Error('REST ' + r.status + ' ' + path);
+      return r.json();
+    });
+  }
+  function rpcRaw(fn, args) {
+    var started = Date.now();
+    return fetch(SUPA + '/rest/v1/rpc/' + fn, {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        return { status: r.status, body: txt.slice(0, 160), ms: Date.now() - started, bytes: JSON.stringify(args).length };
+      });
+    }).catch(function (err) {
+      return { status: 'NETFAIL', body: String(err && err.message || err).slice(0, 160), ms: Date.now() - started, bytes: JSON.stringify(args).length };
+    });
+  }
+  function rows(sec) {
+    return rest(t() + '_posts?select=section,ord,title&section=eq.' + sec).then(function (r) { return r.length; });
+  }
+  function views() {
+    return rest(t() + '_site_config?id=eq.1&select=views').then(function (r) { return (r[0] || {}).views || {}; });
+  }
+  function sleep(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function dataUrlFor(file) {
+    return fetch(file).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (ok) {
+        var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b);
+      });
+    });
+  }
+  function storePhoto(file) {
+    return dataUrlFor(file).then(function (d) { return IN.Store.Media.put(d, file); }).then(function (id) { return 'idb://' + id; });
+  }
+
+  /* ── 1) 큰 저장이 브라우저에서 실패하는지 크기별 확인 ── */
+  async function diag() {
+    log('== diag · room=' + room);
+    var pad = function (kb) {
+      var s = '', chunk = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+      var need = Math.ceil(kb * 1024);
+      while (s.length < need) s += chunk;
+      return s.slice(0, need);
+    };
+    for (var kb of [10, 100, 300, 600, 1000]) {
+      var body = pad(kb);
+      var r = await rpcRaw(t() + '_admin_post_save', {
+        p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery',
+        p_posts: [{ ord: 0, title: 'diag' + kb, src: 'data:image/jpeg;base64,' + body, file: '', desc_text: '', note: '', youtube_id: '', search_url: '' }]
+      });
+      log('  src ' + kb + 'KB → 요청 ' + Math.round(r.bytes / 1024) + 'KB · ' + r.status + ' · ' + r.ms + 'ms · ' + r.body);
+      await sleep(150);
+    }
+    await rpcRaw(t() + '_admin_post_save', { p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery', p_posts: [] });
+    log('  (정리 완료)');
+  }
+
+  /* ── 2) 갤러리 업로드 도중 무대직캠 전체 삭제 ── */
+  async function race() {
+    var gap = Number(qs.get('gap') || 0);
+    var n = Number(qs.get('n') || 6);
+    log('== race · room=' + room + ' · 사진 ' + n + '장 · 간격 ' + gap + 'ms');
+    var files = ['perks-phone-01.jpg', 'perks-phone-05.jpg', 'perks-phone-09.jpg',
+      'perks-phone-13.jpg', 'perks-phone-20.jpg', 'perks-phone-26.jpg',
+      'perks-phone-30.jpg', 'perks-phone-33.jpg'];
+    var base = room === 'in' ? 'assets/perks/phone/' : '../in/assets/perks/phone/';
+    var items = [];
+    for (var i = 0; i < n; i++) items.push({ src: await storePhoto(base + files[i % files.length]), title: 'race' + i });
+    log('  idb 준비 완료 ' + items.length + '장');
+
+    IN.Store.setPosts('cams', [{ title: 'racecam1', youtubeId: 'dQw4w9WgXcQ' }, { title: 'racecam2', youtubeId: 'masFBnN7jsA' }]);
+    await sleep(2500);
+    log('  cams 서버 줄 수(전) ' + await rows('cams'));
+
+    IN.Store.setPosts('gallery', items);          /* 여러 장 업로드 → 저장 느림 */
+    await sleep(gap);
+    IN.Store.setPosts('cams', []);                /* 곧바로 전체 삭제 */
+    await sleep(9000);
+
+    var local = (IN.Store.content().posts.gallery || []).length;
+    var localCams = (IN.Store.content().posts.cams || []).length;
+    var remoteGal = await rows('gallery');
+    var remoteCams = await rows('cams');
+    var v = await views();
+    var pass = local === n && remoteGal === n && remoteCams === 0;
+    log('  갤러리: 로컬 ' + local + ' / 서버 ' + remoteGal + ' (기대 ' + n + ')');
+    log('  직캠: 로컬 ' + localCams + ' / 서버 ' + remoteCams + ' (기대 0)');
+    log('  views.__empty ' + JSON.stringify(v.__empty || {}));
+    log(pass ? '  ✅ PASS — 갤러리가 살아 있음' : '  ❌ FAIL — 갤러리가 사라졌거나 저장 실패');
+    return pass;
+  }
+
+  /* ── 3) 5개 섹션 CRUD ── */
+  async function waitRows(sec, expect) {
+    var n = -1;
+    for (var i = 0; i < 75; i++) {
+      await sleep(400);
+      n = await rows(sec);
+      if (n === expect) return n;
+    }
+    return n;
+  }
+  async function sec() {
+    log('== sec · room=' + room);
+    var SECS = [
+      { id: 'gallery', photo: true },
+      { id: 'cams', photo: false },
+      { id: 'playlist', photo: false },
+      { id: 'perksPhone', photo: true },
+      { id: 'perksTablet', photo: true }
+    ];
+    var base = room === 'in' ? 'assets/perks/phone/' : '../in/assets/perks/phone/';
+    var photo = await storePhoto(base + 'perks-phone-01.jpg');
+    var photo2 = await storePhoto(base + 'perks-phone-09.jpg');
+    log('  사진 준비 완료');
+    var fails = [];
+
+    async function step(id, photoSec, label, list, expect, flagExpect) {
+      IN.Store.setPosts(id, list);
+      var n = await waitRows(id, expect);
+      var v = await views();
+      var localN = (IN.Store.content().posts[id] || []).length;
+      var flag = ((v.__empty || {})[id]) === true;
+      var ok = n === expect && localN === expect && (flagExpect === undefined || flag === flagExpect);
+      if (!ok) fails.push(id + '/' + label + ' 서버' + n + ' 로컬' + localN + ' flag' + flag);
+      log('  ' + (ok ? '✓' : '✗') + ' ' + id + ' ' + label + ' → 서버 ' + n + ' · 로컬 ' + localN + ' · __empty=' + flag + ' (기대 ' + expect + (flagExpect === undefined ? '' : '/' + flagExpect) + ')');
+    }
+    function mk(photoSec, tag, src) {
+      return photoSec
+        ? { src: src, img: src, file: src, title: tag }
+        : { title: tag, youtubeId: 'dQw4w9WgXcQ', note: tag };
+    }
+
+    for (var s of SECS) {
+      var id = s.id, ph = s.photo;
+      await step(id, ph, '등록 2개', [mk(ph, 'A', photo), mk(ph, 'B', photo2)], 2, false);
+      await step(id, ph, '수정 3개', [mk(ph, 'A2', photo), mk(ph, 'B', photo2), mk(ph, 'C', photo)], 3, false);
+      await step(id, ph, '개별삭제 1개', [mk(ph, 'A2', photo), mk(ph, 'C', photo)], 2, false);
+      await step(id, ph, '전체삭제', [], 0, true);
+      await step(id, ph, '다시 등록 1개', [mk(ph, 'Z', photo)], 1, false);
+      await step(id, ph, '마무리 삭제', [], 0, undefined);
+    }
+    log(fails.length ? '  ❌ 실패: ' + fails.join(' | ') : '  ✅ 5개 섹션 모두 정상');
+    return fails.length === 0;
+  }
+
+  /* ── 4) 나눔존 등록 · 삭제 ── */
+  async function share() {
+    log('== share · room=' + room);
+    var before = (await rest(t() + '_share?select=id')).length;
+    IN.Store.Share.add({ nick: '진단', title: '진단글', give: '테스트', body: '테스트', contact: {}, password: 'x', photos: [] });
+    var after = 0;
+    for (var i = 0; i < 40; i++) { await sleep(400); after = (await rest(t() + '_share?select=id')).length; if (after > before) break; }
+    log('  나눔 등록: ' + before + ' → ' + after + ' 줄');
+    var okAdd = after === before + 1;
+    /* 관리자 삭제 */
+    var list = await rest(t() + '_share?select=id,nick,title&order=created_at.desc&limit=1');
+    if (list.length && list[0].nick === '진단') {
+      try { sessionStorage.setItem(String((IN.CFG.KEYS.content || '')).split('.')[0] + '.admin', '1'); } catch (e) { }
+      IN.Store.Share.del(list[0].id);
+      var left = after;
+      for (var j = 0; j < 40; j++) { await sleep(400); left = (await rest(t() + '_share?select=id')).length; if (left === before) break; }
+      log('  나눔 삭제: ' + after + ' → ' + left + ' 줄');
+      var okDel = left === before;
+      log(okAdd && okDel ? '  ✅ 나눔존 정상' : '  ❌ 나눔존 문제');
+      return okAdd && okDel;
+    }
+    log('  ⚠ 진단 글을 못 찾아 삭제 확인을 건너뜀');
+    return okAdd;
+  }
+
+  (async function () {
+    try {
+      await load(scriptDir + '/config.js');
+      await load(scriptDir + '/content.js');
+      await load(scriptDir + '/store.js');
+      await load('../shared/db.js?v=' + Date.now());
+      var modeRes = await SKZDB.boot({ room: room, store: IN.Store, cfg: IN.CFG, onChange: function () { } });
+      log('boot ' + room + ' → ' + modeRes + ' / SKZDB ' + SKZDB.mode());
+      if (mode !== 'diag') {
+        /* 시작 상태 기록 */
+        var v0 = await views();
+        log('시작 views.__empty ' + JSON.stringify(v0.__empty || {}));
+      }
+      if (mode === 'diag') await diag();
+      else if (mode === 'race') window.__pass = await race();
+      else if (mode === 'sec') window.__pass = await sec();
+      else if (mode === 'share') window.__pass = await share();
+      log('--- 끝 ---');
+    } catch (err) {
+      log('💥 ' + (err && err.stack || err));
+    }
+    window.__done = true;
+  })();
+})();
+</script>
+</body>
+</html>
