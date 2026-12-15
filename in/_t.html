@@ -87,25 +87,49 @@
   }
 
   /* ── 1) 큰 저장이 브라우저에서 실패하는지 크기별 확인 ── */
+  function randPad(kb) {
+    var chunk = '';
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    for (var i = 0; i < 8192; i++) chunk += chars[(Math.random() * chars.length) | 0];
+    var need = Math.ceil(kb * 1024), s = '';
+    while (s.length < need) s += chunk;
+    return s.slice(0, need);
+  }
   async function diag() {
     log('== diag · room=' + room);
-    var pad = function (kb) {
-      var s = '', chunk = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-      var need = Math.ceil(kb * 1024);
-      while (s.length < need) s += chunk;
-      return s.slice(0, need);
-    };
-    for (var kb of [10, 100, 300, 600, 1000]) {
-      var body = pad(kb);
+    for (var kb of [10, 100, 300, 1000, 2000, 4000, 6000]) {
       var r = await rpcRaw(t() + '_admin_post_save', {
         p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery',
-        p_posts: [{ ord: 0, title: 'diag' + kb, src: 'data:image/jpeg;base64,' + body, file: '', desc_text: '', note: '', youtube_id: '', search_url: '' }]
+        p_posts: [{ ord: 0, title: 'diag' + kb, src: 'data:image/jpeg;base64,' + randPad(kb), file: '', desc_text: '', note: '', youtube_id: '', search_url: '' }]
       });
       log('  src ' + kb + 'KB → 요청 ' + Math.round(r.bytes / 1024) + 'KB · ' + r.status + ' · ' + r.ms + 'ms · ' + r.body);
       await sleep(150);
     }
     await rpcRaw(t() + '_admin_post_save', { p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery', p_posts: [] });
     log('  (정리 완료)');
+  }
+
+  /* ── 1-b) 실제 사진 N장 한 번에 저장 (관리자 여러 장 올리기와 같은 경로) ── */
+  async function big() {
+    var n = Number(qs.get('n') || 20);
+    log('== big · room=' + room + ' · 사진 ' + n + '장');
+    var base = room === 'in' ? 'assets/perks/phone/' : '../in/assets/perks/phone/';
+    var items = [];
+    for (var i = 0; i < n; i++) {
+      var no = String((i % 40) + 1).padStart(2, '0');
+      items.push({ src: await storePhoto(base + 'perks-phone-' + no + '.jpg'), title: 'big' + i });
+    }
+    log('  idb 준비 ' + items.length + '장');
+    var t0 = Date.now();
+    IN.Store.setPosts('gallery', items);
+    var remote = -1;
+    for (var j = 0; j < 90; j++) {
+      await sleep(500);
+      remote = await rows('gallery');
+      if (remote === n) break;
+    }
+    log('  ' + Math.round((Date.now() - t0) / 1000) + '초 뒤 → 서버 ' + remote + '장 · 로컬 ' + (IN.Store.content().posts.gallery || []).length + '장 (기대 ' + n + ')');
+    log(remote === n ? '  ✅ 저장 성공' : '  ❌ 저장 실패');
   }
 
   /* ── 2) 갤러리 업로드 도중 무대직캠 전체 삭제 ── */
@@ -236,6 +260,7 @@
         log('시작 views.__empty ' + JSON.stringify(v0.__empty || {}));
       }
       if (mode === 'diag') await diag();
+      else if (mode === 'big') await big();
       else if (mode === 'race') window.__pass = await race();
       else if (mode === 'sec') window.__pass = await sec();
       else if (mode === 'share') window.__pass = await share();
