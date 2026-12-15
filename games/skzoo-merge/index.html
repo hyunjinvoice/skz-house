@@ -3,33 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스키주 합체 퍼즐</title>
+<title>스키즈 셀카 합체 퍼즐</title>
+<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
   :root{
-    --cream:#FFF7EE;
-    --ink:#4A2F42;
-    --ink-soft:#8A6C7E;
-    --line:#F0D3E2;
-    --pink:#FF7FA8;
-    --mint:#63C7B6;
-    --card:rgba(255,255,255,.78);
+    --bg:#141029;
+    --bg2:#1B1638;
+    --cream:#F6EFE4;
+    --cream-soft:#C9BFDA;
+    --muted:#8F85AB;
+    --gold:rgba(240,223,168,.42);
+    --gold-soft:rgba(240,223,168,.16);
+    --panel:rgba(255,255,255,.045);
+    --line:rgba(240,223,168,.22);
+    --pink:#FF9DBE;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
     margin:0;
-    color:var(--ink);
+    color:var(--cream);
     font-family:Pretendard, system-ui, -apple-system, sans-serif;
     background:
-      radial-gradient(140% 70% at 50% -8%, #FFE3EF 0%, rgba(255,227,239,0) 62%),
-      radial-gradient(90% 60% at 100% 100%, #E4F7F1 0%, rgba(228,247,241,0) 60%),
-      var(--cream);
+      radial-gradient(120% 60% at 50% -6%, #2A2150 0%, rgba(42,33,80,0) 62%),
+      radial-gradient(80% 55% at 100% 102%, #1D3350 0%, rgba(29,51,80,0) 62%),
+      var(--bg);
     overflow:hidden;
     overscroll-behavior:none;
     -webkit-user-select:none; user-select:none;
   }
   .wrap{
-    height:100dvh;
+    height:calc(100dvh - var(--skz-bar-h, 0px));
     max-width:520px;
     margin:0 auto;
     display:flex;
@@ -49,40 +56,39 @@
   .ttl h1{
     margin:0;
     font-family:Jua, Pretendard, sans-serif;
-    font-size:clamp(18px, 5.2vw, 22px);
+    font-size:clamp(17px, 5vw, 21px);
     font-weight:400;
     letter-spacing:-.01em;
-    color:#6B3B57;
+    color:var(--cream);
     display:flex; align-items:center; gap:5px;
     line-height:1.15;
   }
   .ttl p{
     margin:3px 0 0;
     font-size:10.5px;
-    color:var(--ink-soft);
-    letter-spacing:.02em;
+    color:var(--cream-soft);
+    letter-spacing:.01em;
     display:flex; align-items:center; gap:5px;
   }
   .ttl p i{
-    width:5px;height:5px;border-radius:50%;background:var(--mint);
+    width:5px;height:5px;border-radius:50%;background:var(--pink);
     display:inline-block; flex:0 0 auto;
   }
   .stats{display:flex; gap:5px; align-items:stretch;}
   .stat{
-    background:var(--card);
-    border:1.5px solid var(--line);
-    border-radius:13px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
     padding:4px 9px 5px;
     min-width:58px;
     text-align:right;
-    box-shadow:0 2px 0 rgba(240,211,226,.55);
   }
   .stat span{
     display:block;
     font-family:"JetBrains Mono", monospace;
     font-size:8px;
-    letter-spacing:.14em;
-    color:#B194A6;
+    letter-spacing:.16em;
+    color:var(--muted);
   }
   .stat b{
     display:block;
@@ -90,55 +96,53 @@
     font-size:16px;
     font-weight:700;
     line-height:1.1;
+    color:var(--cream);
     font-variant-numeric:tabular-nums;
   }
-  .stat.best b{color:#E4699A;}
+  .stat.best b{color:#FFC9DC;}
   .snd{
-    background:var(--card);
-    border:1.5px solid var(--line);
-    border-radius:13px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
     width:30px;
-    color:#B194A6;
+    color:var(--muted);
     font-size:13px;
     padding:0;
     cursor:pointer;
-    box-shadow:0 2px 0 rgba(240,211,226,.55);
   }
-  .snd.on{color:var(--pink);}
+  .snd.on{color:#FFC9DC;}
 
   /* ---------- next ---------- */
   .nextbar{
     display:flex; align-items:center; gap:8px;
-    background:var(--card);
-    border:1.5px solid var(--line);
-    border-radius:14px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:13px;
     padding:4px 10px 4px 8px;
-    box-shadow:0 2px 0 rgba(240,211,226,.5);
   }
   .nextbar .lb{
     font-family:"JetBrains Mono", monospace;
-    font-size:8.5px; letter-spacing:.16em; color:#B194A6;
+    font-size:8.5px; letter-spacing:.16em; color:var(--muted);
   }
   .nx{display:flex; align-items:center; gap:6px; min-width:0;}
   .nx img{
-    width:27px;height:27px;
+    width:26px;height:26px;
     border-radius:50%;
-    background:#fff;
-    border:2px solid #F5DDE9;
-    object-fit:contain;
+    object-fit:cover;
+    border:2px solid var(--pink);
     flex:0 0 auto;
   }
   .nx em{
     font-style:normal;
     font-family:Jua, sans-serif;
     font-size:13px;
-    color:#6B3B57;
+    color:var(--cream);
     white-space:nowrap;
   }
   .nextbar .tip{
     margin-left:auto;
     font-size:9.5px;
-    color:#B194A6;
+    color:var(--muted);
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
@@ -156,8 +160,8 @@
   .board{position:relative; line-height:0;}
   canvas{
     display:block;
-    border-radius:20px;
-    box-shadow:0 10px 24px -12px rgba(139,86,116,.45), 0 0 0 1px rgba(255,255,255,.7) inset;
+    border-radius:22px;
+    box-shadow:0 22px 44px -26px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.04) inset;
     touch-action:none;
     cursor:pointer;
   }
@@ -166,8 +170,9 @@
     position:absolute;
     left:50%; top:22%;
     transform:translate(-50%, 6px);
-    background:rgba(74,47,66,.82);
-    color:#FFF3F8;
+    background:rgba(20,16,41,.86);
+    border:1px solid var(--line);
+    color:var(--cream);
     font-size:11.5px;
     padding:7px 13px;
     border-radius:999px;
@@ -175,16 +180,16 @@
     transition:opacity .3s, transform .3s;
     pointer-events:none;
     white-space:nowrap;
-    backdrop-filter:blur(4px);
+    backdrop-filter:blur(6px);
   }
   .toast.show{opacity:1; transform:translate(-50%,0);}
 
   /* ---------- over ---------- */
   .over{
     position:absolute; inset:0;
-    border-radius:20px;
-    background:rgba(255,247,238,.58);
-    backdrop-filter:blur(2.5px);
+    border-radius:22px;
+    background:rgba(14,11,30,.62);
+    backdrop-filter:blur(3px);
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -197,54 +202,54 @@
   }
   .over.show{opacity:1; pointer-events:auto;}
   .over .card{
-    background:rgba(255,255,255,.95);
-    border:1.5px solid #F5DDE9;
-    border-radius:24px;
+    background:linear-gradient(180deg,#241D46,#1A1536);
+    border:1px solid var(--gold);
+    border-radius:22px;
     padding:20px 26px 22px;
-    box-shadow:0 18px 40px -22px rgba(139,86,116,.55);
+    box-shadow:0 24px 50px -26px rgba(0,0,0,.9);
     display:flex;
     flex-direction:column;
     align-items:center;
   }
   .over .go{
     font-family:"JetBrains Mono", monospace;
-    font-size:10px; letter-spacing:.34em; color:#C08AA6;
+    font-size:10px; letter-spacing:.34em; color:#E7C8D8;
   }
   .over h2{
     margin:4px 0 2px;
     font-family:Jua, sans-serif;
     font-weight:400;
-    font-size:clamp(26px, 8vw, 34px);
-    color:#6B3B57;
-    line-height:1;
+    font-size:clamp(24px, 7.4vw, 31px);
+    color:var(--cream);
+    line-height:1.1;
   }
   .over .sc{
     font-family:"JetBrains Mono", monospace;
     font-size:clamp(30px, 11vw, 44px);
     font-weight:700;
-    color:#E4699A;
+    color:#FFC9DC;
     line-height:1.15;
     font-variant-numeric:tabular-nums;
   }
-  .over .sub{font-size:11.5px; color:var(--ink-soft); margin-bottom:12px;}
-  .over .sub b{color:#6B3B57;}
+  .over .sub{font-size:11.5px; color:var(--muted); margin-bottom:12px;}
+  .over .sub b{color:var(--cream);}
   .btn{
     font-family:Jua, sans-serif;
     font-size:16px;
-    color:#fff;
-    background:linear-gradient(180deg,#FF9BBE,#F2699A);
+    color:#2A1030;
+    background:linear-gradient(180deg,#FFD0E0,#FFA3C4);
     border:none;
     border-radius:999px;
     padding:11px 26px;
-    box-shadow:0 5px 0 #D94F82, 0 10px 18px -8px rgba(217,79,130,.7);
+    box-shadow:0 5px 0 #D96F94, 0 12px 20px -10px rgba(217,111,148,.75);
     cursor:pointer;
     transition:transform .08s, box-shadow .08s;
   }
-  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #D94F82;}
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #D96F94;}
   .newbest{
     font-family:"JetBrains Mono", monospace;
     font-size:9px; letter-spacing:.2em;
-    color:#fff; background:#63C7B6;
+    color:#141029; background:#7FE0CE;
     padding:3px 9px; border-radius:999px;
     margin-bottom:6px;
     display:none;
@@ -254,7 +259,7 @@
   /* ---------- chain ---------- */
   .chain{
     display:flex;
-    align-items:center;
+    align-items:flex-start;
     justify-content:center;
     gap:2px;
     padding:2px 0 0;
@@ -263,30 +268,36 @@
     font-family:"JetBrains Mono", monospace;
     font-size:8px;
     letter-spacing:.14em;
-    color:#C0A3B4;
+    color:var(--muted);
     margin-right:4px;
+    align-self:center;
+  }
+  .chain .c{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    flex:1 1 0; min-width:0;
   }
   .chain img{
-    width:clamp(21px, 6.2vw, 27px);
-    height:clamp(21px, 6.2vw, 27px);
+    width:clamp(22px, 6.6vw, 30px);
+    height:clamp(22px, 6.6vw, 30px);
     border-radius:50%;
-    background:rgba(255,255,255,.7);
-    border:1.5px solid #F3DCE8;
-    object-fit:contain;
+    object-fit:cover;
+    border:2px solid #F3DCE8;
+    background:#241D46;
     flex:0 0 auto;
   }
-  .chain s{
-    color:#D9BFCE;
-    font-size:9px;
-    text-decoration:none;
-    margin:0 1px;
+  .chain span.nm{
+    font-family:Jua, sans-serif;
+    font-size:clamp(7.5px, 2.1vw, 9px);
+    color:var(--cream-soft);
+    white-space:nowrap;
+    line-height:1.1;
   }
 
   /* ---------- wide ---------- */
   .side{display:none;}
   @media (min-width:900px){
-    .wrap{max-width:860px; padding-top:22px; padding-bottom:22px; gap:14px;}
-    .ttl h1{font-size:26px;}
+    .wrap{max-width:900px; padding-top:22px; padding-bottom:22px; gap:14px;}
+    .ttl h1{font-size:25px;}
     .app{
       display:grid;
       grid-template-columns:minmax(0,1fr) 300px;
@@ -298,26 +309,25 @@
       display:flex;
       flex-direction:column;
       gap:10px;
-      background:rgba(255,255,255,.7);
-      border:1.5px solid var(--line);
-      border-radius:20px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:18px;
       padding:16px 16px 14px;
-      box-shadow:0 10px 24px -18px rgba(139,86,116,.5);
       align-self:stretch;
       justify-content:flex-start;
     }
     .side .sbest{
       display:flex; align-items:baseline; gap:8px;
-      border-bottom:1px dashed #EED2E0;
+      border-bottom:1px dashed rgba(240,223,168,.22);
       padding-bottom:9px;
     }
     .side .sbest span{
       font-family:"JetBrains Mono", monospace;
-      font-size:9px; letter-spacing:.18em; color:#B194A6;
+      font-size:9px; letter-spacing:.18em; color:var(--muted);
     }
     .side .sbest b{
       font-family:"JetBrains Mono", monospace;
-      font-size:22px; color:#E4699A; margin-left:auto;
+      font-size:22px; color:#FFC9DC; margin-left:auto;
       font-variant-numeric:tabular-nums;
     }
     .side h3{
@@ -325,38 +335,39 @@
       font-family:Jua, sans-serif;
       font-weight:400;
       font-size:13px;
-      color:#8A6C7E;
+      color:var(--cream);
       letter-spacing:.04em;
     }
     .side ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;}
     .side li{display:flex; align-items:center; gap:8px;}
     .side li img{
-      width:30px;height:30px;border-radius:50%;background:#fff;
-      border:2px solid #F3DCE8; object-fit:contain; flex:0 0 auto;
+      width:30px;height:30px;border-radius:50%;object-fit:cover;
+      border:2px solid var(--pink); flex:0 0 auto;
     }
-    .side li em{font-style:normal; font-family:Jua,sans-serif; font-size:13px; color:#6B3B57; line-height:1.1;}
-    .side li em small{display:block; font-family:"JetBrains Mono",monospace; font-size:8px; letter-spacing:.04em; color:#B194A6; margin-top:2px;}
+    .side li em{font-style:normal; font-family:Jua,sans-serif; font-size:13px; color:var(--cream); line-height:1.1;}
+    .side li em small{display:block; font-family:"JetBrains Mono",monospace; font-size:8px; letter-spacing:.04em; color:var(--muted); margin-top:2px;}
     .side li b{
       margin-left:auto;
       font-family:"JetBrains Mono", monospace;
-      font-size:10px; color:#B194A6; font-weight:500;
+      font-size:10px; color:var(--muted); font-weight:500;
     }
     .side .note{
       margin:2px 0 0;
       font-size:11px;
-      line-height:1.55;
-      color:#9C7D8F;
-      border-top:1px dashed #EED2E0;
+      line-height:1.6;
+      color:var(--cream-soft);
+      border-top:1px dashed rgba(240,223,168,.22);
       padding-top:9px;
     }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="ttl">
-      <h1>🍉 스키주 합체 퍼즐</h1>
-      <p><i></i>끌어서 조준, 놓으면 낙하</p>
+      <h1>📸 스키즈 셀카 합체 퍼즐</h1>
+      <p><i></i>작은 원(정인)부터 합쳐서 방찬까지</p>
     </div>
     <div class="stats">
       <div class="stat"><span>SCORE</span><b id="score">0</b></div>
@@ -367,8 +378,8 @@
 
   <div class="nextbar">
     <span class="lb">NEXT</span>
-    <span class="nx"><img id="nextImg" src="img/foxiny.png" alt=""><em id="nextName">폭시니</em></span>
-    <span class="tip" id="tip">같은 스키주끼리 닿으면 다음 의상으로 변신!</span>
+    <span class="nx"><img id="nextImg" src="img/selfie/jeongin.jpg?v=20261215a" alt=""><em id="nextName">정인</em></span>
+    <span class="tip" id="tip">같은 멤버 사진끼리 닿으면 다음 멤버로 합체!</span>
   </div>
 
   <div class="app">
@@ -379,7 +390,7 @@
         <div class="over" id="over">
           <div class="card">
             <div class="go">GAME OVER</div>
-            <h2>스키주가 넘쳤어요</h2>
+            <h2>자리가 꽉 찼어요</h2>
             <div class="sc" id="overScore">0</div>
             <div class="sub" id="overSub">최고 점수 <b>0</b></div>
             <span class="newbest" id="newbest">NEW BEST</span>
@@ -393,7 +404,7 @@
       <div class="sbest"><span>BEST SCORE</span><b id="bestSide">0</b></div>
       <h3>합체 순서</h3>
       <ul id="sideList"></ul>
-      <p class="note">같은 스키주끼리 닿으면 한 단계 위로 합체!<br>합체할 때마다 새 의상으로 갈아입어요 (화가 → 농부 → 핫초코 → 김장 → 찜질방 → 별낚시 → 소리꾼 → 소방관).<br>울프찬 두 마리가 만나면 +1500점.<br>위험선을 넘긴 채로 두면 게임 끝.</p>
+      <p class="note">같은 멤버 셀카끼리 닿으면 한 단계 위 멤버로 합체!<br>정인 → 승민 → 필릭스 → 한 → 현진 → 창빈 → 리노 → 방찬.<br>방찬 두 장이 만나면 +1500점.<br>위험선을 넘긴 채로 두면 게임 끝.</p>
     </aside>
   </div>
 
@@ -407,21 +418,24 @@
   /* ============ world constants ============ */
   const W = 360, H = 600;
   const LEFT = 10, RIGHT = W - 10, FLOOR = H - 12;
-  const JAR_R = 26;
+  const EDGE_R = 20;
+  const JAR_R = EDGE_R;
   const SPAWN_Y = 52;
   const DANGER = 108;
   const G = 1950;
   const TAU = Math.PI * 2;
+  const V = '?v=20261215a';
 
+  /* 셀카 순서: 작은 원(정인) → 큰 원(방찬) */
   const LEVELS = [
-    {file:'foxiny',    name:'폭시니',  ed:'꼬마 화가',   r:16,   ring:'#F2A25C', fill:'#FFF3E4'},
-    {file:'bbokari',   name:'뽁아리',  ed:'농부',       r:20,   ring:'#FF93C2', fill:'#FFEDF5'},
-    {file:'puppym',    name:'퍼핌',    ed:'핫초코 스파', r:24.5, ring:'#6FBFEA', fill:'#E8F6FF'},
-    {file:'hanquokka', name:'한쿼카',  ed:'김장',       r:30,   ring:'#A4C766', fill:'#F3FAE4'},
-    {file:'dwaekki',   name:'돼끼',    ed:'찜질방',     r:36.5, ring:'#C194E4', fill:'#F5EDFF'},
-    {file:'jiniret',   name:'지니렛',  ed:'별낚시',     r:44,   ring:'#EFC244', fill:'#FFFAE0'},
-    {file:'leebit',    name:'리빗',    ed:'소리꾼 한복', r:52,   ring:'#63C9B9', fill:'#E6F8F5'},
-    {file:'wolfchan',  name:'울프찬',  ed:'소방관',     r:61,   ring:'#E8798C', fill:'#FFECEF'}
+    {file:'jeongin',  name:'정인',    r:16,   ring:'#FFA8C8'},
+    {file:'seungmin', name:'승민',    r:20,   ring:'#F5E3B8'},
+    {file:'felix',    name:'필릭스',  r:24.5, ring:'#F6D06B'},
+    {file:'han',      name:'한',      r:30,   ring:'#7FE0CE'},
+    {file:'hyunjin',  name:'현진',    r:36.5, ring:'#C3B0F5'},
+    {file:'changbin', name:'창빈',    r:44,   ring:'#8BCBF5'},
+    {file:'lino',     name:'리노',    r:52,   ring:'#FF9DBE'},
+    {file:'bangchan', name:'방찬',    r:61,   ring:'#F7A961'}
   ];
   const PTS = [0, 10, 20, 40, 80, 160, 320, 640];
   const TOP_BONUS = 1500;
@@ -446,7 +460,7 @@
   /* ============ images ============ */
   const IMGS = LEVELS.map(function(l){
     const im = new Image();
-    im.src = 'img/' + l.file + '.png';
+    im.src = 'img/selfie/' + l.file + '.jpg' + V;
     im.decoding = 'async';
     return im;
   });
@@ -524,6 +538,11 @@
     return SPAWN_WEIGHTS[(Math.random() * SPAWN_WEIGHTS.length) | 0];
   }
   function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  /* 캔버스 글자는 DOM 이 아니라서 shared/i18n.js 가 직접 못 바꿉니다 — 사전을 직접 물어봅니다 */
+  function tr(s){
+    try{ if(window.SKZI18N && window.SKZI18N.t) return window.SKZI18N.t(s); }catch(e){}
+    return s;
+  }
 
   /* ============ bodies ============ */
   function addBody(x, y, level, vx, vy){
@@ -552,9 +571,10 @@
 
   function paintNext(){
     const l = LEVELS[nextLevel];
-    nextImg.src = 'img/' + l.file + '.png';
+    nextImg.src = 'img/selfie/' + l.file + '.jpg' + V;
+    nextImg.style.borderColor = l.ring;
     nextName.textContent = l.name;
-    nextImg.title = l.name + ' · ' + l.ed;
+    nextImg.alt = l.name + ' 셀카';
   }
 
   /* ============ physics ============ */
@@ -646,8 +666,8 @@
 
       if(lv >= LEVELS.length){
         addScore(TOP_BONUS, mx, my);
-        burst(mx, my, 52, '#FFD166', 26);
-        rings.push({x:mx, y:my, r:26, max:150, life:.55, t:.55, color:'#FFD166'});
+        burst(mx, my, 52, '#FFD9E7', 26);
+        rings.push({x:mx, y:my, r:26, max:150, life:.55, t:.55, color:'#FFD9E7'});
         blip(880, .16, 'sine', .06);
         setTimeout(function(){ blip(1180, .18, 'sine', .05); }, 90);
         shake = 6;
@@ -705,38 +725,54 @@
   (function paintBg(){
     const g = bgCv.getContext('2d');
     g.scale(2, 2);
+
+    /* 바탕: 밤하늘 같은 진보라 + 아래로 갈수록 살짝 밝게 */
     const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#FFF2F8');
-    grad.addColorStop(.5, '#FFF8F0');
-    grad.addColorStop(1, '#FFF0E4');
+    grad.addColorStop(0, '#191334');
+    grad.addColorStop(.55, '#151029');
+    grad.addColorStop(1, '#120E22');
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
 
-    g.fillStyle = 'rgba(228,183,207,.32)';
-    for(let y = 14; y < H; y += 21){
-      for(let x = 13; x < W; x += 21){
-        g.beginPath(); g.arc(x, y, 1.15, 0, TAU); g.fill();
+    /* 가운데 은은한 빛 */
+    const gl = g.createRadialGradient(W * .5, H * .3, 0, W * .5, H * .3, H * .62);
+    gl.addColorStop(0, 'rgba(120,96,180,.34)');
+    gl.addColorStop(1, 'rgba(120,96,180,0)');
+    g.fillStyle = gl;
+    g.fillRect(0, 0, W, H);
+
+    /* 점 격자 (샘플의 도트 느낌) */
+    g.fillStyle = 'rgba(255,255,255,.055)';
+    for(let y = 16; y < H; y += 22){
+      for(let x = 14; x < W; x += 22){
+        g.beginPath(); g.arc(x, y, .9, 0, TAU); g.fill();
       }
     }
-    // soft blobs
-    g.globalAlpha = .5;
-    const b1 = g.createRadialGradient(66, 120, 0, 66, 120, 110);
-    b1.addColorStop(0, 'rgba(255,205,228,.7)'); b1.addColorStop(1, 'rgba(255,205,228,0)');
-    g.fillStyle = b1; g.fillRect(0, 0, W, H);
-    const b2 = g.createRadialGradient(300, 420, 0, 300, 420, 130);
-    b2.addColorStop(0, 'rgba(200,241,235,.75)'); b2.addColorStop(1, 'rgba(200,241,235,0)');
-    g.fillStyle = b2; g.fillRect(0, 0, W, H);
-    g.globalAlpha = 1;
+
+    /* 작은 별 */
+    for(let i = 0; i < 34; i++){
+      const x = Math.random() * W, y = Math.random() * H;
+      const a = .08 + Math.random() * .18;
+      g.fillStyle = 'rgba(255,246,232,' + a.toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, Math.random() * 1.1 + .35, 0, TAU); g.fill();
+    }
   })();
 
-  function jarPath(){
+  /* 둥근 사각형 병 프레임 */
+  function jarPath(rr){
+    const r = rr === undefined ? EDGE_R : rr;
+    const x0 = LEFT, x1 = RIGHT, y0 = 6, y1 = FLOOR;
     ctx.beginPath();
-    ctx.moveTo(LEFT, 0);
-    ctx.lineTo(LEFT, FLOOR - JAR_R);
-    ctx.quadraticCurveTo(LEFT, FLOOR, LEFT + JAR_R, FLOOR);
-    ctx.lineTo(RIGHT - JAR_R, FLOOR);
-    ctx.quadraticCurveTo(RIGHT, FLOOR, RIGHT, FLOOR - JAR_R);
-    ctx.lineTo(RIGHT, 0);
+    ctx.moveTo(x0 + r, y0);
+    ctx.lineTo(x1 - r, y0);
+    ctx.quadraticCurveTo(x1, y0, x1, y0 + r);
+    ctx.lineTo(x1, y1 - r);
+    ctx.quadraticCurveTo(x1, y1, x1 - r, y1);
+    ctx.lineTo(x0 + r, y1);
+    ctx.quadraticCurveTo(x0, y1, x0, y1 - r);
+    ctx.lineTo(x0, y0 + r);
+    ctx.quadraticCurveTo(x0, y0, x0 + r, y0);
+    ctx.closePath();
   }
 
   /* ============ render ============ */
@@ -753,44 +789,39 @@
 
     ctx.drawImage(bgCv, 0, 0, W, H);
 
-    // jar glass
+    /* 보드 판 + 금색 테두리 */
     jarPath();
-    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.fillStyle = 'rgba(255,255,255,.028)';
     ctx.fill();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = 'rgba(255,255,255,.55)';
-    ctx.stroke();
-    jarPath();
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = '#EFC8DB';
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(240,223,168,.42)';
     ctx.stroke();
 
-    // danger line
+    /* 위험선 */
     ctx.save();
     if(warn){
       const band = ctx.createLinearGradient(0, 0, 0, DANGER + 10);
-      band.addColorStop(0, 'rgba(255,90,130,.16)');
-      band.addColorStop(1, 'rgba(255,90,130,0)');
+      band.addColorStop(0, 'rgba(255,120,160,.18)');
+      band.addColorStop(1, 'rgba(255,120,160,0)');
       ctx.fillStyle = band;
-      ctx.fillRect(LEFT + 2, 0, RIGHT - LEFT - 4, DANGER + 10);
+      ctx.fillRect(LEFT + 2, 2, RIGHT - LEFT - 4, DANGER + 10);
     }
     ctx.setLineDash([7, 7]);
-    ctx.lineWidth = warn ? 2.6 : 1.6;
+    ctx.lineWidth = warn ? 2.4 : 1.5;
     ctx.strokeStyle = warn
-      ? 'rgba(235,70,115,' + (0.65 + 0.3 * Math.sin(Date.now() / 160)).toFixed(2) + ')'
-      : 'rgba(255,120,158,.5)';
+      ? 'rgba(255,138,176,' + (0.6 + 0.3 * Math.sin(Date.now() / 160)).toFixed(2) + ')'
+      : 'rgba(255,157,190,.42)';
     ctx.beginPath();
-    ctx.moveTo(LEFT + 5, DANGER);
-    ctx.lineTo(RIGHT - 5, DANGER);
+    ctx.moveTo(LEFT + 6, DANGER);
+    ctx.lineTo(RIGHT - 6, DANGER);
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = warn ? 'rgba(221,64,108,.95)' : 'rgba(214,132,166,.7)';
+    ctx.fillStyle = warn ? 'rgba(255,168,196,.95)' : 'rgba(201,191,218,.6)';
     ctx.font = '9px Jua, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('위험선', RIGHT - 6, DANGER - 4);
+    ctx.fillText(tr('위험선'), RIGHT - 8, DANGER - 4);
 
-    // aim guide
+    /* 조준선 */
     if(state === 'play' && cooldown <= 0.001){
       const r = LEVELS[curLevel].r;
       const x = clamp(aimX, LEFT + r + 1, RIGHT - r - 1);
@@ -805,8 +836,8 @@
       }
       ctx.save();
       ctx.setLineDash([4, 8]);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(120,190,180,.38)';
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(255,255,255,.24)';
       ctx.beginPath();
       ctx.moveTo(x, SPAWN_Y + r);
       ctx.lineTo(x, stopY - 2);
@@ -814,10 +845,10 @@
       ctx.restore();
     }
 
-    // bodies
+    /* 사진 원들 */
     for(let i = 0; i < bodies.length; i++) drawBody(bodies[i]);
 
-    // effects
+    /* 파티클 */
     for(let i = 0; i < particles.length; i++){
       const p = particles[i];
       const k = p.t / p.life;
@@ -832,7 +863,7 @@
     for(let i = 0; i < rings.length; i++){
       const g = rings[i];
       const k = 1 - g.t / g.life;
-      ctx.globalAlpha = Math.max(0, g.t / g.life) * .85;
+      ctx.globalAlpha = Math.max(0, g.t / g.life) * .9;
       ctx.lineWidth = 3 * (g.t / g.life) + .5;
       ctx.strokeStyle = g.color;
       ctx.beginPath();
@@ -841,28 +872,27 @@
     }
     ctx.globalAlpha = 1;
 
-    // aiming piece
+    /* 조준 중인 사진 */
     if(state === 'play'){
       const r = LEVELS[curLevel].r;
       const x = clamp(aimX, LEFT + r + 1, RIGHT - r - 1);
       const ready = cooldown <= 0.001;
-      ctx.globalAlpha = ready ? 1 : .38;
+      ctx.globalAlpha = ready ? 1 : .4;
       drawPiece(x, SPAWN_Y, curLevel, 0, 1, true);
       ctx.globalAlpha = 1;
     }
 
-    // floats
+    /* 점수 말풍선 */
     ctx.textAlign = 'center';
     for(let i = 0; i < floats.length; i++){
       const f = floats[i];
       const k = f.t / f.life;
       ctx.globalAlpha = Math.max(0, k);
       ctx.font = 'bold 15px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#E4699A';
+      ctx.fillStyle = '#FFD9E7';
       ctx.fillText(f.text, f.x, f.y - (1 - k) * 34);
     }
     ctx.globalAlpha = 1;
-
   }
 
   function drawPiece(x, y, level, tilt, sc, ghost){
@@ -872,52 +902,61 @@
     ctx.translate(x, y);
     if(tilt) ctx.rotate(tilt);
 
-    // shadow
+    /* 바깥 은은한 빛 */
     ctx.beginPath();
-    ctx.arc(0, r * 0.1, r, 0, TAU);
-    ctx.fillStyle = 'rgba(150,100,125,.10)';
-    ctx.fill();
+    ctx.arc(0, 0, r + 1.5, 0, TAU);
+    ctx.strokeStyle = L.ring;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
 
-    // disc
+    /* 사진 (원형 마스킹) */
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(0, 0, r, 0, TAU);
-    ctx.fillStyle = L.fill;
-    ctx.fill();
-    ctx.lineWidth = Math.max(2, r * 0.075);
+    ctx.arc(0, 0, r - 1, 0, TAU);
+    ctx.clip();
+    ctx.fillStyle = '#241D46';
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    const im = IMGS[level];
+    if(im && im.complete && im.naturalWidth){
+      ctx.drawImage(im, -r, -r, r * 2, r * 2);
+    }
+    /* 위쪽 유리 반사 */
+    const sh = ctx.createLinearGradient(0, -r, 0, r * 0.15);
+    sh.addColorStop(0, 'rgba(255,255,255,.17)');
+    sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+
+    /* 멤버별 링 */
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1, r - 1.6), 0, TAU);
+    ctx.lineWidth = Math.max(2, r * 0.085);
     ctx.strokeStyle = L.ring;
     ctx.stroke();
 
-    // glossy top
-    ctx.save();
+    /* 안쪽 가는 선 */
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.94, 0, TAU);
-    ctx.clip();
-    const sh = ctx.createLinearGradient(0, -r, 0, r);
-    sh.addColorStop(0, 'rgba(255,255,255,.55)');
-    sh.addColorStop(.45, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sh;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.arc(0, 0, Math.max(0.5, r - 1.6 - Math.max(2, r * 0.085) / 2), 0, TAU);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(18,14,34,.45)';
+    ctx.stroke();
 
-    const im = IMGS[level];
-    if(im && im.complete && im.naturalWidth){
-      const s = r * 1.92;
-      ctx.drawImage(im, -s / 2, -s / 2 + r * 0.04, s, s);
-    }
-    ctx.restore();
-
-    // rim highlight
+    /* 왼쪽 위 하이라이트 */
     ctx.beginPath();
-    ctx.arc(0, 0, r - Math.max(1.5, r * 0.035), -2.3, -0.9);
-    ctx.lineWidth = Math.max(1, r * 0.05);
-    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.arc(0, 0, Math.max(1, r - 3), -2.35, -1.0);
+    ctx.lineWidth = Math.max(1, r * 0.045);
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
     ctx.stroke();
 
     if(ghost){
       ctx.beginPath();
       ctx.arc(0, 0, r + 3.5, 0, TAU);
       ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = 'rgba(120,190,180,.55)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(255,255,255,.4)';
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -947,7 +986,6 @@
         if(pending.length) resolveMerges();
       }
 
-      // game over check
       let danger = false;
       warn = 0;
       for(let i = 0; i < bodies.length; i++){
@@ -968,7 +1006,6 @@
       }
     }
 
-    // effects
     for(let i = particles.length - 1; i >= 0; i--){
       const p = particles[i];
       p.t -= dt;
@@ -1060,7 +1097,6 @@
       e.preventDefault();
       setAim(e.clientX);
     }else if(e.pointerType === 'mouse'){
-      // desktop hover preview
       const r = LEVELS[curLevel].r;
       aimX = clamp(worldX(e.clientX), LEFT + r + 1, RIGHT - r - 1);
     }
@@ -1113,20 +1149,21 @@
     new ResizeObserver(fit).observe(stage);
   }
 
-  /* ============ chain ============ */
+  /* ============ chain / list ============ */
   (function buildChain(){
     const el = document.getElementById('chain');
-    LEVELS.forEach(function(l, i){
-      if(i){
-        const s = document.createElement('s');
-        s.textContent = '›';
-        el.appendChild(s);
-      }
+    LEVELS.forEach(function(l){
+      const cell = document.createElement('span');
+      cell.className = 'c';
       const im = document.createElement('img');
-      im.src = 'img/' + l.file + '.png';
-      im.alt = l.name + ' ' + l.ed;
-      im.title = l.name + ' · ' + l.ed;
-      el.appendChild(im);
+      im.src = 'img/selfie/' + l.file + '.jpg' + V;
+      im.alt = l.name + ' 셀카';
+      im.style.borderColor = l.ring;
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = l.name;
+      cell.appendChild(im); cell.appendChild(nm);
+      el.appendChild(cell);
     });
 
     const ul = document.getElementById('sideList');
@@ -1134,11 +1171,12 @@
       LEVELS.forEach(function(l, i){
         const li = document.createElement('li');
         const im = document.createElement('img');
-        im.src = 'img/' + l.file + '.png';
-        im.alt = l.name + ' ' + l.ed;
+        im.src = 'img/selfie/' + l.file + '.jpg' + V;
+        im.alt = l.name + ' 셀카';
+        im.style.borderColor = l.ring;
         const em = document.createElement('em');
         em.textContent = l.name;
-        em.insertAdjacentHTML('beforeend', '<small>' + l.ed + '</small>');
+        em.insertAdjacentHTML('beforeend', '<small>' + (i + 1) + '단계' + (i === LEVELS.length - 1 ? ' · 최종' : '') + '</small>');
         const b = document.createElement('b');
         b.textContent = i === LEVELS.length - 1 ? '×2 → +' + TOP_BONUS : '+' + PTS[i + 1];
         li.appendChild(im); li.appendChild(em); li.appendChild(b);
@@ -1157,7 +1195,7 @@
   toast.classList.add('show');
   setTimeout(function(){ toast.classList.remove('show'); }, 3400);
 
-  // debug hook for automated play-testing
+  /* debug hook for automated play-testing */
   window.__skzoo = {
     drop: function(x){ aimX = clamp(x, LEFT + 60, RIGHT - 60); cooldown = 0; dropPiece(); },
     bodies: function(){ return bodies.length; },
@@ -1170,6 +1208,9 @@
       const r = LEVELS[level].r;
       addBody(clamp(x, LEFT + r, RIGHT - r), FLOOR - r - 1, level, 0, 0);
     },
+    imgs: function(){
+      return IMGS.map(function(im){ return {ok: !!(im.complete && im.naturalWidth), w: im.naturalWidth, h: im.naturalHeight}; });
+    },
     dump: function(){
       return bodies.map(function(b){
         return {x:Math.round(b.x), y:Math.round(b.y), r:Math.round(b.r), lv:b.level, dead:!!b.dead, age:+b.age.toFixed(2)};
@@ -1178,5 +1219,8 @@
   };
 })();
 </script>
+<script src="../../js/config.js?v=20261215a"></script>
+<script src="../../shared/i18n.js?v=20261215a"></script>
+<script src="../../shared/bug-report.js?v=20261215a"></script>
 </body>
 </html>
