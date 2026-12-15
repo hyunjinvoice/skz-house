@@ -950,7 +950,7 @@
       var card = current.card, rev = current.rev;
       var z = ZOO[card.zoo];
       var read = rev ? card.rev : card.up;
-      var W = 1080, H = 1720;
+      var W = 1080, H = 1620;
       var cv = document.createElement('canvas');
       cv.width = W; cv.height = H;
       var ctx = cv.getContext('2d');
@@ -969,9 +969,8 @@
 
       var img = new Image();
       img.onload = function(){
-        var cw2 = 560, ch2 = 840, x2 = (W - cw2) / 2, y2 = 120;
+        var cw2 = 600, ch2 = 900, x2 = (W - cw2) / 2, y2 = 104;
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
         ctx.translate(x2 + cw2/2, y2 + ch2/2);
         if (rev) ctx.rotate(Math.PI);
         ctx.drawImage(img, -cw2/2, -ch2/2, cw2, ch2);
@@ -982,7 +981,7 @@
           ctx.fillStyle = 'rgba(20,11,34,.92)';
           ctx.strokeStyle = 'rgba(233,199,124,.8)';
           ctx.lineWidth = 2;
-          var bw = 300, bh = 54, bx = W - 90 - bw, by = 92;
+          var bw = 300, bh = 54, bx = W - 78 - bw, by = 74;
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 27); else ctx.rect(bx, by, bw, bh);
           ctx.fill(); ctx.stroke();
@@ -993,7 +992,7 @@
         }
 
         ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        var y = 1080;
+        var y = 1084;
         ctx.fillStyle = '#e9c77c'; ctx.font = '500 26px system-ui, sans-serif';
         ctx.fillText(card.num + ' · ' + card.en, W/2, y);
         y += 74;
@@ -1002,7 +1001,7 @@
         y += 46;
         ctx.fillStyle = 'rgba(248,240,221,.62)'; ctx.font = '400 26px system-ui, sans-serif';
         ctx.fillText(z.name + ' · ' + z.member + '  ·  ' + (rev ? '역방향' : '정방향'), W/2, y);
-        y += 30;
+        y += 42;
         ctx.fillStyle = 'rgba(233,199,124,.9)'; ctx.font = '500 26px system-ui, sans-serif';
         ctx.fillText(read.kw.join('  ·  '), W/2, y);
 
@@ -1014,7 +1013,9 @@
           y += 46;
         }
 
-        y = H - 96;
+        y = H - 84;
+        ctx.strokeStyle = 'rgba(233,199,124,.22)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(W/2 - 200, y - 46); ctx.lineTo(W/2 + 200, y - 46); ctx.stroke();
         ctx.fillStyle = 'rgba(233,199,124,.55)'; ctx.font = '400 22px system-ui, sans-serif';
         ctx.fillText('STAY TAROT · hyunjinvoice.github.io/skz-house', W/2, y);
 
