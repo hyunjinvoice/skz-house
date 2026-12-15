@@ -355,9 +355,10 @@
 
   (async function () {
     try {
-      await load(scriptDir + '/config.js');
-      await load(scriptDir + '/content.js');
-      await load(scriptDir + '/store.js');
+      var bust = '?v=' + Date.now();
+      await load(scriptDir + '/config.js' + bust);
+      await load(scriptDir + '/content.js' + bust);
+      await load(scriptDir + '/store.js' + bust);
       await load('../shared/db.js?v=' + Date.now());
       var modeRes = await SKZDB.boot({ room: room, store: IN.Store, cfg: IN.CFG, onChange: function () { } });
       log('boot ' + room + ' → ' + modeRes + ' / SKZDB ' + SKZDB.mode());
