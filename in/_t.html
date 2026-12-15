@@ -264,29 +264,84 @@
     return fails.length === 0;
   }
 
-  /* ── 4) 나눔존 등록 · 삭제 ── */
+  /* ── 4) 나눔존 · 자랑존 ── */
+  async function adminShares() {
+    const r = await rpcRaw(t() + '_admin_share_list', { p_pw: IN.CFG.ADMIN_PASSWORD });
+    try { return { status: r.status, list: (JSON.parse(r.body).shares) || [] }; } catch (e) { return { status: r.status, list: [] }; }
+  }
   async function share() {
     log('== share · room=' + room);
-    var before = (await rest(t() + '_share?select=id')).length;
+    try { sessionStorage.setItem(String((IN.CFG.KEYS.content || '')).split('.')[0] + '.admin', '1'); } catch (e) { }
+    var ok = true;
+
+    /* 등록 */
     IN.Store.Share.add({ nick: '진단', title: '진단글', give: '테스트', body: '테스트', contact: {}, password: 'x', photos: [] });
-    var after = 0;
-    for (var i = 0; i < 40; i++) { await sleep(400); after = (await rest(t() + '_share?select=id')).length; if (after > before) break; }
-    log('  나눔 등록: ' + before + ' → ' + after + ' 줄');
-    var okAdd = after === before + 1;
-    /* 관리자 삭제 */
-    var list = await rest(t() + '_share?select=id,nick,title&order=created_at.desc&limit=1');
-    if (list.length && list[0].nick === '진단') {
-      try { sessionStorage.setItem(String((IN.CFG.KEYS.content || '')).split('.')[0] + '.admin', '1'); } catch (e) { }
-      IN.Store.Share.del(list[0].id);
-      var left = after;
-      for (var j = 0; j < 40; j++) { await sleep(400); left = (await rest(t() + '_share?select=id')).length; if (left === before) break; }
-      log('  나눔 삭제: ' + after + ' → ' + left + ' 줄');
-      var okDel = left === before;
-      log(okAdd && okDel ? '  ✅ 나눔존 정상' : '  ❌ 나눔존 문제');
-      return okAdd && okDel;
+    var mine = null;
+    for (var i = 0; i < 40; i++) {
+      await sleep(400);
+      var all = (await adminShares()).list || [];
+      mine = all.find(function (s) { return s.nick === '진단'; });
+      if (mine) break;
     }
-    log('  ⚠ 진단 글을 못 찾아 삭제 확인을 건너뜀');
-    return okAdd;
+    log('  나눔 등록 → ' + (mine ? '✓ 서버에 pending 으로 올라감 (' + mine.id + ')' : '✗ 서버에 안 올라감'));
+    ok = ok && !!mine;
+    if (!mine) return false;
+
+    /* 승인 */
+    IN.Store.Share.update(mine.id, { status: 'approved' });
+    var st = '';
+    for (var j = 0; j < 30; j++) {
+      await sleep(400);
+      var rows2 = (await adminShares()).list || [];
+      var row = rows2.find(function (s) { return s.id === mine.id; });
+      st = row && row.status;
+      if (st === 'approved') break;
+    }
+    log('  나눔 승인 → ' + (st === 'approved' ? '✓ approved' : '✗ ' + st));
+    ok = ok && st === 'approved';
+
+    /* 삭제 */
+    IN.Store.Share.del(mine.id);
+    var gone = false;
+    for (var k = 0; k < 30; k++) {
+      await sleep(400);
+      var rows3 = (await adminShares()).list || [];
+      gone = !rows3.some(function (s) { return s.id === mine.id; });
+      if (gone) break;
+    }
+    log('  나눔 삭제 → ' + (gone ? '✓ 목록에서 사라짐' : '✗ 아직 남아 있음'));
+    ok = ok && gone;
+
+    /* 자랑존 (테이블이 있는 방만) */
+    if (room === 'in' || room === 'leeknow') {
+      if (!IN.Store.Zone) { log('  자랑존 없음 — 건너뜀'); }
+      else {
+        IN.Store.Zone.add({ nick: '진단', comment: '테스트', pw: 'x', img: '', thumb: '', createdAt: new Date().toISOString() });
+        var z = null;
+        for (var m = 0; m < 40; m++) {
+          await sleep(400);
+          var zs = await rest(t() + '_zone?select=id,nick&order=created_at.desc&limit=5');
+          z = zs.find(function (x) { return x.nick === '진단'; });
+          if (z) break;
+        }
+        log('  자랑존 등록 → ' + (z ? '✓' : '✗'));
+        ok = ok && !!z;
+        if (z) {
+          IN.Store.Zone.del(z.id);
+          var zgone = false;
+          for (var q = 0; q < 30; q++) {
+            await sleep(400);
+            var zs2 = await rest(t() + '_zone?select=id');
+            zgone = !zs2.some(function (x) { return x.id === z.id || x.nick === '진단'; });
+            if (zgone) break;
+          }
+          log('  자랑존 삭제 → ' + (zgone ? '✓' : '✗'));
+          ok = ok && zgone;
+        }
+      }
+    }
+    log(ok ? '  ✅ 나눔·자랑존 정상' : '  ❌ 나눔·자랑존 문제');
+    return ok;
   }
 
   (async function () {
