@@ -3,51 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#150c25">
-<title>오늘의 덕질 운세 타로</title>
+<title>오늘의 덕질 운세 타로 · 스키주 메이저 아르카나 16장</title>
+<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
 <style>
   :root{
-    --v0:#120a1f; --v1:#1b0f2e; --v2:#2a1745; --v3:#3d2159;
+    --v0:#0e0719; --v1:#170d28; --v2:#241338; --v3:#33204c;
     --gold:#e9c77c; --gold-hi:#fbeac0; --gold-dim:#a9834a;
-    --cream:#f8f0dd; --cream-2:#eaddc2;
-    --rose:#e7a6be;
-    --line:rgba(233,199,124,.24);
+    --cream:#f8f0dd; --cream-2:#e7d9bd;
+    --line:rgba(233,199,124,.22);
     --shadow:0 22px 50px rgba(4,1,12,.6);
-    --serif:'Hahmlet',serif;
-    --sans:'Pretendard',system-ui,-apple-system,sans-serif;
-    --cw:clamp(168px,50vw,206px);
+    --serif:'Hahmlet','Nanum Myeongjo','Noto Serif KR',Georgia,serif;
+    --sans:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    --cw:clamp(172px,52vw,214px);
     color-scheme:dark;
-  }
-  @media (prefers-color-scheme:light){
-    :root{ --v1:#241338; --v2:#321a4c; --v3:#42255e; }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
     min-height:100dvh; color:var(--cream); font-family:var(--sans);
     background:
-      radial-gradient(120% 70% at 50% -10%, rgba(122,80,180,.42), transparent 60%),
-      radial-gradient(80% 50% at 110% 20%, rgba(233,199,124,.10), transparent 60%),
-      radial-gradient(90% 60% at -10% 70%, rgba(120,60,150,.22), transparent 60%),
-      linear-gradient(180deg, var(--v1), var(--v0) 70%);
-    background-attachment:fixed;
-    overflow-x:hidden;
+      radial-gradient(120% 70% at 50% -10%, rgba(122,80,180,.40), transparent 60%),
+      radial-gradient(80% 50% at 110% 18%, rgba(233,199,124,.10), transparent 60%),
+      radial-gradient(90% 60% at -10% 72%, rgba(120,60,150,.20), transparent 60%),
+      linear-gradient(180deg, var(--v1), var(--v0) 72%);
+    background-attachment:fixed; overflow-x:hidden;
   }
   body::before{
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.55; z-index:0;
-    background-image:radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px), radial-gradient(rgba(255,255,255,.09) 1px, transparent 1px);
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5; z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px), radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
     background-size:130px 130px, 73px 73px; background-position:0 0, 40px 60px;
-    mask-image:linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.25) 60%, transparent);
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.22) 62%, transparent);
   }
   body.locked{overflow:hidden}
   .stage{
-    position:relative; z-index:1; min-height:100dvh; display:flex; flex-direction:column; 
-    max-width:1180px; margin:0 auto; padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));
+    position:relative; z-index:1; min-height:100dvh; display:flex; flex-direction:column;
+    max-width:1180px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));
     width:100%;
   }
+  .backlink{
+    align-self:flex-start; display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+    font-size:11px; letter-spacing:.06em; color:rgba(248,240,221,.5); padding:6px 0; margin-bottom:2px;
+  }
+  .backlink:active{color:var(--gold-hi)}
   /* ── top bar ───────────────────────────── */
-  .top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-top:auto}
-  .brand{display:flex; flex-direction:column; gap:9px}
+  .top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
+  .brand{display:flex; flex-direction:column; gap:9px; min-width:0}
   .kicker{
     display:flex; align-items:center; gap:10px; margin:0;
     font-size:9.5px; letter-spacing:.36em; color:var(--gold); text-transform:uppercase;
@@ -55,11 +57,11 @@
   .kicker::after{content:""; width:44px; height:1px; background:linear-gradient(90deg,var(--gold-dim),transparent)}
   h1{
     font-family:var(--serif); font-weight:600; margin:0; line-height:1.16;
-    font-size:clamp(26px,7.6vw,40px); letter-spacing:-.02em;
+    font-size:clamp(25px,7.2vw,38px); letter-spacing:-.02em;
   }
   h1 em{font-style:normal; color:var(--gold-hi); position:relative}
   h1 em::after{content:""; position:absolute; left:1px; right:1px; bottom:1px; height:5px; background:linear-gradient(90deg, rgba(233,199,124,.5), rgba(233,199,124,0)); border-radius:2px}
-  .sub{font-size:12px; line-height:1.7; color:rgba(248,240,221,.6); margin:1px 0 0; word-break:keep-all}
+  .sub{font-size:12px; line-height:1.72; color:rgba(248,240,221,.58); margin:1px 0 0; word-break:keep-all}
   .topActions{display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex:none}
   .date{font-size:9.5px; letter-spacing:.14em; color:rgba(248,240,221,.45); text-align:right; margin:0; white-space:nowrap}
   .dexBtn{
@@ -70,71 +72,56 @@
   .dexBtn b{font-weight:600; color:var(--cream)}
   .dexBtn:active{transform:scale(.97)}
   /* ── board / fan ───────────────────────── */
-  .board{flex:0 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0; position:relative}
-  .table{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:26px 0 4px}
-  .moon{position:absolute; top:46%; left:50%; width:min(90vw,460px); transform:translate(-50%,-62%); opacity:.18; pointer-events:none}
+  .board{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0; position:relative}
+  .table{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 0 2px}
+  .moon{position:absolute; top:45%; left:50%; width:min(92vw,470px); transform:translate(-50%,-60%); opacity:.15; pointer-events:none}
   .fan{
-    position:relative; width:100%; max-width:440px; height:262px; margin:0 auto;
+    position:relative; width:100%; max-width:450px; height:268px; margin:0 auto;
     transition:opacity .38s ease, transform .38s ease;
   }
   .fan.gone{opacity:0; transform:translateY(-10px) scale(.97); pointer-events:none}
   .tcard{
-    position:absolute; left:50%; bottom:16px; width:66px; aspect-ratio:5/8.2; margin-left:-33px;
-    transform-origin:50% 130%; border-radius:7px; padding:0; border:0; background:none; cursor:pointer;
+    position:absolute; left:50%; bottom:16px; width:66px; aspect-ratio:2/3; margin-left:-33px;
+    transform-origin:50% 132%; border-radius:7px; padding:0; border:0; background:none; cursor:pointer;
     transition:transform .5s cubic-bezier(.22,.9,.24,1), opacity .38s ease, filter .35s ease;
-    animation:breath 5.4s ease-in-out infinite; animation-delay:calc(var(--i) * -.42s);
+    animation:breath 5.6s ease-in-out infinite; animation-delay:calc(var(--i) * -.42s);
     will-change:transform;
   }
   .tcard:focus-visible{outline:1px solid var(--gold); outline-offset:4px}
-  .tcard .cb{border-radius:7px}
   .fan.drawn .tcard{opacity:.12; filter:blur(.5px)}
   .fan.drawn .tcard.chosen{opacity:1; filter:none; animation:none; transform:translateY(-26px) scale(1.16) rotate(0deg) !important; z-index:40}
-  @keyframes breath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+  @keyframes breath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
   .fanBase{
     position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); width:min(88%,340px); height:26px;
     background:radial-gradient(50% 100% at 50% 0%, rgba(233,199,124,.18), transparent 72%);
     filter:blur(2px); pointer-events:none;
   }
-  /* ── card back & front ─────────────────── */
+  /* card back */
   .cb{
-    position:relative; width:100%; height:100%; border-radius:9px; overflow:hidden;
-    background:
-      radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.10), transparent 55%),
-      linear-gradient(160deg,#2c1749,#1a0e2c 60%,#241239);
-    border:1px solid rgba(233,199,124,.55);
-    box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.04);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .cb::before{content:""; position:absolute; inset:4px; border-radius:5px; border:1px solid rgba(233,199,124,.22)}
-  .cb::after{
-    content:""; position:absolute; inset:0; opacity:.6;
-    background-image:
-      radial-gradient(circle at 18% 22%, rgba(255,255,255,.85) 0 .6px, transparent 1.2px),
-      radial-gradient(circle at 74% 14%, rgba(255,255,255,.7) 0 .7px, transparent 1.4px),
-      radial-gradient(circle at 62% 78%, rgba(255,255,255,.6) 0 .6px, transparent 1.3px),
-      radial-gradient(circle at 26% 68%, rgba(255,255,255,.5) 0 .5px, transparent 1.1px),
-      radial-gradient(circle at 88% 55%, rgba(255,255,255,.55) 0 .6px, transparent 1.2px),
-      radial-gradient(circle at 38% 40%, rgba(255,255,255,.45) 0 .5px, transparent 1.1px);
-  }
-  .cb .sigil{position:absolute; width:62%; height:auto; opacity:.95; filter:drop-shadow(0 0 10px rgba(233,199,124,.25))}
-  .cb .bkTxt{
-    position:absolute; bottom:10%; left:0; right:0; text-align:center;
-    font-family:var(--serif); font-size:7px; letter-spacing:.3em; color:rgba(233,199,124,.7);
-    text-transform:uppercase; line-height:1.7;
+    position:relative; width:100%; height:100%; border-radius:8px; overflow:hidden;
+    background:#140a24 url('img/back.webp?v=20261215a') center/cover no-repeat;
+    border:1px solid rgba(233,199,124,.5);
+    box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.05);
   }
   .hint{
-    margin:20px 0 0; font-size:11.5px; letter-spacing:.1em; color:rgba(248,240,221,.55);
-    display:flex; align-items:center; justify-content:center; gap:8px; transition:opacity .3s ease;
+    margin:18px 0 0; font-size:11.5px; letter-spacing:.08em; color:rgba(248,240,221,.55);
+    display:flex; align-items:center; justify-content:center; gap:8px; transition:opacity .3s ease; text-align:center;
   }
   .hint i{font-style:normal; color:var(--gold); font-size:10px}
   .hint.gone{opacity:0}
+  .todayChip{
+    margin:14px 0 0; display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--gold-hi);
+    border-radius:999px; padding:8px 15px; font-size:11px; letter-spacing:.04em; font-family:var(--sans);
+  }
+  .todayChip[hidden]{display:none}
   /* ── result layer ──────────────────────── */
   .result{
     position:fixed; inset:0; z-index:60; overflow-y:auto; -webkit-overflow-scrolling:touch;
     background:
-      radial-gradient(120% 70% at 50% -10%, rgba(122,80,180,.42), transparent 60%),
-      radial-gradient(80% 50% at 110% 20%, rgba(233,199,124,.10), transparent 60%),
-      radial-gradient(90% 60% at -10% 70%, rgba(120,60,150,.22), transparent 60%),
+      radial-gradient(120% 70% at 50% -10%, rgba(122,80,180,.40), transparent 60%),
+      radial-gradient(80% 50% at 110% 18%, rgba(233,199,124,.10), transparent 60%),
+      radial-gradient(90% 60% at -10% 72%, rgba(120,60,150,.20), transparent 60%),
       linear-gradient(180deg, var(--v1), var(--v0) 75%);
     opacity:0; transition:opacity .34s ease;
   }
@@ -142,107 +129,108 @@
   .result[hidden]{display:none}
   .rinner{
     width:100%; max-width:560px; margin:0 auto; min-height:100%;
-    padding:calc(16px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+    padding:calc(14px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
     display:flex; flex-direction:column; align-items:center;
   }
-  .rhead{width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px}
+  .rhead{width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px}
   .rkicker{font-size:9.5px; letter-spacing:.24em; color:var(--gold); text-transform:uppercase; margin:0}
   .iconBtn{
     appearance:none; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--cream);
     width:32px; height:32px; border-radius:50%; font-size:13px; cursor:pointer; flex:none;
   }
-  .rCardWrap{perspective:1200px; width:var(--cw); aspect-ratio:5/8.2; margin:14px 0 20px; position:relative}
-  .c3d{position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(180deg)}
+  .rCardWrap{position:relative; width:var(--cw); aspect-ratio:2/3; margin:16px 0 16px; perspective:1200px}
+  .aura{
+    position:absolute; inset:-16% -22%; pointer-events:none; z-index:0;
+    background:radial-gradient(circle, rgba(233,199,124,.22), rgba(233,199,124,.05) 52%, transparent 70%);
+    filter:blur(10px);
+  }
+  .c3d{position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(180deg); z-index:1}
   .c3d.flip{transition:transform 1s cubic-bezier(.3,.05,.18,1)}
   .c3d.flipped{transform:rotateY(0deg)}
-  .c3d .face{position:absolute; inset:0; border-radius:10px; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden}
+  .c3d .face{position:absolute; inset:0; border-radius:11px; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden}
   .c3d .back{transform:rotateY(180deg)}
-  .c3d .back .cb{border-radius:10px}
-  .front{
-    background:linear-gradient(170deg, #fdf6e6, var(--cream) 55%, #efe0c2);
-    border:1px solid rgba(120,86,40,.35);
-    box-shadow:0 26px 46px rgba(3,1,9,.55), inset 0 0 0 1px rgba(255,255,255,.6);
-    padding:10px; display:flex; flex-direction:column; align-items:stretch;
+  .c3d .front{background:#0f0819; box-shadow:0 26px 50px rgba(3,1,9,.6)}
+  .c3d .front img{display:block; width:100%; height:100%; object-fit:cover; transition:transform .9s cubic-bezier(.3,.05,.18,1)}
+  .c3d .front.rev img{transform:rotate(180deg)}
+  .revBadge{
+    position:absolute; z-index:5; top:-10px; right:-8px; transform:rotate(4deg);
+    background:linear-gradient(180deg,#2a1745,#1a0e2c); border:1px solid rgba(233,199,124,.75);
+    color:var(--gold-hi); font-size:9px; letter-spacing:.18em; padding:6px 10px; border-radius:999px;
+    box-shadow:0 8px 18px rgba(0,0,0,.5); white-space:nowrap;
   }
-  .front::before{content:""; position:absolute; inset:5px; border:1px solid rgba(150,110,50,.34); border-radius:6px; pointer-events:none}
-  .fnum{font-size:8px; letter-spacing:.22em; text-align:center; color:#8a6a33; margin:1px 0 5px; font-weight:600}
-  .fscene{
-    position:relative; flex:1; border-radius:62px 62px 4px 4px; overflow:hidden; min-height:0;
-    background:
-      radial-gradient(70% 50% at 50% 100%, rgba(233,199,124,.26), transparent 70%),
-      linear-gradient(180deg,#281545,#4a2a6b 62%,#6b3f7d);
-    border:1px solid rgba(120,86,40,.3);
-    display:flex; align-items:flex-end; justify-content:center;
-  }
-  .fscene::before{
-    content:""; position:absolute; inset:0;
-    background-image:
-      radial-gradient(circle at 22% 20%, rgba(255,255,255,.9) 0 .7px, transparent 1.6px),
-      radial-gradient(circle at 72% 30%, rgba(255,255,255,.8) 0 .6px, transparent 1.4px),
-      radial-gradient(circle at 50% 12%, rgba(255,255,255,.7) 0 .6px, transparent 1.3px),
-      radial-gradient(circle at 84% 60%, rgba(255,255,255,.55) 0 .5px, transparent 1.2px),
-      radial-gradient(circle at 14% 55%, rgba(255,255,255,.5) 0 .5px, transparent 1.1px);
-  }
-  .fscene .halo{position:absolute; left:50%; bottom:5%; width:68%; aspect-ratio:1; transform:translateX(-50%); background:radial-gradient(circle, rgba(255,227,160,.5), rgba(255,227,160,.05) 62%, transparent 72%); border-radius:50%; filter:blur(2px)}
-  .fscene img{position:relative; width:85%; height:auto; margin-bottom:2%; filter:drop-shadow(0 8px 14px rgba(20,10,30,.45))}
-  .ftitle{font-family:var(--serif); font-weight:600; text-align:center; color:#3a2716; font-size:clamp(13px,3.6vw,15px); line-height:1.3; margin:8px 2px 1px}
-  .fsub{text-align:center; font-size:7.5px; letter-spacing:.16em; color:#8a6a33; margin-bottom:2px; text-transform:uppercase}
-  .front .corner{position:absolute; width:13px; height:13px; border:1px solid rgba(150,110,50,.42)}
-  .front .c1{top:9px; left:9px; border-right:0; border-bottom:0}
-  .front .c2{top:9px; right:9px; border-left:0; border-bottom:0}
-  .front .c3{bottom:9px; left:9px; border-right:0; border-top:0}
-  .front .c4{bottom:9px; right:9px; border-left:0; border-top:0}
-  /* reading */
+  .revBadge[hidden]{display:none}
   .rbody{width:100%; text-align:center}
   .eyebrow{font-size:9.5px; letter-spacing:.26em; color:var(--gold); text-transform:uppercase; margin:0 0 6px}
-  .rtitle{font-family:var(--serif); font-size:clamp(21px,5.8vw,27px); font-weight:600; margin:0 0 3px; color:var(--gold-hi); letter-spacing:-.01em}
-  .rmember{font-size:10.5px; letter-spacing:.1em; color:rgba(248,240,221,.5); margin:0 0 14px}
+  .rtitle{font-family:var(--serif); font-size:clamp(23px,6.4vw,30px); font-weight:600; margin:0 0 3px; color:var(--gold-hi); letter-spacing:-.01em}
+  .rkname{font-size:10.5px; letter-spacing:.22em; color:rgba(233,199,124,.6); margin:0 0 8px; text-transform:uppercase}
+  .rmember{font-size:11px; letter-spacing:.08em; color:rgba(248,240,221,.55); margin:0 0 12px}
+  .rmember b{color:rgba(248,240,221,.8); font-weight:600}
+  .kw{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:0 0 16px}
+  .kw span{
+    font-size:10.5px; letter-spacing:.04em; color:var(--gold-hi);
+    border:1px solid var(--line); background:rgba(233,199,124,.07); border-radius:999px; padding:5px 11px;
+  }
   .fortune{font-family:var(--serif); font-size:13.5px; line-height:1.95; color:rgba(248,240,221,.92); margin:0 0 18px; padding:0 4px; word-break:keep-all}
+  .symbol{
+    text-align:left; border:1px solid var(--line); border-radius:12px; padding:13px 15px 14px; margin:0 0 16px;
+    background:
+      linear-gradient(180deg, rgba(233,199,124,.055), rgba(233,199,124,.015)),
+      linear-gradient(180deg, rgba(38,22,56,.96), rgba(28,16,44,.96));
+  }
+  .symbol h4{margin:0 0 6px; font-size:9.5px; letter-spacing:.2em; color:var(--gold); font-weight:600; display:flex; align-items:center; gap:7px}
+  .symbol h4::before{content:"✦"; font-size:9px; color:var(--gold-dim)}
+  .symbol p{margin:0; font-size:11.5px; line-height:1.85; color:rgba(248,240,221,.8); word-break:keep-all}
+  .blocks{display:flex; flex-direction:column; gap:12px; margin:0 0 18px; text-align:left}
+  .blk{position:relative; padding:2px 0 2px 14px}
+  .blk::before{content:""; position:absolute; left:0; top:4px; bottom:4px; width:2px; border-radius:2px; background:linear-gradient(180deg,var(--gold),rgba(233,199,124,.12))}
+  .blk h4{margin:0 0 5px; font-size:9.5px; letter-spacing:.18em; color:rgba(233,199,124,.85); font-weight:600}
+  .blk p{margin:0; font-size:12.5px; line-height:1.8; color:rgba(248,240,221,.82); word-break:keep-all}
   .facts{display:grid; grid-template-columns:1fr 1fr; gap:1px; margin:0 0 20px; padding:1px; background:var(--line); border:1px solid var(--line); border-radius:11px; overflow:hidden}
   .facts > div{background:linear-gradient(180deg, rgba(38,22,56,.96), rgba(28,16,44,.96)); padding:10px 11px; text-align:left; min-width:0}
   .facts dt{font-size:8.5px; letter-spacing:.16em; color:rgba(233,199,124,.7); margin:0 0 5px}
   .facts dd{margin:0; font-size:12px; color:var(--cream); line-height:1.4; display:flex; align-items:center; gap:7px; min-width:0}
   .facts dd .sw{width:11px; height:11px; border-radius:50%; border:1px solid rgba(255,255,255,.55); flex:none; box-shadow:0 0 8px rgba(255,255,255,.25)}
+  .facts dd .num{font-family:var(--serif); font-size:15px; color:var(--gold-hi); line-height:1}
   .facts .match img{width:24px; height:24px; object-fit:contain; flex:none}
   .facts .small{display:block; font-size:9.5px; color:rgba(248,240,221,.45); margin-top:2px; line-height:1.35}
-  .acts{display:flex; gap:8px; justify-content:center; margin-bottom:4px}
-  .btn{appearance:none; border-radius:999px; font-family:var(--sans); font-size:13px; padding:12px 20px; cursor:pointer; border:1px solid transparent; letter-spacing:.02em; transition:transform .15s ease}
+  .acts{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:6px}
+  .btn{appearance:none; border-radius:999px; font-family:var(--sans); font-size:12.5px; padding:11px 18px; cursor:pointer; border:1px solid transparent; letter-spacing:.02em; transition:transform .15s ease}
   .btn.primary{background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#2b1c0c; font-weight:700; box-shadow:0 8px 22px rgba(233,199,124,.22), inset 0 1px 0 rgba(255,255,255,.6)}
   .btn.ghost{background:rgba(255,255,255,.04); color:var(--gold-hi); border-color:var(--line)}
   .btn:active{transform:scale(.975)}
-  .rfoot{margin-top:auto; padding-top:26px; width:100%; text-align:center}
+  .rfoot{margin-top:auto; padding-top:24px; width:100%; text-align:center}
   .made{font-size:9px; letter-spacing:.26em; color:rgba(233,199,124,.42); text-transform:lowercase; margin:0}
   /* ── dex sheet ─────────────────────────── */
   .sheetWrap{position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center}
   .sheetWrap[hidden]{display:none}
-  .backdrop{position:absolute; inset:0; background:rgba(8,3,16,.72); backdrop-filter:blur(3px); animation:fade .25s ease}
+  .backdrop{position:absolute; inset:0; background:rgba(8,3,16,.74); backdrop-filter:blur(3px); animation:fade .25s ease}
   .sheet{
-    position:relative; width:100%; max-width:520px; max-height:82dvh; overflow:auto; border-radius:20px 20px 0 0;
+    position:relative; width:100%; max-width:520px; max-height:84dvh; overflow:auto; border-radius:20px 20px 0 0;
     background:linear-gradient(180deg,#251338,#170d26); border:1px solid var(--line); border-bottom:0;
     padding:18px 18px calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -20px 60px rgba(0,0,0,.6);
     animation:up .32s cubic-bezier(.2,.8,.2,1);
   }
   .sheetHead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px}
   .sheetHead h3{font-family:var(--serif); font-size:19px; margin:0; font-weight:600; color:var(--gold-hi)}
-  .dexCount{font-size:10px; letter-spacing:.16em; color:var(--gold); border:1px solid var(--line); border-radius:999px; padding:5px 11px}
+  .dexCount{font-size:10px; letter-spacing:.16em; color:var(--gold); border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap}
   .sheetClose{appearance:none; border:0; background:rgba(255,255,255,.06); color:var(--cream); width:32px; height:32px; border-radius:50%; font-size:14px; cursor:pointer; flex:none}
-  .dexToday{font-size:11.5px; color:rgba(248,240,221,.65); margin:8px 0 14px; line-height:1.6}
+  .dexToday{font-size:11.5px; color:rgba(248,240,221,.65); margin:8px 0 10px; line-height:1.6}
   .dexToday b{color:var(--gold-hi); font-weight:600}
-  .dexGrid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
-  .dexItem{position:relative; aspect-ratio:5/8.2; border-radius:6px; overflow:hidden; border:1px solid rgba(233,199,124,.22); background:linear-gradient(160deg,#2b1747,#190d29); display:flex; align-items:center; justify-content:center}
-  .dexItem.locked::after{content:"?"; font-family:var(--serif); font-size:15px; color:rgba(233,199,124,.28)}
-  .dexItem .dnL{position:absolute; top:4px; left:0; right:0; text-align:center; font-size:6px; letter-spacing:.14em; color:rgba(233,199,124,.35)}
-  .dexItem .dfront{position:absolute; inset:0; background:linear-gradient(170deg,#fdf6e6,#efe0c2); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:4px}
-  .dexItem .dfront img{width:86%; height:auto; margin-bottom:2px}
-  .dexItem .dfront .dn{position:absolute; top:3px; left:0; right:0; text-align:center; font-size:6px; letter-spacing:.14em; color:#8a6a33}
-  .dexItem .dfront .dt{font-family:var(--serif); font-size:6.5px; color:#3a2716; line-height:1.15; text-align:center; padding:0 1px 1px; word-break:keep-all}
-  .dexItem .cnt{position:absolute; right:3px; top:2px; font-size:6px; color:#8a6a33; font-weight:700}
-  .dexItem.locked .cnt{display:none}
+  .bar{height:3px; border-radius:3px; background:rgba(233,199,124,.16); overflow:hidden; margin:0 0 14px}
+  .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold-dim),var(--gold-hi)); transition:width .5s ease}
+  .dexGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .dexItem{position:relative; aspect-ratio:2/3; border-radius:6px; overflow:hidden; border:1px solid rgba(233,199,124,.22); background:linear-gradient(160deg,#2b1747,#190d29); display:flex; align-items:center; justify-content:center}
+  .dexItem.locked{background:linear-gradient(160deg,#2b1747,#190d29) url('img/back.webp?v=20261215a') center/cover no-repeat; opacity:.55}
+  .dexItem.locked::after{content:"?"; font-family:var(--serif); font-size:16px; color:rgba(255,236,196,.75); text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .dexItem .dnL{position:absolute; top:4px; left:0; right:0; text-align:center; font-size:6.5px; letter-spacing:.14em; color:rgba(255,236,196,.8); z-index:2; text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  .dexItem img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .dexItem .cnt{position:absolute; right:3px; bottom:2px; font-size:6.5px; color:#2b1c0c; background:rgba(251,234,192,.92); border-radius:999px; padding:0 4px; font-weight:700; z-index:2}
+  .dexItem .rev{position:absolute; left:3px; bottom:2px; font-size:6px; letter-spacing:.06em; color:#2b1c0c; background:rgba(251,234,192,.92); border-radius:999px; padding:0 3px; font-weight:700; z-index:2}
   .recent{margin-top:16px; border-top:1px solid var(--line); padding-top:12px}
   .recent h4{font-size:9.5px; letter-spacing:.2em; color:rgba(233,199,124,.7); margin:0 0 8px; font-weight:500}
   .recent ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
   .recent li{display:flex; justify-content:space-between; gap:10px; font-size:11.5px; color:rgba(248,240,221,.75)}
-  .recent li span{color:rgba(248,240,221,.42); font-size:10px; letter-spacing:.06em}
+  .recent li span{color:rgba(248,240,221,.42); font-size:10px; letter-spacing:.06em; flex:none}
   .dexNote{font-size:10px; color:rgba(248,240,221,.35); margin:14px 0 0; text-align:center; line-height:1.6}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -250,32 +238,41 @@
   @keyframes sparkOut{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
   .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .toast{
+    position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+    z-index:95; background:rgba(20,11,34,.96); border:1px solid var(--line); color:var(--gold-hi);
+    font-size:12px; padding:11px 18px; border-radius:999px; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease; white-space:nowrap; box-shadow:0 14px 34px rgba(0,0,0,.5);
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
   /* ── wide ─────────────────────────────── */
   @media (min-width:900px){
-    .stage{padding:34px 44px calc(26px + env(safe-area-inset-bottom))}
-    :root{--cw:252px}
-    .fan{height:340px; max-width:560px}
+    .stage{padding:30px 44px calc(24px + env(safe-area-inset-bottom))}
+    :root{--cw:250px}
+    .fan{height:344px; max-width:568px}
     .tcard{width:88px; margin-left:-44px; bottom:20px}
-    .hint{font-size:12.5px; margin-top:26px}
-    .moon{width:560px}
+    .hint{font-size:12.5px; margin-top:24px}
+    .moon{width:580px}
     .rinner{max-width:880px; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto 1fr auto;
-      gap:16px 54px; align-content:center; justify-content:center; align-items:center; padding-top:40px}
+      gap:14px 52px; align-content:center; justify-content:center; align-items:start; padding-top:34px}
     .rhead{grid-column:1 / -1; align-self:start}
-    .rCardWrap{margin:0; justify-self:center}
-    .rbody{text-align:left; max-width:460px}
+    .rCardWrap{margin:6px 0 0; justify-self:center}
+    .rbody{text-align:left; max-width:470px}
+    .kw{justify-content:flex-start}
     .acts{justify-content:flex-start}
     .facts dd{font-size:12.5px}
-    .rfoot{grid-column:1 / -1; align-self:end; padding-top:20px}
+    .rfoot{grid-column:1 / -1; align-self:end; padding-top:18px}
     .dexGrid{grid-template-columns:repeat(8,1fr)}
     .sheet{border-radius:20px; margin:auto; max-height:86dvh; border-bottom:1px solid var(--line)}
     .sheetWrap{align-items:center; padding:20px}
   }
   @media (max-height:720px) and (max-width:899px){
-    :root{--cw:152px}
-    .rCardWrap{margin:8px 0 14px}
+    :root{--cw:156px}
+    .rCardWrap{margin:10px 0 12px}
     .fortune{font-size:12.5px; line-height:1.8; margin-bottom:14px}
     .rkicker{font-size:9px}
     .rinner{padding-top:calc(12px + env(safe-area-inset-top))}
+    .fan{height:238px}
   }
   @media (prefers-reduced-motion:reduce){
     .tcard{animation:none}
@@ -286,11 +283,12 @@
 </head>
 <body>
 <div class="stage">
+  <a class="backlink" href="../../index.html">← 스키즈 하우스</a>
   <header class="top">
     <div class="brand">
-      <p class="kicker">STAY TAROT</p>
+      <p class="kicker">STAY TAROT · MAJOR ARCANA</p>
       <h1>오늘의 <em>덕질</em> 운세</h1>
-      <p class="sub">마음속 질문 하나를 떠올리고,<br>끌리는 카드를 한 장 골라봐요.</p>
+      <p class="sub">스키주 16장의 메이저 아르카나.<br>질문 하나를 마음에 담고, 끌리는 카드를 골라요.</p>
     </div>
     <div class="topActions">
       <p class="date" id="dateLine"></p>
@@ -310,10 +308,11 @@
       <div class="fan" id="fan"></div>
       <div class="fanBase"></div>
       <p class="hint" id="hint"><i>✦</i> 직감으로 한 장 골라 주세요</p>
+      <button class="todayChip" id="todayChip" type="button" hidden></button>
     </section>
   </main>
 
-  <footer class="foot" style="margin-top:auto"><p class="made">made by hyunjinvoice</p></footer>
+  <footer style="margin-top:auto"><p class="made">made by hyunjinvoice</p></footer>
 </div>
 
 <!-- result screen -->
@@ -323,26 +322,41 @@
       <p class="rkicker" id="rDate">오늘의 카드</p>
       <button class="iconBtn" id="rClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <div class="rCardWrap">
+    <div class="rCardWrap" id="rCardWrap">
+      <div class="aura"></div>
       <div class="c3d" id="c3d">
-        <div class="face back"><div class="cb"><span class="bkTxt">STAY<br>TAROT</span></div></div>
-        <div class="face front" id="faceFront"></div>
+        <div class="face back"><div class="cb"></div></div>
+        <div class="face front" id="faceFront"><img id="cardImg" alt=""></div>
       </div>
+      <span class="revBadge" id="revBadge" hidden>역방향 · REVERSED</span>
     </div>
     <div class="rbody" id="rbody">
       <p class="eyebrow" id="rNum"></p>
       <h2 class="rtitle" id="rTitle"></h2>
+      <p class="rkname" id="rArcEn"></p>
       <p class="rmember" id="rMember"></p>
+      <div class="kw" id="rKw"></div>
       <p class="fortune" id="rFortune"></p>
+      <section class="symbol">
+        <h4>카드 속 상징 · 왜 이 카드가 나왔을까</h4>
+        <p id="rSymbol"></p>
+      </section>
+      <div class="blocks">
+        <div class="blk"><h4>덕질 · 티켓운</h4><p id="rFan"></p></div>
+        <div class="blk"><h4>대인 · 연애운</h4><p id="rLove"></p></div>
+        <div class="blk"><h4>오늘의 타로 조언</h4><p id="rAdvice"></p></div>
+      </div>
       <dl class="facts">
-        <div><dt>추천곡</dt><dd id="rSong"></dd></div>
-        <div><dt>행운의 색</dt><dd id="rColor"></dd></div>
-        <div><dt>행운의 아이템</dt><dd id="rItem"></dd></div>
+        <div><dt>행운의 스키즈 곡</dt><dd id="rSong"></dd></div>
+        <div><dt>행운의 컬러</dt><dd id="rColor"></dd></div>
+        <div><dt>행운의 숫자</dt><dd id="rNumber"></dd></div>
         <div class="match"><dt>찰떡 궁합</dt><dd><img id="rMatchImg" alt=""><span><span id="rMatch"></span><span class="small" id="rMatchWhy"></span></span></dd></div>
       </dl>
       <div class="acts">
         <button class="btn primary" id="againBtn" type="button">다시 뽑기</button>
-        <button class="btn ghost" id="dexBtn2" type="button">내 타로 도감</button>
+        <button class="btn ghost" id="saveBtn" type="button">카드 저장</button>
+        <button class="btn ghost" id="shareBtn" type="button">공유</button>
+        <button class="btn ghost" id="dexBtn2" type="button">도감</button>
       </div>
     </div>
     <div class="rfoot"><p class="made">made by hyunjinvoice</p></div>
@@ -359,20 +373,25 @@
       <button class="sheetClose" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="dexToday" id="dexToday"></p>
+    <div class="bar"><i id="dexBar"></i></div>
     <div class="dexGrid" id="dexGrid"></div>
     <div class="recent" id="recentWrap" hidden>
-      <h4>오늘의 기록</h4>
+      <h4>최근 기록</h4>
       <ul id="recentList"></ul>
     </div>
-    <p class="dexNote">뽑은 카드는 이 기기에 차곡차곡 쌓여요.</p>
+    <p class="dexNote">뽑은 카드는 이 기기에 차곡차곡 쌓여요 · 스키주 16장 전부 모아 보세요</p>
   </section>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
   'use strict';
 
-  const MEMBERS = {
+  var V = '?v=20261215a';
+
+  var ZOO = {
     wolfchan:{name:'울프찬', member:'방찬', file:'img/wolfchan.png'},
     leebit:{name:'리빗', member:'리노', file:'img/leebit.png'},
     dwaekki:{name:'돼끼', member:'창빈', file:'img/dwaekki.png'},
@@ -383,216 +402,413 @@
     foxiny:{name:'폭시니', member:'아이엔', file:'img/foxiny.png'}
   };
 
-  const DECK = [
-    {idx:0, art:'img/card_00.png', num:'0', id:'hanquokka', title:'첫걸음의 쿼카', arc:'바보',
-     fortune:'오늘은 계획 없이 시작해도 괜찮아요. 첫 발을 떼는 순간, 웃음이 따라올 거예요.',
-     song:'Astronaut', color:'살구빛', hex:'#f6be9a', item:'미니 응원봉', match:'bbokari', why:'같이 있으면 웃음이 두 배'},
-    {idx:1, art:'img/card_01.png', num:'I', id:'wolfchan', title:'무대의 마법사 울프찬', arc:'마법사',
-     fortune:'오늘의 당신 손끝에는 마법이 있어요. 미뤄 둔 그 일, 지금 시작하면 술술 풀려요.',
-     song:"God's Menu", color:'미드나잇 블루', hex:'#2c3e6b', item:'리더의 수첩', match:'dwaekki', why:'텐션을 끌어올려 주는 조합'},
-    {idx:2, art:'img/card_02.png', num:'II', id:'foxiny', title:'눈치의 여사제 폭시니', arc:'여사제',
-     fortune:'말하지 않아도 다 보여요. 오늘은 직감을 믿고, 마음에 걸리는 그 글은 그냥 넘기지 마세요.',
-     song:'Charmer', color:'달빛 실버', hex:'#cfd3dc', item:'은은한 향초', match:'jiniret', why:'수다가 잘 통하는 사이'},
-    {idx:3, art:'img/card_03.png', num:'III', id:'dwaekki', title:'사랑의 여제 돼끼', arc:'여제',
-     fortune:'오늘은 애정이 넘치는 날. 좋아하는 것에 마음껏 빠져도 괜찮아요.',
-     song:'Sunshine', color:'로즈 핑크', hex:'#f58fb8', item:'체리 립밤', match:'puppym', why:'다정함이 서로를 채워요'},
-    {idx:4, art:'img/card_04.png', num:'IV', id:'puppym', title:'다정한 황제 퍼핌', arc:'황제',
-     fortune:'오늘 당신은 이 방의 주인. 챙길 건 다 챙기고, 원하는 건 정확하게 말해요.',
-     song:'ITEM', color:'앤티크 골드', hex:'#c9a227', item:'작은 왕관', match:'wolfchan', why:'서로를 단단하게 받쳐 주는 사이'},
-    {idx:5, art:'img/card_05.png', num:'VI', id:'jiniret', title:'심쿵의 연인 지니렛', arc:'연인',
-     fortune:'오늘은 선택의 날. 끌리는 쪽을 고르면 그게 정답이에요.',
-     song:'Collision', color:'라벤더', hex:'#b9a7e0', item:'하트 스티커', match:'hanquokka', why:'옆에 있으면 심장이 빨라져요'},
-    {idx:6, art:'img/card_06.png', num:'VII', id:'puppym', title:'승리의 전차 퍼핌', arc:'전차',
-     fortune:'오늘은 밀어붙여도 좋아요. 지금 달리면 한 번에 결승선까지 갈 수 있어요.',
-     song:'Super Board', color:'스카이 블루', hex:'#7ec8e3', item:'새 운동화', match:'bbokari', why:'응원만으로도 힘이 나는 조합'},
-    {idx:7, art:'img/card_07.png', num:'VIII', id:'wolfchan', title:'무대를 삼키는 힘 울프찬', arc:'힘',
-     fortune:'조용한 자신감이 오늘의 무기. 큰 소리보다 한 번의 진심이 더 세게 닿아요.',
-     song:'Thunderous', color:'카민 레드', hex:'#c0392b', item:'노이즈 캔슬링 헤드폰', match:'leebit', why:'무대 위에서 제일 잘 맞는 사이'},
-    {idx:8, art:'img/card_08.png', num:'IX', id:'foxiny', title:'혼자만의 은둔자 폭시니', arc:'은둔자',
-     fortune:'오늘은 잠깐 숨을 고르는 날. 혼자만의 시간이 오히려 답을 가져다줘요.',
-     song:'Grow Up', color:'포레스트 그린', hex:'#3e6b54', item:'두꺼운 후드집업', match:'dwaekki', why:'말없이 곁을 지켜 주는 사이'},
-    {idx:9, art:'img/card_09.png', num:'XI', id:'leebit', title:'팬사랑의 정의 리빗', arc:'정의',
-     fortune:'오늘은 선을 긋는 날. 좋아하는 마음과 지켜야 할 것을 똑 부러지게 나눠 봐요.',
-     song:'S-Class', color:'아이보리', hex:'#f2e9d8', item:'체크 노트', match:'wolfchan', why:'서로의 페이스를 존중하는 사이'},
-    {idx:10, art:'img/card_10.png', num:'XII', id:'leebit', title:'한 발 멈춘 매달린 자 리빗', arc:'매달린 자',
-     fortune:'잠깐 멈춰도 괜찮아요. 오늘의 기다림이 내일의 좋은 소식이 돼요.',
-     song:'Winter Falls', color:'크림 화이트', hex:'#f7f3ea', item:'고양이 인형', match:'foxiny', why:'같이 있으면 시간이 느긋해져요'},
-    {idx:11, art:'img/card_11.png', num:'XIV', id:'bbokari', title:'균형의 절제 뽁아리', arc:'절제',
-     fortune:'오늘은 적당함이 마법. 무리하지 않으면 오히려 더 멀리 가요.',
-     song:'Blueprint', color:'세이지 그린', hex:'#a8bfa3', item:'파스텔 머그컵', match:'puppym', why:'서로의 속도를 맞춰 주는 사이'},
-    {idx:12, art:'img/card_12.png', num:'XV', id:'dwaekki', title:'달콤한 악마 돼끼', arc:'악마',
-     fortune:'오늘은 유혹이 많아요. 하나쯤은 그냥 넘어가도, 내일의 나는 웃고 있을 거예요.',
-     song:'JJAM', color:'버건디', hex:'#7b2d3b', item:'초코 케이크', match:'jiniret', why:'위험하지만 자꾸 보게 되는 조합'},
-    {idx:13, art:'img/card_13.png', num:'XVII', id:'jiniret', title:'빛나는 별 지니렛', arc:'별',
-     fortune:'오늘은 소원을 말해도 되는 날. 별이 듣고 있어요, 진짜로.',
-     song:'Star Lost', color:'은하수 퍼플', hex:'#6b4fa0', item:'별 목걸이', match:'hanquokka', why:'같이 있으면 소원이 두 개가 돼요'},
-    {idx:14, art:'img/card_14.png', num:'XIX', id:'hanquokka', title:'대낮의 태양 한쿼카', arc:'태양',
-     fortune:'오늘은 웃음이 답. 먼저 인사하고, 먼저 웃으면 하루가 환해져요.',
-     song:'Haven', color:'레몬 옐로', hex:'#f7d64a', item:'선글라스', match:'leebit', why:'무뚝뚝함을 녹여 주는 조합'},
-    {idx:15, art:'img/card_15.png', num:'XXI', id:'bbokari', title:'완성의 세계 뽁아리', arc:'세계',
-     fortune:'오늘은 한 바퀴가 딱 맞물리는 날. 미뤄 둔 마무리 하나를 지금 끝내요.',
-     song:'Chk Chk Boom', color:'홀로그램 라일락', hex:'#d9c7f0', item:'투어 응원봉', match:'dwaekki', why:'함께면 어디든 무대가 되는 사이'}
+  /* 16 Major Arcana — 정방향 / 역방향 리딩 */
+  var DECK = [
+    { id:'fool', num:'0', arc:'바보', en:'THE FOOL', img:'img/card_fool.webp',
+      zoo:'hanquokka', song:'Astronaut', color:'살구빛', hex:'#f6be9a', number:'0',
+      match:'bbokari', why:'같이 있으면 웃음이 두 배',
+      symbol:'절벽 끝에서 발을 내딛는 여행자, 손에 든 흰 장미는 아직 때 묻지 않은 마음, 발치에서 짖는 작은 개는 "조심해" 하고 알려 주는 본능이에요. 짐은 보따리 하나뿐 — 생각보다 필요한 게 적다는 뜻이기도 해요.',
+      up:{ kw:['새로운 시작','순수','도약'],
+        total:'아무것도 정해지지 않은 하루예요. 계획표가 비어 있을수록 오늘은 유리하고, 첫발을 떼는 그 가벼움이 그대로 행운이 돼요. 잘 모르겠으면 일단 웃으면서 나가 보세요.',
+        fan:'응원봉 챙기듯 가벼운 마음으로 덕질을 시작하기 좋은 날. 새로 뜬 영상 하나를 무작정 틀어 보면 그게 오늘의 입덕 포인트가 돼요.',
+        love:'먼저 말을 거는 쪽이 오늘의 주인공이에요. 어색함을 피하지 말고 인사 한마디만 건네 보세요, 그게 다예요.',
+        advice:'완벽한 준비를 기다리지 마세요. 오늘은 60퍼센트만 알고 뛰어도 착지가 됩니다.' },
+      rev:{ kw:['무모함','준비 부족','겁'],
+        total:'발은 먼저 나가려는데 마음이 아직 준비가 안 된 날이에요. 설렘과 불안이 같이 올라와서 결정을 미루게 됩니다. 오늘은 큰 결정보다 작은 확인부터 해요.',
+        fan:'충동 지름과 즉흥 결제를 조심하세요. 장바구니에 담아 두고 하루만 묵혀 보면 반은 안 사게 됩니다.',
+        love:'밀당이나 갑작스러운 고백은 오늘 잘 안 통해요. 마음을 정리하는 시간이 먼저예요.',
+        advice:'겁이 나면 겁이 난다고 말해도 괜찮아요. 오늘은 한 걸음만, 정말 한 걸음만.' } },
+
+    { id:'magician', num:'I', arc:'마법사', en:'THE MAGICIAN', img:'img/card_magician.webp',
+      zoo:'leebit', song:"God's Menu", color:'미드나잇 블루', hex:'#2c3e6b', number:'1',
+      match:'dwaekki', why:'텐션을 끌어올려 주는 조합',
+      symbol:'한 손은 하늘로, 한 손은 땅으로 — 위의 뜻을 아래로 끌어내리는 사람의 자세예요. 머리 위 무한대는 끝없는 가능성, 탁자 위의 컵·검·펜타클·완드는 감정·지성·현실·열정이라는 네 가지 재료를 뜻해요.',
+      up:{ kw:['실행력','재능','말의 힘'],
+        total:'머릿속에만 있던 게 오늘 손에 잡혀요. 말로 꺼내면 그게 곧 시작이 되고, 준비해 둔 재능이 딱 필요한 순간에 나옵니다. 오늘의 한마디, 한 번의 시도가 판을 바꿔요.',
+        fan:'티켓팅·응모·신청처럼 지금 눌러야 하는 일에 강한 날이에요. 미뤄 둔 예매나 신청이 있다면 오늘이 제일 잘 풀립니다.',
+        love:'솔직한 표현이 제일 잘 먹히는 날. 예쁘게 포장하지 않아도 진심이면 전해져요.',
+        advice:'가진 도구부터 세어 보세요. 없는 걸 아쉬워하기보다 있는 걸로 하는 게 마법사의 방식이에요.' },
+      rev:{ kw:['말뿐인 계획','집중 흐트러짐','과장'],
+        total:'하고 싶은 건 많은데 손이 안 따라가는 날이에요. 계획만 세우다 하루가 가기 쉬워요. 오늘은 딱 하나만 골라 끝내는 쪽이 이깁니다.',
+        fan:'광고와 떡밥에 낚이기 쉬워요. 공식 계정 확인 전에는 믿지 말고, 중고 거래 사기 같은 것도 조심하세요.',
+        love:'듣기 좋은 말보다 반복되는 행동을 보세요. 오늘은 그게 유난히 잘 보이는 날이에요.',
+        advice:'도구를 너무 많이 꺼내 놓으면 아무것도 못 해요. 하나만 남기고 나머지는 덮어 두세요.' } },
+
+    { id:'priestess', num:'II', arc:'여사제', en:'THE HIGH PRIESTESS', img:'img/card_priestess.webp',
+      zoo:'foxiny', song:'Charmer', color:'달빛 실버', hex:'#cfd3dc', number:'2',
+      match:'jiniret', why:'수다가 잘 통하는 사이',
+      symbol:'흑과 백 두 기둥은 세상의 이분법, 그 사이에 앉아 있다는 건 둘 다 보이지만 어느 쪽도 아닌 자리에 있다는 뜻이에요. 석류가 수놓인 장막 뒤로는 아직 드러나지 않은 지식이, 발밑의 초승달에는 직감이 흐르는 통로가 있어요.',
+      up:{ kw:['직감','비밀','침묵'],
+        total:'설명하기 어려운 확신이 오늘은 진짜예요. 다들 뭐라고 하든 "왠지 이건 아닌 것 같다"는 감각을 무시하지 마세요. 말보다 관찰이 답을 가져옵니다.',
+        fan:'소문이나 루머가 도는 날이에요. 캡처 하나, 출처 하나를 확인하는 습관이 오늘 당신을 지켜 줘요.',
+        love:'고백보다 눈치가 잘 통하는 날. 상대가 말하지 않은 것까지 읽히니까, 그 마음을 다 말하지 않아도 괜찮아요.',
+        advice:'한 번 더 생각하고 절반만 말하세요. 오늘은 침묵이 곧 정보예요.' },
+      rev:{ kw:['직감 외면','혼란','휘둘림'],
+        total:'남의 말이 내 판단보다 커지는 날이에요. 뭔가 놓치고 있다는 느낌이 들어도 조급해하지 마세요. 오늘은 결정을 내일로 넘겨도 됩니다.',
+        fan:'남의 후기와 비교 글에 흔들리기 쉬워요. 정보가 많을수록 기준을 먼저 정해 두세요.',
+        love:'혼자 상상하다 오해가 커지기 쉬운 날이에요. 물어보면 반은 해결됩니다.',
+        advice:'비밀은 지켜야 할 것과 털어놔야 할 것으로 나눠 보세요. 다 품으면 마음이 무거워져요.' } },
+
+    { id:'emperor', num:'IV', arc:'황제', en:'THE EMPEROR', img:'img/card_emperor.webp',
+      zoo:'wolfchan', song:'ITEM', color:'앤티크 골드', hex:'#c9a227', number:'4',
+      match:'puppym', why:'서로를 단단하게 받쳐 주는 사이',
+      symbol:'숫양 머리가 조각된 왕좌는 끈기와 돌파의 상징이에요. 홀과 오브를 각각 든 두 손은 통제와 책임의 균형, 등 뒤의 산은 한 번 세우면 흔들리지 않는 기반을 뜻합니다.',
+      up:{ kw:['질서','책임','기반'],
+        total:'흐트러진 걸 정리하기 좋은 날이에요. 규칙을 하나 정하고 지키면 나머지가 저절로 따라옵니다. 오늘은 리더가 당신이에요.',
+        fan:'컬렉션 정리, 재고 체크, 응모 일정표 정리에 강한 날. 지갑 관리도 오늘 하면 마음이 편해져요.',
+        love:'다정함보다 든든함이 통하는 날이에요. 약속 시간을 지키는 것만으로 마음을 얻습니다.',
+        advice:'오늘은 "내가 결정한다"를 연습해 보세요. 남이 정해 준 것보다 오래 갑니다.' },
+      rev:{ kw:['통제욕','융통성 부족','책임 회피'],
+        total:'다들 내 말대로 해 주길 바라는 마음이 올라오는 날이에요. 오늘은 옳고 그름보다 "이렇게 해도 괜찮은가"를 먼저 물어보세요.',
+        fan:'비교와 순위에 예민해지기 쉬워요. 남의 컬렉션과 내 걸 나란히 놓지 않아도 됩니다.',
+        love:'서운한 걸 참다가 한 번에 터뜨리지 마세요. 작을 때 말하는 게 훨씬 낫습니다.',
+        advice:'오늘은 지는 게 이기는 거예요. 한 번 양보해 보고 그 결과를 지켜보세요.' } },
+
+    { id:'lovers', num:'VI', arc:'연인', en:'THE LOVERS', img:'img/card_lovers.webp',
+      zoo:'jiniret', song:'Collision', color:'라벤더', hex:'#b9a7e0', number:'6',
+      match:'hanquokka', why:'옆에 있으면 심장이 빨라져요',
+      symbol:'위에서 날개를 펼친 천사는 둘의 마음을 하나로 묶는 축복이에요. 뒤편의 두 나무는 지식과 생명, 나무에 감긴 뱀은 유혹 — 고르는 순간 어른이 된다는 뜻이 담겨 있어요.',
+      up:{ kw:['선택','인연','조화'],
+        total:'마음이 끌리는 쪽이 정답인 날이에요. 논리로 재고 또 재도 결국 처음 끌렸던 그쪽으로 돌아오게 됩니다. 선택이 가벼워지면 하루도 가벼워져요.',
+        fan:'최애와 같이 갈 사람, 같이 볼 콘텐츠를 고르기 좋은 날. 같이 보는 재미가 두 배가 됩니다.',
+        love:'마음이 통하는 순간이 오늘은 진짜 있어요. 그 순간을 놓치지 말고 한마디 남겨 두세요.',
+        advice:'둘 다 좋으면 하나를 고르고, 나머지는 "다음에"라고 적어 두세요.' },
+      rev:{ kw:['우유부단','엇갈림','유혹'],
+        total:'마음이 두 쪽으로 갈라져 결정이 안 서는 날이에요. 오늘은 결정을 미루는 게 오히려 정직할 수 있습니다.',
+        fan:'눈팅만 하다 하루가 갈 수 있어요. 지금은 고르지 말고 목록만 모아 두세요.',
+        love:'겉으로는 괜찮다는데 속은 아닌 날이에요. 오늘은 "괜찮아?"를 한 번 더 물어보세요.',
+        advice:'고르기 어려우면 기준을 먼저 적으세요. 기준이 서면 선택은 저절로 따라옵니다.' } },
+
+    { id:'chariot', num:'VII', arc:'전차', en:'THE CHARIOT', img:'img/card_chariot.webp',
+      zoo:'jiniret', song:'Super Board', color:'스카이 블루', hex:'#7ec8e3', number:'7',
+      match:'bbokari', why:'응원만으로도 힘이 나는 조합',
+      symbol:'성벽을 등지고 나아가는 전차는 안전한 곳을 떠나는 결심이에요. 검은 스핑크스와 흰 스핑크스를 나란히 묶어 달리는 것이 진짜 실력이고, 머리 위 별이 덮인 천개는 우주가 방향을 맡고 있다는 신호예요.',
+      up:{ kw:['돌파','승리','전진'],
+        total:'오늘은 밀어붙여도 되는 날이에요. 단, 방향만 정확히 잡으면 한 번에 결승선까지 갈 수 있습니다. 흔들리지 않는 손이 승부를 갈라요.',
+        fan:'정각 오픈, 선착순, 예매처럼 속도 싸움에 유리한 날이에요. 준비물을 미리 켜 두고 대기하세요.',
+        love:'머뭇거림이 상대를 지치게 해요. 오늘은 한 걸음 앞으로 나가 보세요.',
+        advice:'두 마음이 서로 당길 때는 하나를 고르고 하나는 뒤에 태우세요.' },
+      rev:{ kw:['폭주','방향 상실','힘의 낭비'],
+        total:'속도만 앞서고 방향이 흐린 날이에요. 힘을 다 쓰고도 제자리일 수 있으니 시작 전에 목적지를 한 줄로 적어 보세요.',
+        fan:'새로고침 연타, 중복 결제, 예매 실수 — 오늘은 손이 미끄러지기 쉬워요. 결제 전에 한 번만 확인하세요.',
+        love:'밀어붙이면 상대가 물러나요. 오늘은 속도를 줄이는 쪽이 이깁니다.',
+        advice:'멈추는 것도 전진이에요. 숨 한 번 고르고 다시 출발하세요.' } },
+
+    { id:'strength', num:'VIII', arc:'힘', en:'STRENGTH', img:'img/card_strength.webp',
+      zoo:'dwaekki', song:'Thunderous', color:'카민 레드', hex:'#c0392b', number:'8',
+      match:'leebit', why:'무대 위에서 제일 잘 맞는 사이',
+      symbol:'사자의 입을 힘으로 누르지 않고 부드럽게 감싸 쥔 손 — 진짜 힘은 설득이라는 뜻이에요. 머리 위 무한대와 몸을 감은 장미는, 욕망을 없애는 게 아니라 다정하게 다루는 것이 성숙이라는 신호입니다.',
+      up:{ kw:['부드러운 용기','인내','내면의 힘'],
+        total:'세게 밀지 않아도 이기는 날이에요. 목소리를 낮추고 한 번 더 기다리면 상대가 먼저 마음을 엽니다. 오늘의 힘은 조용한 쪽에 있어요.',
+        fan:'기다리던 재입고, 추첨 발표처럼 기다림의 결실이 오는 날이에요. 조급해하지 않은 만큼 결과가 좋아요.',
+        love:'서운함을 다정하게 말할 수 있는 날. 화내지 않고 말해도 충분히 전해집니다.',
+        advice:'사자 입을 손으로 감싸듯, 오늘은 감정을 눌러 담는 게 아니라 감싸 주세요.' },
+      rev:{ kw:['자신감 저하','조급함','소진'],
+        total:'괜히 나만 작아 보이는 날이에요. 남과 비교하는 순간마다 힘이 빠지니, 잘하는 걸 하나 떠올려 보세요.',
+        fan:'덕질이 의무처럼 느껴질 수 있어요. 오늘은 안 봐도 됩니다, 진짜로.',
+        love:'참는 게 능사는 아니에요. 오늘은 내 컨디션을 먼저 챙기세요.',
+        advice:'오늘은 이기지 않아도 괜찮아요. 물 한 잔 마시고 일찍 자는 게 제일 센 회복이에요.' } },
+
+    { id:'hermit', num:'IX', arc:'은둔자', en:'THE HERMIT', img:'img/card_hermit.webp',
+      zoo:'puppym', song:'Blueprint', color:'포레스트 그린', hex:'#3e6b54', number:'9',
+      match:'foxiny', why:'말없이 곁을 지켜 주는 사이',
+      symbol:'설산 위의 노인과 손에 든 등불 — 등불 안의 별은 밖에서 오는 빛이 아니라 내면에서 켜진 지혜예요. 지팡이는 혼자서도 설 수 있는 의지, 산은 누구도 대신 올라 줄 수 없는 자리라는 뜻입니다.',
+      up:{ kw:['성찰','혼자만의 시간','내면의 빛'],
+        total:'잠깐 물러나 있어야 답이 보이는 날이에요. 사람들 사이에서 못 찾은 답을 혼자 있는 시간이 찾아 줍니다. 오늘의 고요는 게으름이 아니에요.',
+        fan:'혼자 정주행, 혼자 듣기 좋은 날. 남들 반응 신경 쓰지 말고 내 취향대로 골라 보세요.',
+        love:'말없이 곁에 있어 주는 게 오늘의 최고 표현이에요.',
+        advice:'오늘은 알림을 잠시 꺼 두세요. 조용한 데서 제일 큰 소리가 들립니다.' },
+      rev:{ kw:['고립','회피','답답함'],
+        total:'혼자 있고 싶은 마음이 지나쳐 사람을 밀어내기 쉬운 날이에요. 오늘은 문을 다 닫지 말고 한쪽만 열어 두세요.',
+        fan:'혼자만의 세계에 오래 있으면 오히려 비교와 후회가 커져요. 오늘은 밖으로 한 번 나가 보세요.',
+        love:'연락을 피하면 상대는 이유를 모른 채 기다립니다. 짧게라도 알려 주세요.',
+        advice:'혼자인 것과 외로운 것은 달라요. 오늘은 누구에게든 안부 한 줄 보내 보세요.' } },
+
+    { id:'wheel', num:'X', arc:'운명의 수레바퀴', en:'WHEEL OF FORTUNE', img:'img/card_wheel.webp',
+      zoo:'hanquokka', song:'LALALALA', color:'오렌지 골드', hex:'#d98b3a', number:'10',
+      match:'dwaekki', why:'같이 있으면 시간이 빨리 가는 사이',
+      symbol:'수레바퀴는 오르내림이 아니라 "돌아온다"는 약속이에요. 꼭대기의 스핑크스는 답을 아는 존재, 네 모서리의 천사·독수리·황소·사자는 흔들리지 않는 네 기둥을 뜻합니다.',
+      up:{ kw:['전환점','행운','흐름'],
+        total:'흐름이 바뀌는 날이에요. 안 될 것 같던 일이 갑자기 풀리고, 우연이 행운처럼 굴러 들어옵니다. 오늘은 흐름에 올라타는 쪽이 이겨요.',
+        fan:'뜻밖의 재입고, 갑작스러운 추첨 당첨, 아무 생각 없이 누른 응모의 결과 같은 게 와요.',
+        love:'우연한 만남, 우연한 한마디가 오래 남는 날. 오늘은 약속을 하나쯤 즉흥으로 잡아 보세요.',
+        advice:'운은 준비된 사람에게 바퀴를 돌려 줍니다. 오늘 하나만 준비해 두세요.' },
+      rev:{ kw:['정체','한 박자 늦음','맴돌기'],
+        total:'같은 자리에서 맴도는 느낌이 드는 날이에요. 운이 나쁜 게 아니라 바퀴가 아직 안 돌아간 것뿐입니다.',
+        fan:'기다리던 발표가 미뤄지거나 이미 끝난 공지를 뒤늦게 볼 수 있어요. 오늘은 확인을 두 번 하세요.',
+        love:'타이밍이 안 맞는 날이에요. 오늘은 밀지 말고 다음 기회를 보세요.',
+        advice:'바퀴를 미는 게 아니라 자리를 옮겨 보세요. 똑같은 시도는 똑같은 결과를 부릅니다.' } },
+
+    { id:'justice', num:'XI', arc:'정의', en:'JUSTICE', img:'img/card_justice.webp',
+      zoo:'dwaekki', song:'S-Class', color:'아이보리', hex:'#f2e9d8', number:'11',
+      match:'wolfchan', why:'서로의 페이스를 존중하는 사이',
+      symbol:'곧게 선 검은 감정이 섞이지 않은 판단, 한쪽으로 기운 저울은 의도적으로 균형을 맞추려는 노력이에요. 두 기둥 사이에 앉은 자리는 중립, 보라 장막은 직관으로도 판단한다는 뜻입니다.',
+      up:{ kw:['공정','균형','인과'],
+        total:'감정보다 사실이 힘을 갖는 날이에요. 지금까지 해 온 게 정확히 그만큼 돌아옵니다. 오늘은 편들지 않고 한 발짝 물러나 보는 게 유리해요.',
+        fan:'가격 비교, 정가 확인, 환불과 교환 요청에 강한 날. 근거를 캡처해 두면 백전백승입니다.',
+        love:'서로의 선을 존중하는 대화가 잘 되는 날이에요. 하고 싶은 말을 차분히 정리해서 꺼내 보세요.',
+        advice:'저울을 기울이지 마세요. 오늘은 "내가 틀렸을 수도"를 한 번 열어 두세요.' },
+      rev:{ kw:['불균형','편향','책임 미루기'],
+        total:'억울한 마음이 올라오는 날이에요. 다만 오늘의 판단은 한쪽으로 기울어 있기 쉬우니 결론은 하루 뒤로 미뤄 보세요.',
+        fan:'눈물의 지름신이 오는 날이에요. 특히 "이 정도면 괜찮지" 하는 순간이 위험합니다.',
+        love:'서로의 잘못을 세는 대화가 되기 쉬워요. 오늘은 세지 말고 하나만 말하세요.',
+        advice:'남의 잘못보다 내 몫을 먼저 보세요. 그게 제일 빠른 해결이에요.' } },
+
+    { id:'temperance', num:'XIV', arc:'절제', en:'TEMPERANCE', img:'img/card_temperance.webp',
+      zoo:'puppym', song:'Haven', color:'세이지 그린', hex:'#a8bfa3', number:'14',
+      match:'bbokari', why:'서로의 속도를 맞춰 주는 사이',
+      symbol:'두 컵 사이로 흐르는 물은 감정을 억누르지도 쏟아붓지도 않고 옮겨 담는 법이에요. 한 발은 땅에, 한 발은 물에 — 현실과 감정을 동시에 디디는 균형이고, 발밑의 길은 아직 끝나지 않았다는 뜻입니다.',
+      up:{ kw:['조화','절제','느린 완성'],
+        total:'섞고 조율하기 좋은 날이에요. 급하게 만들면 깨지고, 천천히 섞으면 딱 맞는 농도가 나옵니다. 오늘은 속도보다 온도가 중요해요.',
+        fan:'무리한 지출을 한 번 정리하기 좋은 날. 좋아하는 것에 쓰는 돈과 그냥 새는 돈을 나눠 보세요.',
+        love:'서로 다른 걸 맞춰 가는 대화가 잘 통해요. 다름을 없애려 하지 말고 섞어 보세요.',
+        advice:'한 발은 현실에, 한 발은 마음에. 오늘은 둘 다 두고 가세요.' },
+      rev:{ kw:['과함','조급함','균형 깨짐'],
+        total:'한쪽으로 너무 쏟아붓는 날이에요. 일이든 마음이든 과하면 반대로 새니 오늘은 반으로 줄여 보세요.',
+        fan:'정주행 폭주, 충동 지름 위험이 있어요. 타이머 하나 맞춰 두세요.',
+        love:'맞추는 데 지쳐 있을 수 있어요. 오늘은 잠깐 각자의 속도로 가도 됩니다.',
+        advice:'오늘은 한 가지만 해도 충분해요. 나머지는 내일의 나에게 맡기세요.' } },
+
+    { id:'star', num:'XVII', arc:'별', en:'THE STAR', img:'img/card_star.webp',
+      zoo:'bbokari', song:'Star Lost', color:'은하수 퍼플', hex:'#6b4fa0', number:'17',
+      match:'hanquokka', why:'같이 있으면 소원이 두 개가 돼요',
+      symbol:'여덟 갈래의 커다란 별은 어둠 속에서도 방향을 알려 주는 희망이에요. 두 항아리에서 물을 붓는 모습은 감정과 현실 양쪽에 생기를 주는 일, 연못과 새는 무의식과 영혼의 신호입니다.',
+      up:{ kw:['희망','치유','소원'],
+        total:'지친 마음이 천천히 회복되는 날이에요. 소원을 말해도 되는 날이고, 실제로 작은 것부터 이루어집니다. 오늘은 밝은 쪽으로 마음을 기울여 보세요.',
+        fan:'기다리던 소식, 오랜만의 좋은 떡밥이 오는 날. 응원봉 들고 나가기 좋아요.',
+        love:'좋아하는 마음이 자연스럽게 전해지는 날이에요. 꾸미지 않은 말이 제일 예뻐요.',
+        advice:'오늘 밤 별을 한 번 올려다보세요. 그 정도로 충분한 하루였는지 스스로에게 물어보세요.' },
+      rev:{ kw:['회의','영감 고갈','미룬 소원'],
+        total:'마음이 흐려져 좋은 것도 잘 안 보이는 날이에요. 희망이 없는 게 아니라 눈이 피곤한 겁니다.',
+        fan:'기대했던 소식이 시원찮아도 오늘의 실망이 내일의 결론은 아니에요.',
+        love:'먼저 다가가기 두려운 마음이 클 수 있어요. 오늘은 한 글자만 보내 보세요.',
+        advice:'스스로에게 다정하게 한마디 해 주세요. 오늘의 회복은 거기서 시작돼요.' } },
+
+    { id:'moon', num:'XVIII', arc:'달', en:'THE MOON', img:'img/card_moon.webp',
+      zoo:'leebit', song:'Venom', color:'미드나잇 네이비', hex:'#22254a', number:'18',
+      match:'foxiny', why:'눈치가 잘 통하는 사이',
+      symbol:'두 개의 탑은 통과해야 하는 두려움의 관문이에요. 개는 길들여진 본능, 늑대는 야생의 본능, 물에서 기어 나오는 가재는 무의식에서 올라오는 것 — 달빛은 그것들을 비추되 다 밝히지는 않습니다.',
+      up:{ kw:['직감','불안','숨은 것'],
+        total:'달빛 아래에서는 다 선명하지 않아요. 오늘은 확신보다 느낌이 먼저 오고, 그 느낌이 대개 맞습니다. 서두르지 말고 한 번 더 살펴보세요.',
+        fan:'루머, 사생 소식, 출처 불명 캡처가 도는 날이에요. 확인되지 않은 건 흘려보내는 게 최선입니다.',
+        love:'말하지 않은 마음이 서로에게 있어요. 오늘은 그걸 짐작만 하고 넘어가도 됩니다.',
+        advice:'보이는 것과 실제가 다를 수 있어요. 오늘은 단정하지 말고 물어보세요.' },
+      rev:{ kw:['혼란 해소','진실 확인','불면'],
+        total:'안갯속이 걷히는 날이에요. 어제까지 무섭던 것의 실체가 오늘은 생각보다 작게 보일 수 있습니다.',
+        fan:'소문의 진위가 드러나는 날. 잘못 알고 있던 정보를 바로잡기 좋아요.',
+        love:'오해가 풀리는 대화가 가능해요. 먼저 확인하는 한마디가 열쇠입니다.',
+        advice:'무서운 건 대개 어둠 때문이에요. 불을 켜면 반은 줄어듭니다.' } },
+
+    { id:'sun', num:'XIX', arc:'태양', en:'THE SUN', img:'img/card_sun.webp',
+      zoo:'wolfchan', song:'Sunshine', color:'레몬 옐로', hex:'#f7d64a', number:'19',
+      match:'leebit', why:'무뚝뚝함을 녹여 주는 조합',
+      symbol:'아이와 백마는 때 묻지 않은 생명력, 해바라기는 해를 따라 고개를 돌리는 마음이에요. 붉은 깃발은 "여기까지 왔다"는 선언이고, 벽 너머 정원은 이미 안전한 곳에 들어섰다는 뜻입니다.',
+      up:{ kw:['성공','활력','명료함'],
+        total:'오늘은 웃는 사람이 이기는 날이에요. 숨길 것 없이 밝게 나가면 일이 술술 풀리고 사람들도 당신에게 모입니다.',
+        fan:'지르고 싶은 마음이 확 올라오는 날인데 이번엔 후회가 적어요. 오늘 산 굿즈는 오래 갈 겁니다.',
+        love:'표현이 과해도 다 용서가 되는 날. 오늘은 크게 웃고 크게 말해 보세요.',
+        advice:'기쁜 일은 반드시 소리 내어 말하세요. 오늘은 그게 두 배가 됩니다.' },
+      rev:{ kw:['지연','과시','번아웃'],
+        total:'해가 구름에 가린 날이에요. 의욕이 안 올라오는 게 게으름이 아니라 충전이 필요하다는 신호입니다.',
+        fan:'과소비 주의. 기분 좋은 김에 결제하면 다음 날이 힘들어져요.',
+        love:'억지로 밝은 척하지 않아도 돼요. 오늘은 조용한 쪽이 더 다정합니다.',
+        advice:'오늘은 아무것도 안 해도 괜찮은 하루예요. 그걸 허락하는 게 제일 큰 일입니다.' } },
+
+    { id:'judgement', num:'XX', arc:'심판', en:'JUDGEMENT', img:'img/card_judgement.webp',
+      zoo:'foxiny', song:'Silent Cry', color:'새벽 그레이', hex:'#8e93a3', number:'20',
+      match:'jiniret', why:'오래 봐도 새로워지는 사이',
+      symbol:'천사의 나팔은 바깥이 아니라 마음 깊은 곳에서 울리는 부름이에요. 관에서 일어나는 사람들은 끝난 것에서 다시 시작하는 힘, 바다와 산은 무의식과 의지가 함께 깨어난다는 뜻입니다.',
+      up:{ kw:['각성','부활','결산'],
+        total:'잊고 있던 것이 다시 부름을 받는 날이에요. 미뤄 둔 결심, 접어 둔 마음이 오늘 다시 올라옵니다. 이번엔 다르게 답해 보세요.',
+        fan:'예전에 놓친 굿즈나 콘서트가 다시 기회로 돌아올 수 있어요. 오래 묵힌 위시리스트를 열어 보세요.',
+        love:'한 번 정리됐던 인연이 다시 이어지는 날. 먼저 연락해도 괜찮아요.',
+        advice:'과거를 바꾸려 하지 말고, 그때 하지 못한 말을 지금 해 보세요.' },
+      rev:{ kw:['자기의심','부름 외면','미룬 결단'],
+        total:'하고 싶은데 못 하겠는 마음이 큰 날이에요. 남들 기준으로 재 보면 답이 안 나옵니다.',
+        fan:'다시 시작하려다 또 미루게 돼요. 오늘은 딱 5분만 해 보세요.',
+        love:'과거 이야기를 꺼내면 지금이 흐려질 수 있어요. 오늘은 지금 이야기만 하세요.',
+        advice:'결정을 미루는 것도 결정이에요. 오늘은 미루지 않겠다고 정하는 것만으로 충분합니다.' } },
+
+    { id:'world', num:'XXI', arc:'세계', en:'THE WORLD', img:'img/card_world.webp',
+      zoo:'bbokari', song:'Chk Chk Boom', color:'홀로그램 라일락', hex:'#d9c7f0', number:'21',
+      match:'dwaekki', why:'함께면 어디든 무대가 되는 사이',
+      symbol:'월계관은 끝까지 가 본 사람만 통과할 수 있는 문이에요. 네 방향의 존재는 완성된 세계의 네 기둥, 두 손의 지팡이는 균형 잡힌 힘, 몸을 감은 보라 띠는 영혼의 색입니다.',
+      up:{ kw:['완성','성취','한 바퀴'],
+        total:'한 바퀴가 딱 맞물리는 날이에요. 미뤄 둔 마무리 하나를 지금 끝내면 그게 오늘의 가장 큰 성취가 됩니다.',
+        fan:'모으던 컬렉션이 완성되거나, 응모해 둔 것들이 좋게 마무리되는 날이에요.',
+        love:'관계가 한 단계 올라서는 날. 어색했던 것도 오늘은 툭 풀립니다.',
+        advice:'끝내는 연습을 하세요. 하나를 완전히 끝내면 다음 문이 열립니다.' },
+      rev:{ kw:['미완성','마무리 지연','망설임'],
+        total:'거의 다 왔는데 마지막 한 걸음이 안 떨어지는 날이에요. 완벽하지 않아도 닫아도 됩니다.',
+        fan:'컬렉션 마지막 한 장이 계속 안 나올 수 있어요. 오늘은 욕심을 내려놓으세요.',
+        love:'관계의 다음 단계가 두려울 수 있어요. 지금 상태로도 충분하다는 걸 먼저 알아 주세요.',
+        advice:'마무리는 완벽이 아니라 "여기까지"라고 말하는 거예요. 오늘 한 번 말해 보세요.' } }
   ];
 
-  const $ = (id) => document.getElementById(id);
-  const fan = $('fan'), result = $('result'), c3d = $('c3d'), front = $('faceFront');
-  const DEX_KEY = (i) => 'tarot.first.' + i;
-  const CNT_KEY = (i) => 'tarot.count.' + i;
-  const TODAY_KEY = (d) => 'tarot.today.' + d;
+  var $ = function(id){ return document.getElementById(id); };
+  var fanEl = $('fan'), resultEl = $('result'), c3d = $('c3d'), cardImg = $('cardImg'), frontFace = $('faceFront');
+  var KEY = 'skztarot.v2.';
+  var FIRST = function(id){ return KEY + 'first.' + id; };
+  var CNT = function(id){ return KEY + 'count.' + id; };
+  var TODAY = function(d){ return KEY + 'today.' + d; };
 
-  const store = {
-    get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  var store = {
+    get:function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set:function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
   };
 
-  function todayStamp(){
-    const d = new Date(), p = (n)=> String(n).padStart(2,'0');
-    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
-  }
-  function prettyDate(iso){ const [y,m,d] = iso.split('-'); return y + '.' + m + '.' + d; }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function todayStamp(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function prettyDate(iso){ return iso.replace(/-/g,'.'); }
+  function findCard(id){ for (var i=0;i<DECK.length;i++) if (DECK[i].id === id) return DECK[i]; return null; }
+  function byIndex(i){ return DECK[i]; }
 
   (function dateLine(){
-    const d = new Date();
-    const wd = ['일','월','화','수','목','금','토'][d.getDay()];
-    const p = (n)=> String(n).padStart(2,'0');
-    $('dateLine').textContent = d.getFullYear() + '.' + p(d.getMonth()+1) + '.' + p(d.getDate()) + ' ' + wd + '요일';
+    var d = new Date(), wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    $('dateLine').textContent = d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' ' + wd + '요일';
   })();
 
-  const SIGIL = '<svg class="sigil" viewBox="0 0 100 120" fill="none" aria-hidden="true">'
-    + '<path d="M50 12c10 10 15 20 15 30 0 12-7 20-15 26-8-6-15-14-15-26 0-10 5-20 15-30Z" stroke="#e9c77c" stroke-width="1.2" opacity=".85"/>'
-    + '<circle cx="50" cy="44" r="8" stroke="#e9c77c" stroke-width="1.1" opacity=".8"/>'
-    + '<path d="M50 60v26M36 72h28" stroke="#e9c77c" stroke-width=".8" opacity=".55"/>'
-    + '<path d="M22 92c8-3 18-2 28 2 10-4 20-5 28-2" stroke="#e9c77c" stroke-width=".8" opacity=".5"/>'
-    + '<path d="M50 100l2.2 5 5.2.4-4 3.4 1.2 5-4.6-2.8-4.6 2.8 1.2-5-4-3.4 5.2-.4 2.2-5Z" fill="#e9c77c" opacity=".75"/>'
-    + '<circle cx="27" cy="34" r="1" fill="#fff" opacity=".8"/>'
-    + '<circle cx="74" cy="27" r="1.2" fill="#fff" opacity=".7"/>'
-    + '<circle cx="75" cy="56" r=".9" fill="#fff" opacity=".6"/>'
-    + '</svg>';
-
-  function backHTML(){ return '<div class="cb">' + SIGIL + '<span class="bkTxt">STAY<br>TAROT</span></div>'; }
-  function frontHTML(card){
-    const m = MEMBERS[card.id];
-    return '<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>'
-      + '<div class="fnum">' + card.num + ' · ' + card.arc + '</div>'
-      + '<div class="fscene"><div class="halo"></div><img src="' + (card.art || m.file) + '" alt="' + m.name + '"></div>'
-      + '<div class="ftitle">' + card.title + '</div>'
-      + '<div class="fsub">' + m.name + ' · ' + m.member + '</div>';
-  }
-
-  let busy = false, drawnCount = 0;
+  var busy = false, current = null;
 
   function shuffled(a){
-    const x = a.slice();
-    for (let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+    var x = a.slice();
+    for (var i = x.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i+1)); var t = x[i]; x[i] = x[j]; x[j] = t; }
     return x;
   }
 
   function layoutFan(){
-    const cards = Array.from(fan.querySelectorAll('.tcard'));
-    const n = cards.length;
+    var cards = Array.prototype.slice.call(fanEl.querySelectorAll('.tcard'));
+    var n = cards.length;
     if (!n) return;
-    const box = fan.getBoundingClientRect();
-    const cw = cards[0].offsetWidth || 62;
-    // room for the tilt of the outer cards, then spread what is left
-    const available = Math.max(box.width - cw - Math.min(96, box.width * 0.22), 120);
-    const step = Math.min(38, available / (n - 1));
-    const maxRot = 19;
-    cards.forEach((el, i) => {
-      const t = i - (n - 1) / 2;
-      const rot = t * (maxRot / ((n - 1) / 2));
-      const x = t * step;
-      const lift = -Math.abs(t) * step * 0.26;
+    var box = fanEl.getBoundingClientRect();
+    var cw = cards[0].offsetWidth || 62;
+    var available = Math.max(box.width - cw - Math.min(96, box.width * 0.22), 120);
+    var step = Math.min(38, available / (n - 1));
+    var maxRot = 19;
+    cards.forEach(function(el, i){
+      var t = i - (n - 1) / 2;
+      var rot = t * (maxRot / ((n - 1) / 2));
+      var x = t * step;
+      var lift = -Math.abs(t) * step * 0.26;
       el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + lift.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
       el.style.zIndex = String(10 + i);
     });
   }
 
   function deal(){
-    const picks = shuffled(DECK).slice(0, 9);
-    fan.innerHTML = '';
-    fan.classList.remove('drawn', 'gone');
+    var picks = shuffled(DECK).slice(0, 9);
+    fanEl.innerHTML = '';
+    fanEl.classList.remove('drawn', 'gone');
     $('hint').classList.remove('gone');
-    picks.forEach((card, i) => {
-      const b = document.createElement('button');
+    picks.forEach(function(card, i){
+      var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tcard';
       b.style.setProperty('--i', String(i));
-      b.setAttribute('aria-label', '타로 카드 ' + (i + 1) + '번');
-      b.innerHTML = backHTML();
-      b.addEventListener('click', () => pick(b, card));
-      fan.appendChild(b);
+      b.setAttribute('aria-label', '타로 카드 ' + (i+1) + '번');
+      b.innerHTML = '<div class="cb"></div>';
+      b.addEventListener('click', function(){ pick(b, card); });
+      fanEl.appendChild(b);
     });
     layoutFan();
   }
 
   function sparkBurst(x, y, count){
-    for (let i = 0; i < count; i++){
-      const s = document.createElement('span');
+    for (var i = 0; i < count; i++){
+      var s = document.createElement('span');
       s.className = 'spark';
-      const a = Math.random() * Math.PI * 2, r = 45 + Math.random() * 100;
+      var a = Math.random() * Math.PI * 2, r = 45 + Math.random() * 100;
       s.style.left = x + 'px'; s.style.top = y + 'px';
       s.style.setProperty('--dx', (Math.cos(a) * r).toFixed(0) + 'px');
       s.style.setProperty('--dy', (Math.sin(a) * r - 20).toFixed(0) + 'px');
       s.style.animationDelay = (Math.random() * .12) + 's';
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1200);
+      setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 1200);
     }
+  }
+
+  function recordDraw(card, rev){
+    var stamp = todayStamp();
+    if (!store.get(FIRST(card.id))) store.set(FIRST(card.id), new Date().toISOString());
+    var n = parseInt(store.get(CNT(card.id)) || '0', 10) || 0;
+    store.set(CNT(card.id), String(n + 1));
+    store.set(TODAY(stamp), JSON.stringify({ id: card.id, rev: rev }));
+    updateBadge(); updateTodayChip();
+  }
+
+  function render(card, rev){
+    current = { card: card, rev: rev };
+    var z = ZOO[card.zoo], mt = ZOO[card.match];
+    var read = rev ? card.rev : card.up;
+
+    cardImg.src = card.img + V;
+    cardImg.alt = card.num + ' ' + card.en + ' — ' + z.name;
+    frontFace.classList.toggle('rev', !!rev);
+    $('revBadge').hidden = !rev;
+
+    $('rNum').textContent = card.num + ' · ' + card.en;
+    $('rTitle').textContent = card.arc;
+    $('rArcEn').textContent = card.en;
+    $('rMember').innerHTML = '<b>' + z.name + '</b> · ' + z.member + '의 카드 · ' + (rev ? '역방향' : '정방향');
+    $('rKw').innerHTML = read.kw.map(function(k){ return '<span>' + k + '</span>'; }).join('');
+    $('rFortune').textContent = read.total;
+    $('rSymbol').textContent = card.symbol;
+    $('rFan').textContent = read.fan;
+    $('rLove').textContent = read.love;
+    $('rAdvice').textContent = read.advice;
+    $('rSong').textContent = card.song;
+    $('rColor').innerHTML = '<span class="sw" style="background:' + card.hex + '"></span>' + card.color;
+    $('rNumber').innerHTML = '<span class="num">' + card.number + '</span>';
+
+    $('rMatchImg').src = mt.file;
+    $('rMatchImg').alt = mt.name;
+    $('rMatch').textContent = mt.name;
+    $('rMatchWhy').textContent = mt.why;
   }
 
   function pick(el, card){
     if (busy) return;
-    busy = true; drawnCount++;
+    busy = true;
+    var rev = Math.random() < 0.42;
 
     el.classList.add('chosen');
-    fan.classList.add('drawn');
+    fanEl.classList.add('drawn');
+    recordDraw(card, rev);
+    render(card, rev);
 
-    /* remember the draw — only on a real tap */
-    const stamp = todayStamp();
-    if (!store.get(DEX_KEY(card.idx))) store.set(DEX_KEY(card.idx), new Date().toISOString());
-    const n = parseInt(store.get(CNT_KEY(card.idx)) || '0', 10) || 0;
-    store.set(CNT_KEY(card.idx), String(n + 1));
-    store.set(TODAY_KEY(stamp), String(card.idx));
-    updateBadge();
-
-    const m = MEMBERS[card.id], match = MEMBERS[card.match];
-    $('rNum').textContent = card.num + ' · ' + card.arc;
-    $('rTitle').textContent = card.title;
-    $('rMember').textContent = m.name + ' · ' + m.member;
-    $('rFortune').textContent = card.fortune;
-    $('rSong').textContent = card.song;
-    $('rColor').innerHTML = '<span class="sw" style="background:' + card.hex + '"></span>' + card.color;
-    $('rItem').textContent = card.item;
-    $('rMatchImg').src = match.file;
-    $('rMatchImg').alt = match.name;
-    $('rMatch').textContent = match.name;
-    $('rMatchWhy').textContent = match.why;
-    front.innerHTML = frontHTML(card);
     c3d.classList.remove('flipped', 'flip');
 
-    setTimeout(() => {
-      result.hidden = false;
+    var started = false;
+    function open(){
+      if (started) return; started = true;
+      resultEl.hidden = false;
       document.body.classList.add('locked');
-      result.scrollTop = 0;
-      requestAnimationFrame(() => {
-        result.classList.add('in');
-        setTimeout(() => {
+      resultEl.scrollTop = 0;
+      requestAnimationFrame(function(){
+        resultEl.classList.add('in');
+        setTimeout(function(){
           c3d.classList.add('flip');
           void c3d.offsetWidth;
           c3d.classList.add('flipped');
-          const r = c3d.getBoundingClientRect();
-          sparkBurst(r.left + r.width / 2, r.top + r.height * .45, 26);
-          setTimeout(() => {
-            $('rbody').classList.add('rise');
-          }, 420);
+          var r = c3d.getBoundingClientRect();
+          sparkBurst(r.left + r.width/2, r.top + r.height * .45, 26);
+          setTimeout(function(){ $('rbody').classList.add('rise'); }, 420);
         }, 150);
       });
-    }, 330);
+    }
+
+    /* wait for the card art, but never stall the reading */
+    var pre = new Image();
+    pre.onload = function(){ setTimeout(open, 200); };
+    pre.onerror = function(){ setTimeout(open, 400); };
+    pre.src = card.img + V;
+    setTimeout(open, 1600);
   }
 
   function again(){
-    result.classList.remove('in');
-    setTimeout(() => {
-      result.hidden = true;
+    resultEl.classList.remove('in');
+    setTimeout(function(){
+      resultEl.hidden = true;
       document.body.classList.remove('locked');
       $('rbody').classList.remove('rise');
       c3d.classList.remove('flipped', 'flip');
@@ -602,60 +818,92 @@
   }
 
   function closeResult(){
-    result.classList.remove('in');
-    setTimeout(() => {
-      result.hidden = true;
+    resultEl.classList.remove('in');
+    setTimeout(function(){
+      resultEl.hidden = true;
       document.body.classList.remove('locked');
       $('rbody').classList.remove('rise');
-      fan.classList.remove('drawn');
-      document.querySelectorAll('.tcard.chosen').forEach(c => c.classList.remove('chosen'));
+      fanEl.classList.remove('drawn');
+      Array.prototype.forEach.call(document.querySelectorAll('.tcard.chosen'), function(c){ c.classList.remove('chosen'); });
       busy = false;
     }, 300);
   }
 
   /* ── dex ── */
-  function collected(){ return DECK.filter(c => store.get(DEX_KEY(c.idx))); }
+  function collected(){ return DECK.filter(function(c){ return !!store.get(FIRST(c.id)); }); }
   function updateBadge(){ $('dexCountBadge').textContent = String(collected().length); }
 
+  function updateTodayChip(){
+    var raw = store.get(TODAY(todayStamp()));
+    var chip = $('todayChip');
+    if (!raw){ chip.hidden = true; return; }
+    var t = null;
+    try { t = JSON.parse(raw); } catch(e){ t = { id: raw, rev: false }; }
+    var c = t && findCard(t.id);
+    if (!c){ chip.hidden = true; return; }
+    chip.hidden = false;
+    chip.textContent = '오늘 뽑은 카드 · ' + c.num + ' ' + c.arc + (t.rev ? ' (역방향)' : '') + ' 다시 보기';
+    chip.onclick = function(){
+      render(c, !!t.rev);
+      resultEl.hidden = false;
+      document.body.classList.add('locked');
+      resultEl.scrollTop = 0;
+      requestAnimationFrame(function(){
+        resultEl.classList.add('in');
+        c3d.classList.remove('flip');
+        c3d.classList.add('flipped');
+        $('rbody').classList.add('rise');
+      });
+    };
+  }
+
   function openDex(){
-    const got = collected();
+    var got = collected();
     $('dexCount').textContent = got.length + ' / ' + DECK.length;
-    const grid = $('dexGrid');
+    $('dexBar').style.width = (got.length / DECK.length * 100) + '%';
+    var grid = $('dexGrid');
     grid.innerHTML = '';
-    DECK.forEach(c => {
-      const have = !!store.get(DEX_KEY(c.idx));
-      const cnt = parseInt(store.get(CNT_KEY(c.idx)) || '0', 10) || 0;
-      const d = document.createElement('div');
+    DECK.forEach(function(c){
+      var have = !!store.get(FIRST(c.id));
+      var cnt = parseInt(store.get(CNT(c.id)) || '0', 10) || 0;
+      var d = document.createElement('div');
       d.className = 'dexItem' + (have ? '' : ' locked');
-      if (!have) d.innerHTML = '<span class="dnL">' + c.num + '</span>';
-      if (have){
-        const m = MEMBERS[c.id];
-        d.innerHTML = '<div class="dfront"><span class="dn">' + c.num + '</span><img src="' + (c.art || m.file) + '" alt=""><span class="dt">' + c.title.replace(m.name, '').trim() + '</span></div><span class="cnt">' + cnt + '</span>';
+      if (!have){
+        d.innerHTML = '<span class="dnL">' + c.num + '</span>';
+      } else {
+        d.innerHTML = '<img src="' + c.img + V + '" alt="' + c.num + ' ' + c.arc + '" loading="lazy">'
+          + '<span class="cnt">' + cnt + '</span>';
       }
       grid.appendChild(d);
     });
 
-    const todayIdx = store.get(TODAY_KEY(todayStamp()));
-    const todayCard = todayIdx !== null ? DECK.find(c => String(c.idx) === todayIdx) : null;
-    $('dexToday').innerHTML = todayCard
-      ? '오늘 뽑은 카드 · <b>' + todayCard.num + ' ' + todayCard.title + '</b>'
-      : '아직 오늘의 카드를 뽑지 않았어요.';
+    var todayRaw = store.get(TODAY(todayStamp()));
+    var todayHtml = '아직 오늘의 카드를 뽑지 않았어요.';
+    if (todayRaw){
+      var t = null;
+      try { t = JSON.parse(todayRaw); } catch(e){ t = { id: todayRaw, rev: false }; }
+      var tc = t && findCard(t.id);
+      if (tc) todayHtml = '오늘 뽑은 카드 · <b>' + tc.num + ' ' + tc.arc + (t.rev ? ' · 역방향' : ' · 정방향') + '</b>';
+    }
+    $('dexToday').innerHTML = todayHtml;
 
-    const days = [];
+    var days = [];
     try {
-      for (let i = 0; i < localStorage.length; i++){
-        const k = localStorage.key(i);
-        if (k && k.indexOf('tarot.today.') === 0) days.push({d: k.slice(12), idx: localStorage.getItem(k)});
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf(KEY + 'today.') === 0) days.push({ d: k.slice((KEY + 'today.').length), v: localStorage.getItem(k) });
       }
     } catch(e){}
-    days.sort((a,b) => a.d < b.d ? 1 : -1);
-    const list = $('recentList');
+    days.sort(function(a,b){ return a.d < b.d ? 1 : -1; });
+    var list = $('recentList');
     list.innerHTML = '';
-    days.slice(0, 6).forEach(day => {
-      const card = DECK.find(c => String(c.idx) === day.idx);
-      if (!card) return;
-      const li = document.createElement('li');
-      li.innerHTML = '<span>' + prettyDate(day.d) + '</span><em style="font-style:normal">' + card.num + ' ' + card.title + '</em>';
+    days.slice(0, 7).forEach(function(day){
+      var t = null;
+      try { t = JSON.parse(day.v); } catch(e){ t = { id: day.v, rev: false }; }
+      var c = t && findCard(t.id);
+      if (!c) return;
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + prettyDate(day.d) + '</span><em style="font-style:normal">' + c.num + ' ' + c.arc + (t.rev ? ' · 역' : '') + '</em>';
       list.appendChild(li);
     });
     $('recentWrap').hidden = days.length === 0;
@@ -663,21 +911,172 @@
   }
   function closeDex(){ $('sheet').hidden = true; }
 
+  /* ── save / share ── */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+
+  function wrapText(ctx, text, maxWidth){
+    var lines = [], line = '';
+    var chars = String(text).split('');
+    for (var i = 0; i < chars.length; i++){
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = chars[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function makeCardImage(){
+    return new Promise(function(resolve, reject){
+      if (!current){ reject(new Error('no card')); return; }
+      var card = current.card, rev = current.rev;
+      var z = ZOO[card.zoo];
+      var read = rev ? card.rev : card.up;
+      var W = 1080, H = 1720;
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1d1030'); g.addColorStop(.55, '#140b23'); g.addColorStop(1, '#0c0716');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var rg = ctx.createRadialGradient(W/2, 320, 40, W/2, 320, 780);
+      rg.addColorStop(0, 'rgba(233,199,124,.20)'); rg.addColorStop(1, 'rgba(233,199,124,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(233,199,124,.45)'; ctx.lineWidth = 2;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.strokeStyle = 'rgba(233,199,124,.18)'; ctx.lineWidth = 1;
+      ctx.strokeRect(46, 46, W - 92, H - 92);
+
+      var img = new Image();
+      img.onload = function(){
+        var cw2 = 560, ch2 = 840, x2 = (W - cw2) / 2, y2 = 120;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+        ctx.translate(x2 + cw2/2, y2 + ch2/2);
+        if (rev) ctx.rotate(Math.PI);
+        ctx.drawImage(img, -cw2/2, -ch2/2, cw2, ch2);
+        ctx.restore();
+
+        if (rev){
+          ctx.save();
+          ctx.fillStyle = 'rgba(20,11,34,.92)';
+          ctx.strokeStyle = 'rgba(233,199,124,.8)';
+          ctx.lineWidth = 2;
+          var bw = 300, bh = 54, bx = W - 90 - bw, by = 92;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 27); else ctx.rect(bx, by, bw, bh);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fbeac0'; ctx.font = '600 26px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('역방향 · REVERSED', bx + bw/2, by + bh/2 + 1);
+          ctx.restore();
+        }
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        var y = 1080;
+        ctx.fillStyle = '#e9c77c'; ctx.font = '500 26px system-ui, sans-serif';
+        ctx.fillText(card.num + ' · ' + card.en, W/2, y);
+        y += 74;
+        ctx.fillStyle = '#fbeac0'; ctx.font = '600 62px "Nanum Myeongjo", Georgia, serif';
+        ctx.fillText(card.arc, W/2, y);
+        y += 46;
+        ctx.fillStyle = 'rgba(248,240,221,.62)'; ctx.font = '400 26px system-ui, sans-serif';
+        ctx.fillText(z.name + ' · ' + z.member + '  ·  ' + (rev ? '역방향' : '정방향'), W/2, y);
+        y += 30;
+        ctx.fillStyle = 'rgba(233,199,124,.9)'; ctx.font = '500 26px system-ui, sans-serif';
+        ctx.fillText(read.kw.join('  ·  '), W/2, y);
+
+        y += 66;
+        ctx.fillStyle = 'rgba(248,240,221,.9)'; ctx.font = '400 30px system-ui, sans-serif';
+        var lines = wrapText(ctx, read.total, W - 200).slice(0, 5);
+        for (var i = 0; i < lines.length; i++){
+          ctx.fillText(lines[i], W/2, y);
+          y += 46;
+        }
+
+        y = H - 96;
+        ctx.fillStyle = 'rgba(233,199,124,.55)'; ctx.font = '400 22px system-ui, sans-serif';
+        ctx.fillText('STAY TAROT · hyunjinvoice.github.io/skz-house', W/2, y);
+
+        cv.toBlob(function(blob){
+          if (blob) resolve(blob); else reject(new Error('blob fail'));
+        }, 'image/png');
+      };
+      img.onerror = function(){ reject(new Error('image load fail')); };
+      img.src = card.img + V;
+    });
+  }
+
+  function saveCard(){
+    if (!current) return;
+    toast('카드를 만드는 중이에요…');
+    makeCardImage().then(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      a.href = url;
+      a.download = 'stay-tarot-' + current.card.id + '-' + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast('카드 이미지를 저장했어요 ✦');
+    }).catch(function(){
+      toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    });
+  }
+
+  function shareText(){
+    if (!current) return '';
+    var card = current.card, z = ZOO[card.zoo];
+    return '오늘의 덕질 타로 — ' + card.num + ' ' + card.arc + ' (' + (current.rev ? '역방향' : '정방향') + ')\n'
+      + z.name + ' · ' + z.member + '\n"' + (current.rev ? card.rev.total : card.up.total) + '"\n'
+      + 'https://hyunjinvoice.github.io/skz-house/games/tarot/';
+  }
+
+  function shareCard(){
+    if (!current) return;
+    var text = shareText();
+    if (navigator.share){
+      navigator.share({ title: '오늘의 덕질 타로', text: text, url: 'https://hyunjinvoice.github.io/skz-house/games/tarot/' })
+        .catch(function(){});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('결과를 복사했어요. 붙여넣기 해 보세요 ✦'); })
+        .catch(function(){ toast('공유를 지원하지 않는 브라우저예요.'); });
+    } else {
+      toast('공유를 지원하지 않는 브라우저예요.');
+    }
+  }
+
   $('dexBtn').addEventListener('click', openDex);
   $('dexBtn2').addEventListener('click', openDex);
   $('againBtn').addEventListener('click', again);
   $('rClose').addEventListener('click', closeResult);
-  $('sheet').addEventListener('click', (e) => { if (e.target.dataset.close) closeDex(); });
-  document.addEventListener('keydown', (e) => {
+  $('saveBtn').addEventListener('click', saveCard);
+  $('shareBtn').addEventListener('click', shareCard);
+  $('sheet').addEventListener('click', function(e){ if (e.target.dataset && e.target.dataset.close) closeDex(); });
+  document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
     if (!$('sheet').hidden) closeDex();
-    else if (!result.hidden) closeResult();
+    else if (!resultEl.hidden) closeResult();
   });
-  let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layoutFan, 120); });
+  var rt;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(layoutFan, 120); });
 
   deal();
   updateBadge();
+  updateTodayChip();
 })();
 </script>
 </body>
