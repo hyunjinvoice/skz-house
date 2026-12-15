@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="quiz-version" content="20261215a">
-<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
+<meta name="quiz-version" content="20261215b">
+<link rel="icon" href="../../assets/favicon.svg?v=20261215b" type="image/svg+xml">
 <title>스키즈 킬링파트 퀴즈</title>
 <style>
 :root{
@@ -270,9 +270,9 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     <div class="poster">
       <span class="live"><i></i>ON AIR · STAY 전용</span>
       <h2>이 킬링파트,<br><em>바로 나오지?</em></h2>
-      <p>神메뉴부터 SUIATSU까지 15개 킬링파트 중 <b>매번 10문제</b>가 랜덤 출제돼요. 한 문제 10초, 콤보를 이어가면 점수가 확 올라가요.</p>
+      <p>God's Menu부터 ATE 수록곡까지 <b>30개 킬링파트</b> 중 매번 10문제가 랜덤 출제돼요. 유닛곡·수록곡·크레딧·브릿지까지, 대표 후렴만 알아선 못 넘어가는 난이도예요.</p>
       <div class="rules">
-        <div class="rule"><b>10초</b><span>문제당 제한시간</span></div>
+        <div class="rule"><b>12초</b><span>문제당 제한시간</span></div>
         <div class="rule"><b>4지선다</b><span>정답 하나 고르기</span></div>
         <div class="rule"><b>콤보</b><span>연속 정답 보너스</span></div>
       </div>
@@ -283,7 +283,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     </div>
     <div class="startbtn">
       <button class="btn" id="startBtn" type="button">퀴즈 시작하기 🎤</button>
-      <div class="hintrow">최고 점수 <b id="bestStart">0</b>점 · 15문제 풀에서 랜덤 10문제</div>
+      <div class="hintrow">최고 점수 <b id="bestStart">0</b>점 · 30문제 풀에서 랜덤 10문제</div>
     </div>
   </section>
 
@@ -296,7 +296,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     </div>
     <div class="timerrow">
       <div class="timerline" id="timerLine"><i id="timerBar"></i></div>
-      <span class="tsec" id="tsec">10.0s</span>
+      <span class="tsec" id="tsec">12.0s</span>
     </div>
     <div class="qwrap">
       <div class="qcard">
@@ -348,138 +348,250 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
 (function(){
   "use strict";
 
-  var LIMIT_MS = 10000;
+  var LIMIT_MS = 12000;
   var ROUND_SIZE = 10;
   var BEST_KEY = "skz_quiz_best";
   var SOUND_KEY = "skz_quiz_sound";
 
   var POOL = [
     {
-      tag: "KILLING PART",
-      quote: "네 손님, 어서 오십시오\n이 가게는 참 메뉴가 고르기도 쉽죠\n뭘 시켜도 오감을 만족하지 하지",
-      ask: "이 오프닝, 어느 곡이에요?",
-      choices: ["神메뉴 (God's Menu)", "소리꾼 (Thunderous)", "Back Door", "CHEESE"],
+      tag: "MEMBER CHECK",
+      quote: "Cookin' like a chef I'm a 5 star 미슐랭",
+      ask: "이 파트를 부른 멤버는?",
+      choices: ["필릭스", "창빈", "한 (HAN)", "방찬"],
       answer: 0,
-      tip: "2020년 정규 1집 <b>GO生</b> 타이틀곡이에요. 'DU DU DU'와 '탕 탕 탕탕'이 시그니처."
+      tip: "God's Menu의 '쿡킹 라이크 어 셰프' 파트. 바로 뒤 '뭐든 그냥 집어넣어' 브릿지까지 필릭스가 이어서 불러요."
     },
     {
       tag: "MEMBER CHECK",
-      quote: "Oh 소리를 지르는 내가 oh ○○○이란다\n내 자리는 내가 취한다 태도는 터프하게",
-      ask: "곡 첫 소절부터 자기 이름을 외치는 이 멤버는?",
-      choices: ["창빈", "한 (HAN)", "방찬", "리노"],
+      quote: "뭐든 그냥 집어넣어 눈치 보지 말고\n더 망설이지 말고 부어 비벼, 비벼\n네 손님!",
+      ask: "이 브릿지를 부른 두 멤버는?",
+      choices: ["필릭스 · 현진", "창빈 · 한 (HAN)", "현진 · 리노", "아이엔 · 승민"],
       answer: 0,
-      tip: "'소리꾼'의 1절 첫 줄이에요. 판소리 사설을 훔친 국악 힙합 트랙의 오프닝을 래퍼 <b>창빈</b>이 열어요."
+      tip: "GO LIVE 타이틀곡 God's Menu의 브릿지예요. '네 손님!'을 현진이 받으면서 마지막 후렴으로 넘어가죠."
     },
     {
-      tag: "KILLING PART",
+      tag: "MEMBER CHECK",
       quote: "우르르쾅쾅쾅쾅 천둥 (빠라바밤)\n구름 타고 두둥 (빠라바밤)\n바람과 함께 등장한 꾼 BANG BANG BANG BOOM",
-      ask: "이 킬링파트, 어느 곡이에요?",
-      choices: ["소리꾼 (Thunderous)", "락 (樂)", "특 (S-Class)", "神메뉴 (God's Menu)"],
+      ask: "이 포스트코러스를 부른 네 멤버에 없는 사람은?",
+      choices: ["승민", "창빈", "아이엔", "필릭스"],
       answer: 0,
-      tip: "2021년 정규 2집 <b>NOEASY</b> 타이틀곡. '빠라바밤' 애드리브와 'Man I'm not sorry, I'm dirty'까지 이어져요."
-    },
-    {
-      tag: "빈칸 채우기",
-      quote: "여긴 ○○○ 특별시\n수많은 기적을 일으켰지\n가려진 별들 사이 떠오르는 특별",
-      ask: "빈칸에 들어갈 말은?",
-      choices: ["Seoul", "Busan", "Tokyo", "New York"],
-      answer: 0,
-      tip: "특(S-Class)의 오프닝. 이어서 '특별의 별의 별의 별의…' 별 놀이가 터지죠."
-    },
-    {
-      tag: "빈칸 채우기",
-      quote: "고막 터뜨려 bang bang\n흠뻑 젖은 머리 ○○○",
-      ask: "빈칸에 들어갈 말은?",
-      choices: ["헤드뱅잉", "손뼉치기", "어깨춤", "발구르기"],
-      answer: 0,
-      tip: "락(樂)의 2절. 다음 줄은 '졸라맸던 허리띠 더 꽉 매고 움직여 쉴 새 없게'."
-    },
-    {
-      tag: "KILLING PART",
-      quote: "Welcome to 극락 (락) 날벼락 (락)\n도시의 락 (락) 즐기면 그만 (락)",
-      ask: "이 인트로, 어느 곡이에요?",
-      choices: ["락 (樂) - LALALALA", "특 (S-Class)", "Christmas EveL", "MIROH"],
-      answer: 0,
-      tip: "2023년 EP <b>樂-STAR</b> 타이틀곡. '라라라라' 후렴이 대표 킬링파트죠."
-    },
-    {
-      tag: "빈칸 채우기",
-      quote: "깊이 더 파고들어 My bullet goes 탕탕탕\n이건 ○○○ 이건 good shot shot shot",
-      ask: "빈칸에 들어갈 말은?",
-      choices: ["La Vida Loca", "Viva La Vida", "Ratatata", "Lobos"],
-      answer: 0,
-      tip: "2024년 EP <b>ATE</b> 타이틀곡. 'Boom Boom Chk Chk Boom' 훅은 필릭스 파트예요."
+      tip: "소리꾼 포스트코러스는 창빈·아이엔·필릭스·방찬 네 명이에요. 승민은 바로 앞 프리코러스를 맡죠."
     },
     {
       tag: "MEMBER CHECK",
-      quote: "정중앙 흑색의 저 점도 맞춰\n내 재빠른 계획도\n허점 없이 완벽한 판도 위에서 춤춰 내 plan대로 keep going",
-      ask: "Chk Chk Boom을 여는 이 벌스, 누구 파트예요?",
-      choices: ["한 (HAN)", "창빈", "아이엔", "리노"],
+      quote: "여긴 Seoul 특별시\n수많은 기적을 일으켰지\n가려진 별들 사이 떠오르는 특별",
+      ask: "특(S-Class)의 인트로를 여는 멤버는?",
+      choices: ["창빈", "한 (HAN)", "방찬", "아이엔"],
       answer: 0,
-      tip: "곡 오프닝은 <b>한</b>이고, 바로 다음을 창빈이 'Sick of this life, it's regular'로 받아요."
+      tip: "2023년 5-STAR 타이틀곡. 인트로를 창빈이 열고, 이어서 현진·한·방찬·리노가 벌스를 나눠요."
     },
     {
       tag: "MEMBER CHECK",
-      quote: "Feliz Navidad Feliz Navidad\nI can feel the evil coming but ○○○, never bad",
-      ask: "빈칸이자, 이 파트를 부른 멤버는?",
-      choices: ["필릭스 (Felix)", "방찬", "리노", "승민"],
+      quote: "Swerving, I'm speeding on Serpent Road\nLuxurious like I'm an S-Class\nBest of the best on first class\nI'm up above the world, so high\nI'll be there shining day and night\nThey wonder how my spotlight is so bright",
+      ask: "이 영어 프리코러스를 부른 두 멤버는?",
+      choices: ["승민 · 필릭스", "방찬 · 리노", "필릭스 · 아이엔", "현진 · 승민"],
       answer: 0,
-      tip: "2021년 스페셜 싱글. 자기 이름을 가사에 그대로 넣은 <b>필릭스</b> 파트가 킬링포인트."
+      tip: "앞 세 줄을 승민이, 뒤 세 줄을 필릭스가 불러요. 라이브 무대에서 자주 갈리는 파트죠."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "Boom, vamos, I know that you want it\nBoom, lobos, we cannot stop hunting\nBoom, ra-ta-ta-ta, I'ma make it",
+      ask: "첫 후렴 'Boom, vamos' 파트를 부른 멤버는?",
+      choices: ["현진", "필릭스", "방찬", "리노"],
+      answer: 0,
+      tip: "첫 후렴은 현진(vamos·lobos)과 리노(chaos)가 나눠 부르고, 두 번째 후렴은 필릭스·방찬이에요."
+    },
+    {
+      tag: "MEMBER CHECK",
+      quote: "가득해 두 눈은 lunatic\n모든 감각이 날 서 있지",
+      ask: "이 브릿지를 부른 세 멤버는?",
+      choices: ["현진 · 아이엔 · 승민", "현진 · 필릭스 · 승민", "승민 · 아이엔 · 리노", "현진 · 아이엔 · 필릭스"],
+      answer: 0,
+      tip: "ODDINARY 타이틀곡 MANIAC의 브릿지. 마지막 후렴은 리노·한·승민이 받아요."
     },
     {
       tag: "빈칸 채우기",
-      quote: "MANIAC 나사 빠진 것처럼 미쳐 MANIAC\n○○○ 돌아버리겠지 MANIAC",
+      quote: "Maniac ○○○ 것처럼 미쳐, maniac\n핑핑 돌아버리겠지",
       ask: "빈칸에 들어갈 말은?",
-      choices: ["핑핑", "빙빙", "둥둥", "꽝꽝"],
+      choices: ["나사 빠진", "나사 풀린", "볼트 빠진", "나사못 박힌"],
       answer: 0,
-      tip: "2022년 EP <b>ODDINARY</b> 타이틀곡. 다음 줄은 'Frankenstein처럼 걸어 MANIAC'."
+      tip: "다음 줄은 'Maniac, Frankenstein처럼 걸어 Maniac'. 프랑켄슈타인 이미지가 곡 전체를 관통해요."
     },
     {
-      tag: "KILLING PART",
-      quote: "다 비슷한 길은 다 피해가\n미숙하지만 새로운 도전 Imma Bear Grylls\n내 꿈을 막는 것들은 모두 먹어 치워",
-      ask: "이 곡 후렴의 'Run through the ○○○ like a beast', 빈칸은?",
-      choices: ["미로", "정글", "도시", "바다"],
+      tag: "빈칸 채우기",
+      quote: "다 비슷한 길은 다 피해가\n미숙하지만 새로운 도전 I'm a ○○○",
+      ask: "빈칸에 들어갈 이름은?",
+      choices: ["Bear Grylls", "Indiana Jones", "Robinson Crusoe", "Tarzan"],
       answer: 0,
-      tip: "2019년 <b>Clé 1 : MIROH</b> 타이틀곡. 제목 MIROH가 그대로 '미로'예요."
+      tip: "2019년 Clé 1 : MIROH 타이틀곡 MIROH의 벌스. 바로 앞 줄이 'Run through the 미로 like a beast'예요."
     },
     {
-      tag: "UNIT SONG",
-      quote: "The moment when I close my eyes\nAll I see is red lights",
-      ask: "이 유닛곡(강박)을 부른 두 멤버는?",
-      choices: ["방찬 · 현진", "창빈 · 한", "리노 · 승민", "필릭스 · 아이엔"],
+      tag: "빈칸 채우기",
+      quote: "없지 고난 (락) 역경의 밤 (락)\n지새우면 끝 ○○○ 끝에 낙 (락)",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["고생", "고난", "고비", "한숨"],
       answer: 0,
-      tip: "<b>NOEASY</b> 수록 '강박 (Red Lights)'. 방찬과 현진이 작사·작곡까지 맡은 유닛곡이에요."
+      tip: "'고생 끝에 낙' — '낙'의 발음이 곡 제목 '락'과 겹치게 만든 말장난이에요."
     },
     {
-      tag: "UNIT SONG",
-      quote: "흙탕물 muddy muddy muddy water\n흙탕물 물 흐리지 말고 멀리 꺼져",
-      ask: "이 유닛곡(Muddy Water)을 부른 네 멤버는?",
-      choices: ["창빈 · 현진 · 한 · 필릭스", "방찬 · 리노 · 승민 · 아이엔", "방찬 · 창빈 · 한 · 필릭스", "현진 · 한 · 승민 · 아이엔"],
+      tag: "빈칸 채우기",
+      quote: "깊이 더 파고들어 My bullet goes 탕탕탕\n이건 ○○○ 이건 good shot, shot, shot",
+      ask: "빈칸에 들어갈 말은?",
+      choices: ["la vida loca", "viva la vida", "ra-ta-ta-ta", "lobos"],
       answer: 0,
-      tip: "<b>ODDINARY</b> 수록. 창빈·현진·한·필릭스가 작사에 참여한 힙합 유닛곡이에요."
+      tip: "ATE 타이틀곡 Chk Chk Boom의 아웃트로. 'lobos'는 스페인어로 늑대, 바로 앞 후렴에 나오는 말이에요."
     },
     {
-      tag: "MEMBER CHECK",
-      quote: "崩れた波 切り裂いて散るよ\n光へと この身を投げ出した",
-      ask: "일본 미니 4집 리드곡 'SUIATSU(水圧)' 프리코러스, 누구 파트예요?",
-      choices: ["현진", "필릭스", "승민", "아이엔"],
+      tag: "수록곡",
+      quote: "재빠른 재치 catch\n노잼 allergy, 기침 재채기 에취",
+      ask: "이 랩 가사가 나오는 곡은?",
+      choices: ["JJAM", "Super Board", "Comflex", "Get Lit"],
       answer: 0,
-      tip: "'무너진 파도를 가르며 흩어져, 빛을 향해 이 몸을 내던졌어' — <b>현진</b> 프리코러스가 이 곡의 킬링포인트."
+      tip: "ATE 3번 트랙. 'no jam(노잼)'과 잼(jam)을 걸친 말장난이 곡 전체에 깔려 있어요."
     },
     {
-      tag: "곡 정보",
+      tag: "수록곡",
       quote: "",
-      ask: "2026년 11월 공개된 아이엔의 SKZ-PLAYER 솔로곡. 아이엔이 직접 작사·작곡하고 방찬이 힘을 보탠 신스팝은?",
-      choices: ["NO RETURN", "SUIATSU (水圧)", "Red Lights (강박)", "MANIAC"],
+      ask: "NOEASY에서 리노 · 창빈 · 필릭스가 부른 유닛곡은?",
+      choices: ["Surfin'", "Gone Away", "강박 (Red Lights)", "Wolfgang"],
       answer: 0,
-      tip: "뮤직비디오는 아이엔이 기획·연출까지 맡았고, '기존 자아와 광기의 자아' 대립 구도로 풀어냈어요."
+      tip: "여름 바다 감성의 댄스팝. 세 멤버가 작사에도 이름을 올렸어요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "NOEASY 수록 발라드 'Gone Away'를 부른 세 멤버는?",
+      choices: ["한 (HAN) · 승민 · 아이엔", "리노 · 창빈 · 필릭스", "방찬 · 현진 · 리노", "창빈 · 승민 · 아이엔"],
+      answer: 0,
+      tip: "같은 앨범에서 'Surfin''은 리노·창빈·필릭스, '강박 (Red Lights)'은 방찬·현진이에요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "ODDINARY에서 'Waiting for Us'를 부른 네 멤버는?",
+      choices: ["방찬 · 리노 · 승민 · 아이엔", "창빈 · 현진 · 한 (HAN) · 필릭스", "방찬 · 창빈 · 승민 · 아이엔", "리노 · 현진 · 한 (HAN) · 필릭스"],
+      answer: 0,
+      tip: "같은 앨범 마지막 트랙 'Muddy Water'는 창빈·현진·한·필릭스의 힙합 유닛곡이에요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "MAXIDENT에서 'Taste'를 부른 세 멤버는?",
+      choices: ["리노 · 현진 · 필릭스", "승민 · 아이엔", "창빈 · 한 (HAN)", "방찬 · 창빈 · 한 (HAN)"],
+      answer: 0,
+      tip: "같은 앨범의 'Can't Stop'은 승민·아이엔, '3RACHA'는 방찬·창빈·한이 불렀어요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "MAXIDENT의 'Can't Stop'을 부른 두 멤버는?",
+      choices: ["승민 · 아이엔", "리노 · 승민", "아이엔 · 필릭스", "승민 · 현진"],
+      answer: 0,
+      tip: "두 멤버가 작사에도 참여한 팝록 트랙. 'Taste'가 리노·현진·필릭스 유닛인 것과 헷갈리기 쉬워요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "2020년 리패키지 IN LIFE에서 리노 · 현진 · 필릭스가 부른 유닛곡은?",
+      choices: ["Wow", "My Universe", "We Go", "미친 놈 (Ex)"],
+      answer: 0,
+      tip: "'We Go'는 3RACHA, 'My Universe'는 승민·아이엔(피처링 창빈), '미친 놈'은 방찬·창빈의 곡이에요."
+    },
+    {
+      tag: "유닛곡",
+      quote: "",
+      ask: "IN LIFE의 'My Universe'에 피처링으로 참여한 멤버는?",
+      choices: ["창빈", "한 (HAN)", "방찬", "필릭스"],
+      answer: 0,
+      tip: "승민·아이엔이 부르고 창빈이 피처링으로 얹은 곡이에요."
+    },
+    {
+      tag: "SKZ-REPLAY",
+      quote: "",
+      ask: "SKZ-Replay에서 창빈과 필릭스가 함께 부른 곡은?",
+      choices: ["Because (좋으니까)", "Streetlight", "Maknae On Top", "Zone"],
+      answer: 0,
+      tip: "'Streetlight'는 창빈 feat. 방찬, 'Maknae On Top'은 아이엔 feat. 방찬·창빈, 'Zone'은 3RACHA예요."
+    },
+    {
+      tag: "SKZ-REPLAY",
+      quote: "",
+      ask: "SKZ-Replay A면에 실린 필릭스의 솔로곡은?",
+      choices: ["Deep End", "Connected", "Limbo", "Hug Me"],
+      answer: 0,
+      tip: "A면 여덟 곡이 멤버별 솔로곡이에요 — Connected(방찬), Limbo(리노), Doodle(창빈), Love Untold(현진), Run(한), Deep End(필릭스), Stars and Raindrops(승민), Hug Me(아이엔)."
+    },
+    {
+      tag: "크레딧",
+      quote: "",
+      ask: "GO LIVE 수록곡 중 가사를 한(HAN)이 혼자 쓴 곡은?",
+      choices: ["일상 (Another Day)", "청사진 (Blueprint)", "TA", "Phobia"],
+      answer: 0,
+      tip: "6번 트랙 '일상'은 작사 한 단독, 작곡은 한과 방찬이 함께 했어요."
+    },
+    {
+      tag: "앨범 매칭",
+      quote: "",
+      ask: "'CHEESE'와 'Domino'가 함께 실린 앨범은?",
+      choices: ["NOEASY", "GO LIVE", "ODDINARY", "IN LIFE"],
+      answer: 0,
+      tip: "NOEASY 1번 CHEESE, 3번 Domino. 둘 다 3RACHA 손을 거친 곡이에요."
+    },
+    {
+      tag: "앨범 매칭",
+      quote: "",
+      ask: "5-STAR에서 'Super Bowl' 바로 다음, 다섯 번째 트랙은?",
+      choices: ["Topline", "Item", "DLC", "Youtiful"],
+      answer: 0,
+      tip: "수록 순서는 Hall of Fame → 특(S-Class) → Item → Super Bowl → Topline. Topline에는 타이거 JK가 피처링했어요."
+    },
+    {
+      tag: "곡의 비하인드",
+      quote: "",
+      ask: "'Super Bowl'은 원래 'God's Menu'라는 제목으로 어느 앨범의 타이틀곡 후보였던 곡?",
+      choices: ["GO LIVE", "NOEASY", "IN LIFE", "ODDINARY"],
+      answer: 0,
+      tip: "God's Menu는 결국 GO LIVE의 타이틀곡이 됐고, 완성된 'Super Bowl'은 2023년 5-STAR에 실렸어요."
+    },
+    {
+      tag: "발매 정보",
+      quote: "",
+      ask: "다음 중 2021년에 나오지 않은 앨범은?",
+      choices: ["ODDINARY", "NOEASY", "Christmas EveL", "SKZ2021"],
+      answer: 0,
+      tip: "ODDINARY는 2022년 3월 발매. 'MANIAC'과 'Muddy Water'가 담긴 앨범이에요."
+    },
+    {
+      tag: "발매 정보",
+      quote: "",
+      ask: "2021년 겨울 스페셜 싱글 Christmas EveL의 더블 타이틀곡 두 곡은?",
+      choices: ["Christmas EveL · Winter Falls", "24 to 25 · Winter Falls", "Christmas EveL · 24 to 25", "Winter Falls · Domino"],
+      answer: 0,
+      tip: "타이틀곡 두 곡으로 발표했고, '24 to 25'는 12월 24일에서 25일로 넘어가는 시간을 담은 발라드예요."
+    },
+    {
+      tag: "피처링",
+      quote: "",
+      ask: "ROCK-STAR 7번 트랙 'Social Path'에 피처링한 가수는?",
+      choices: ["LiSA", "Ado", "Aimer", "Milet"],
+      answer: 0,
+      tip: "원래 일본어 버전으로 먼저 공개된 곡을 ROCK-STAR에 한국어 버전으로 다시 담았어요."
+    },
+    {
+      tag: "수록곡",
+      quote: "",
+      ask: "ROCK-STAR의 마지막 여덟 번째 트랙은?",
+      choices: ["LALALALA (Rock ver.)", "Comflex", "Leave", "Blind Spot"],
+      answer: 0,
+      tip: "수록 순서는 Megaverse → LALALALA → Blind Spot → Comflex → Cover Me → Leave → Social Path → LALALALA (Rock ver.)."
     }
   ];
 
   var GRADES = [
-    {min: 1250, name: "귀에 스키즈 박제된 자", emoji: "💜", desc: "킬링파트가 귀에 박제된 사람. 3RACHA도 인정할 고막."},
-    {min: 1000, name: "3RACHA 예비 입단자", emoji: "🏆", desc: "이 정도 귀면 데모 하나 보내도 '일단 들어는 보겠다' 소리 들어요."},
-    {min: 700,  name: "숨만 쉬어도 후렴구 나오는 중", emoji: "🎵", desc: "곡 제목 안 물어봐도 후렴이 먼저 튀어나오는 단계예요."},
+    {min: 1150, name: "귀에 스키즈 박제된 자", emoji: "💜", desc: "유닛곡 멤버·크레딧까지 맞히는 사람. 3RACHA도 인정할 고막."},
+    {min: 900,  name: "3RACHA 예비 입단자", emoji: "🏆", desc: "이 정도 귀면 데모 하나 보내도 '일단 들어는 보겠다' 소리 들어요."},
+    {min: 650,  name: "숨만 쉬어도 후렴구 나오는 중", emoji: "🎵", desc: "수록곡과 유닛곡이 슬슬 구분되기 시작했어요."},
     {min: 400,  name: "스테이 2일차 입덕 요정", emoji: "🌱", desc: "이제 곡이 귀에 붙기 시작했어요. 내일이면 후렴 독차지."},
     {min: 150,  name: "스테이 1일차 입덕 요정", emoji: "🐣", desc: "오늘부터 입덕. 첫 킬링파트는 여기서 시작해요."},
     {min: 0,    name: "플리에 스키즈 한 곡 넣은 사람", emoji: "🎧", desc: "지금은 그냥 좋으면 되는 단계. 한 판 더 돌리면 귀가 알아서 외워요."}
@@ -526,11 +638,11 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     var row = $("crewRow");
     if(!row) return;
     var rc = $("resCrew");
-    if(rc && !rc.getAttribute("src")) rc.src = "img/" + CREW[3].k + ".png?v=20261215a";
+    if(rc && !rc.getAttribute("src")) rc.src = "img/" + CREW[3].k + ".png?v=20261215b";
     row.innerHTML = "";
     CREW.forEach(function(c){
       var im = document.createElement("img");
-      im.src = "img/" + c.k + "_head.png?v=20261215a";
+      im.src = "img/" + c.k + "_head.png?v=20261215b";
       im.alt = c.n;
       im.loading = "lazy";
       row.appendChild(im);
@@ -652,7 +764,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     var bar = $("timerBar");
     line.classList.remove("warn");
     bar.style.transform = "scaleX(1)";
-    $("tsec").textContent = "10.0s";
+    $("tsec").textContent = "12.0s";
     S.deadline = (window.performance && performance.now ? performance.now() : Date.now()) + LIMIT_MS;
     cancelAnimationFrame(S.raf);
     function tick(){
@@ -715,7 +827,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     var who = CREW[(S.idx * 3 + (isRight ? 1 : 5)) % CREW.length];
     var wim = document.createElement("img");
     wim.className = "fbWho";
-    wim.src = "img/" + who.k + "_head.png?v=20261215a";
+    wim.src = "img/" + who.k + "_head.png?v=20261215b";
     wim.alt = who.n;
     var headTxt = document.createElement("span");
     if(isRight){
@@ -765,7 +877,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     $("gEmoji").textContent = g.emoji;
     $("gName").textContent = g.name;
     $("gDesc").textContent = g.desc;
-    $("resCrew").src = "img/" + S.friend.k + ".png?v=20261215a";
+    $("resCrew").src = "img/" + S.friend.k + ".png?v=20261215b";
     $("resCrew").alt = S.friend.n;
     $("resName").textContent = "같이 들어주는 " + S.friend.n;
     $("gScore").textContent = S.score;
@@ -799,7 +911,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
       : "최고 등급 달성 — 이 점수는 쉽게 안 나와요 🎉";
 
     show("result");
-    if(S.score >= 1000 || S.correct === S.round.length) confetti(44);
+    if(S.score >= 900 || S.correct === S.round.length) confetti(44);
     beep("ok");
   }
 
