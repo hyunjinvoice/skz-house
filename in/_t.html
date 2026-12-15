@@ -137,12 +137,12 @@
     var gap = Number(qs.get('gap') || 0);
     var n = Number(qs.get('n') || 6);
     log('== race · room=' + room + ' · 사진 ' + n + '장 · 간격 ' + gap + 'ms');
-    var files = ['perks-phone-01.jpg', 'perks-phone-05.jpg', 'perks-phone-09.jpg',
-      'perks-phone-13.jpg', 'perks-phone-20.jpg', 'perks-phone-26.jpg',
-      'perks-phone-30.jpg', 'perks-phone-33.jpg'];
     var base = room === 'in' ? 'assets/perks/phone/' : '../in/assets/perks/phone/';
     var items = [];
-    for (var i = 0; i < n; i++) items.push({ src: await storePhoto(base + files[i % files.length]), title: 'race' + i });
+    for (var i = 0; i < n; i++) {
+      var no = String((i % 40) + 1).padStart(2, '0');
+      items.push({ src: await storePhoto(base + 'perks-phone-' + no + '.jpg'), title: 'race' + i });
+    }
     log('  idb 준비 완료 ' + items.length + '장');
 
     IN.Store.setPosts('cams', [{ title: 'racecam1', youtubeId: 'dQw4w9WgXcQ' }, { title: 'racecam2', youtubeId: 'masFBnN7jsA' }]);
