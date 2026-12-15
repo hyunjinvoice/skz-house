@@ -370,6 +370,9 @@
       gBdayDesc: '{date}초 정각에 STOP',
       gJump: '스키주 무한 점프',
       gJumpDesc: '{zoo}{ro} 하늘 끝까지 점프',
+      gTarot: '오늘의 덕질 운세 타로',
+      gTarotDesc: '스키주 16장 메이저 아르카나 · 정방향/역방향 리딩',
+      tarotCards: '카드 16장',
       jumpBest: '최고 {h}m',
       best: '최고 {v}',
       bestNone: '아직 기록 없음',
@@ -394,6 +397,9 @@
       gBdayDesc: 'Stop on the dot at {date}s',
       gJump: 'SKZOO Endless Jump',
       gJumpDesc: 'Jump as {zoo} to the end of the sky',
+      gTarot: "Today's STAY Tarot",
+      gTarotDesc: '16 SKZOO major arcana · upright and reversed readings',
+      tarotCards: '16 cards',
       jumpBest: 'Best {h}m',
       best: 'Best {v}',
       bestNone: 'No record yet',
@@ -418,6 +424,9 @@
       gBdayDesc: '{date}秒ジャストでSTOP',
       gJump: 'スキズー無限ジャンプ',
       gJumpDesc: '{zoo}で空の果てまでジャンプ',
+      gTarot: '今日のスキズー運勢タロット',
+      gTarotDesc: 'スキズー16枚の大アルカナ・正位置/逆位置リーディング',
+      tarotCards: 'カード16枚',
       jumpBest: 'ベスト {h}m',
       best: 'ベスト {v}',
       bestNone: 'まだ記録なし',
@@ -442,6 +451,9 @@
       gBdayDesc: '{date}秒 正点停！',
       gJump: 'SKZOO 无限跳跃',
       gJumpDesc: '用{zoo}跳到天空尽头',
+      gTarot: '今日追星运势塔罗',
+      gTarotDesc: 'SKZOO 16张大阿尔卡那 · 正位/逆位解读',
+      tarotCards: '16张牌',
       jumpBest: '最佳 {h}m',
       best: '最佳 {v}',
       bestNone: '暂无记录',
@@ -505,6 +517,17 @@
         if (b.perfect) out.push('<span class="pill">' + esc(t.perfect) + '</span>');
         if (b.tries) out.push('<span class="pill">' + esc(fmt(t.tries, { n: b.tries })) + '</span>');
         return out.join('');
+      }
+    },
+    {
+      key: 'tarot',
+      icon: '🔮',
+      isNew: true,
+      name: function (t) { return t.gTarot; },
+      desc: function (t) { return t.gTarotDesc; },
+      href: function () { return '../tarot/?v=20261215a'; },
+      meta: function (t) {
+        return '<span class="pill">' + esc(t.tarotCards) + '</span>';
       }
     }
   ];

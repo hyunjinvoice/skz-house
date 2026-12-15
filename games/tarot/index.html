@@ -326,7 +326,7 @@
       <div class="aura"></div>
       <div class="c3d" id="c3d">
         <div class="face back"><div class="cb"></div></div>
-        <div class="face front" id="faceFront"><img id="cardImg" alt=""></div>
+        <div class="face front" id="faceFront"><img id="cardImg" alt="" decoding="sync"></div>
       </div>
       <span class="revBadge" id="revBadge" hidden>역방향 · REVERSED</span>
     </div>
@@ -799,7 +799,7 @@
           var r = c3d.getBoundingClientRect();
           sparkBurst(r.left + r.width/2, r.top + r.height * .45, 26);
           setTimeout(function(){ $('rbody').classList.add('rise'); }, 420);
-        }, 150);
+        }, 240);
       });
     }
     function open(){
