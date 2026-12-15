@@ -33,8 +33,25 @@ window.IN = window.IN || {};
       '<b class="ht-label">미니게임방</b>' +
       '<span class="ht-desc">게임 ' + MINIGAME.cards + '개</span>' +
       '<span class="ht-sub" aria-hidden="true"></span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215b'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
+  }
+
+  /* ── 🎮 미니게임방 · 오른쪽 사이드 메뉴(#menuList) 맨 앞 ────────────────
+     전체 메뉴 그리드의 두 번째 칸(홈 다음)과 같은 자리에, 같은 모양(.menu-item)으로 넣습니다.
+     카드를 누르면 이 방의 미니게임방으로 가요. (게임이 늘면 cards 숫자를 같이 바꿔 주세요.) */
+  function mountMinigameMenu() {
+    const list = el('menuList');
+    if (!list || list.querySelector('.menu-item.is-minigame')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item is-minigame';
+    btn.setAttribute('aria-label', '미니게임방 열기');
+    btn.innerHTML =
+      '<span class="mi-ico" aria-hidden="true">🎮</span>' +
+      '<span class="mi-body"><b>미니게임방</b><small>게임 ' + MINIGAME.cards + '개</small></span>';
+    btn.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    list.insertBefore(btn, list.firstChild);
   }
 
   function renderHub() {
@@ -63,6 +80,7 @@ window.IN = window.IN || {};
     el('menuList').querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => IN.App.go(b.dataset.go)));
     el('menuHomeLabel').innerHTML = `<span aria-hidden="true">${c.menu.cake.icon}</span> ${U.esc(c.menu.cake.label)}`;
     el('menuHomeDesc').textContent = c.menu.cake.desc || '';
+    mountMinigameMenu();
   }
 
   function renderViewText(id) {

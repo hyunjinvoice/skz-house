@@ -966,6 +966,13 @@
 
   /* ── 생일카페 초대장 (첫 접속 입장 화면) ──────────────── */
   const INVITE_KEY = 'pick0320.invited.v1';
+  /* 들어온 주소에 찍힌 화면(?view=… 또는 #해시) — 있으면 초대장을 닫아도 그 화면을 그대로 둡니다.
+     (VIEWS.init()이 해시를 기본 화면으로 바꾸기 전에 읽어 둬요.) */
+  const ENTRY_DEEP = (function () {
+    let q = '';
+    try { q = String(new URLSearchParams(location.search).get('view') || '').trim(); } catch (e) { q = ''; }
+    return q || (location.hash || '').replace('#', '');
+  })();
   let inviteTimer = null;
   let inviteToHub = false;   // 초대장 닫으면 격자 메뉴 허브로
   let inviteResizeBound = false;
@@ -1046,9 +1053,9 @@
     let fromMini = false;
     try { fromMini = new URLSearchParams(location.search).get('from') === 'mini'; } catch (e) { fromMini = false; }
     if (!seen && !fromMini) {
-      /* 메뉴 링크(#share 등)로 바로 들어온 경우엔 그 메뉴를 먼저 보여 주고, 기본 입장일 때만 격자 허브로 */
-      const deep = (location.hash || '').replace('#', '');
-      inviteToHub = (!deep || deep === 'play' || deep === 'admin');
+      /* 들어온 주소가 그냥 방 주소면 초대장을 닫을 때 전체 메뉴(격자 허브)로 —
+         다른 7개 방과 같은 첫 화면입니다. #share·?view=puzzle 처럼 화면이 찍힌 주소는 그 화면 그대로. */
+      inviteToHub = (!ENTRY_DEEP || ENTRY_DEEP === 'menu' || ENTRY_DEEP === 'admin');
       openInvite();
     }
   }

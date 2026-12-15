@@ -12,7 +12,7 @@
   const QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
   const Q = (k) => (QS ? String(QS.get(k) || '').trim() : '');
   const FROM_MINI = Q('from') === 'mini';
-  const MINI_HREF = '../games/minigame-room/?m=hj&v=20261215b';
+  const MINI_HREF = '../games/minigame-room/?m=hj&v=20261215c';
 
   const el = (id) => document.getElementById(id);
   function esc(s) {
@@ -614,11 +614,13 @@
   }
 
   /* ── 뷰 전환 ──────────────────────────────────────────── */
-  let current = 'play';
+  let current = 'menu';
   let onSwitch = null;
 
+  /* 첫 화면은 다른 7개 방과 똑같이 전체 메뉴(격자 허브).
+     인형뽑기는 메뉴에서 눌러 들어가고, #play·?view=play 로 바로 열 수도 있어요. */
   function normalize(name) {
-    return VIEWS.indexOf(name) >= 0 ? name : 'play';
+    return VIEWS.indexOf(name) >= 0 ? name : 'menu';
   }
 
   /* 카드 화면은 '만들기'라는 점이 늘 드러나게 (관리자가 이름을 바꿔도 유지) */
@@ -685,8 +687,26 @@
       '<span class="hub-ico" aria-hidden="true">🎮</span>' +
       '<span class="hub-label">미니게임방</span>' +
       '<span class="hub-desc">게임 ' + MINIGAME.cards + '개</span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215b'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
+  }
+
+  /* ── 🎮 미니게임방 · 오른쪽 사이드 메뉴(#menuList) 맨 앞 ────────────────
+     전체 메뉴 그리드의 두 번째 칸(인형뽑기 다음)과 같은 자리에, 같은 모양(.menu-item)으로 넣습니다.
+     카드를 누르면 이 방의 미니게임방으로 가요. (게임이 늘면 cards 숫자를 같이 바꿔 주세요.) */
+  function mountMinigameMenu() {
+    const list = el('menuList');
+    if (!list || list.querySelector('.menu-item.is-minigame')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item is-minigame';
+    btn.setAttribute('aria-label', '미니게임방 열기');
+    btn.setAttribute('title', '미니게임방');
+    btn.innerHTML =
+      '<span class="mi-ico" aria-hidden="true">🎮</span>' +
+      '<span class="mi-body"><b>미니게임방</b><small>게임 ' + MINIGAME.cards + '개</small></span>';
+    btn.addEventListener('click', () => { location.href = MINI_HREF; });
+    list.insertBefore(btn, list.firstChild);
   }
 
   function renderHub() {
@@ -805,6 +825,7 @@
         <span class="mi-ico" aria-hidden="true">${esc(m.icon)}</span>
         <span class="mi-body"><b>${esc(menuLabelOf(m))}</b><small>${esc(menuDescOf(m))}</small></span>
       </button>`).join('');
+    mountMinigameMenu();
   }
 
   function bindMenuNav() {
