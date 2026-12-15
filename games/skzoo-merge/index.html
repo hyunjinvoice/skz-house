@@ -124,7 +124,7 @@
     font-family:"JetBrains Mono", monospace;
     font-size:8.5px; letter-spacing:.16em; color:var(--muted);
   }
-  .nx{display:flex; align-items:center; gap:6px; min-width:0;}
+  .nx{display:flex; align-items:center; gap:6px; min-width:0; flex:0 0 auto;}
   .nx img{
     width:26px;height:26px;
     border-radius:50%;
@@ -138,9 +138,14 @@
     font-size:13px;
     color:var(--cream);
     white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .nextbar .tip{
     margin-left:auto;
+    flex:1 1 auto;
+    min-width:0;
+    text-align:right;
     font-size:9.5px;
     color:var(--muted);
     white-space:nowrap;
@@ -274,7 +279,7 @@
   }
   .chain .c{
     display:flex; flex-direction:column; align-items:center; gap:2px;
-    flex:1 1 0; min-width:0;
+    flex:1 1 0; min-width:0; overflow:hidden;
   }
   .chain img{
     width:clamp(22px, 6.6vw, 30px);
@@ -286,10 +291,16 @@
     flex:0 0 auto;
   }
   .chain span.nm{
+    display:block;
+    width:100%;
+    text-align:center;
     font-family:Jua, sans-serif;
-    font-size:clamp(7.5px, 2.1vw, 9px);
+    font-size:clamp(6.2px, 1.65vw, 8.5px);
+    letter-spacing:-.02em;
     color:var(--cream-soft);
     white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
     line-height:1.1;
   }
 
