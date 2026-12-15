@@ -34,6 +34,8 @@
       document.head.appendChild(s);
     });
   }
+  var NS = (room === 'leeknow') ? 'LK' : 'IN';
+  function NS_() { return window[NS] || {}; }
   var out = document.getElementById('out');
   var lines = [];
   function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
@@ -128,7 +130,7 @@
   async function storePhoto(file, seed) {
     var pool = await photoPoolGet();
     var d = pool[(seed || 0) % pool.length];
-    var id = await IN.Store.Media.put(d, 'test' + seed);
+    var id = await NS_().Store.Media.put(d, 'test' + seed);
     return 'idb://' + id;
   }
 
@@ -145,13 +147,13 @@
     log('== diag · room=' + room);
     for (var kb of [10, 100, 300, 1000, 2000, 4000, 6000]) {
       var r = await rpcRaw(t() + '_admin_post_save', {
-        p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery',
+        p_pw: NS_().CFG.ADMIN_PASSWORD, p_section: 'gallery',
         p_posts: [{ ord: 0, title: 'diag' + kb, src: 'data:image/jpeg;base64,' + randPad(kb), file: '', desc_text: '', note: '', youtube_id: '', search_url: '' }]
       });
       log('  src ' + kb + 'KB → 요청 ' + Math.round(r.bytes / 1024) + 'KB · ' + r.status + ' · ' + r.ms + 'ms · ' + r.body);
       await sleep(150);
     }
-    await rpcRaw(t() + '_admin_post_save', { p_pw: IN.CFG.ADMIN_PASSWORD, p_section: 'gallery', p_posts: [] });
+    await rpcRaw(t() + '_admin_post_save', { p_pw: NS_().CFG.ADMIN_PASSWORD, p_section: 'gallery', p_posts: [] });
     log('  (정리 완료)');
   }
 
@@ -167,14 +169,14 @@
     }
     log('  idb 준비 ' + items.length + '장');
     var t0 = Date.now();
-    IN.Store.setPosts('gallery', items);
+    NS_().Store.setPosts('gallery', items);
     var remote = -1;
     for (var j = 0; j < 90; j++) {
       await sleep(500);
       remote = await rows('gallery');
       if (remote === n) break;
     }
-    log('  ' + Math.round((Date.now() - t0) / 1000) + '초 뒤 → 서버 ' + remote + '장 · 로컬 ' + (IN.Store.content().posts.gallery || []).length + '장 (기대 ' + n + ')');
+    log('  ' + Math.round((Date.now() - t0) / 1000) + '초 뒤 → 서버 ' + remote + '장 · 로컬 ' + (NS_().Store.content().posts.gallery || []).length + '장 (기대 ' + n + ')');
     log(remote === n ? '  ✅ 저장 성공' : '  ❌ 저장 실패');
   }
 
@@ -188,17 +190,17 @@
     for (var i = 0; i < n; i++) items.push({ src: await storePhoto(base, i), title: 'race' + i });
     log('  idb 준비 완료 ' + items.length + '장');
 
-    IN.Store.setPosts('cams', [{ title: 'racecam1', youtubeId: 'dQw4w9WgXcQ' }, { title: 'racecam2', youtubeId: 'masFBnN7jsA' }]);
+    NS_().Store.setPosts('cams', [{ title: 'racecam1', youtubeId: 'dQw4w9WgXcQ' }, { title: 'racecam2', youtubeId: 'masFBnN7jsA' }]);
     await sleep(2500);
     log('  cams 서버 줄 수(전) ' + await rows('cams'));
 
-    IN.Store.setPosts('gallery', items);          /* 여러 장 업로드 → 저장 느림 */
+    NS_().Store.setPosts('gallery', items);          /* 여러 장 업로드 → 저장 느림 */
     await sleep(gap);
-    IN.Store.setPosts('cams', []);                /* 곧바로 전체 삭제 */
+    NS_().Store.setPosts('cams', []);                /* 곧바로 전체 삭제 */
     await sleep(9000);
 
-    var local = (IN.Store.content().posts.gallery || []).length;
-    var localCams = (IN.Store.content().posts.cams || []).length;
+    var local = (NS_().Store.content().posts.gallery || []).length;
+    var localCams = (NS_().Store.content().posts.cams || []).length;
     var remoteGal = await rows('gallery');
     var remoteCams = await rows('cams');
     var v = await views();
@@ -236,7 +238,7 @@
     var fails = [];
 
     async function step(id, photoSec, label, list, expect, flagExpect) {
-      IN.Store.setPosts(id, list);
+      NS_().Store.setPosts(id, list);
       var n = await waitRows(id, expect);
       var v = await views();
       /* 표식(__empty) 저장은 목록 저장보다 한 박자 늦게 끝날 수 있어 잠깐 기다려 줍니다 */
@@ -247,7 +249,7 @@
           v = await views();
         }
       }
-      var localN = (IN.Store.content().posts[id] || []).length;
+      var localN = (NS_().Store.content().posts[id] || []).length;
       var flag = ((v.__empty || {})[id]) === true;
       var ok = n === expect && localN === expect && (flagExpect === undefined || flag === flagExpect);
       if (!ok) fails.push(id + '/' + label + ' 서버' + n + ' 로컬' + localN + ' flag' + flag);
@@ -279,7 +281,7 @@
     try {
       var r = await fetch(SUPA + '/rest/v1/rpc/' + t() + '_admin_share_list', {
         method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_pw: IN.CFG.ADMIN_PASSWORD }), signal: ctl.signal
+        body: JSON.stringify({ p_pw: NS_().CFG.ADMIN_PASSWORD }), signal: ctl.signal
       });
       clearTimeout(timer);
       var j = await r.json();
@@ -288,11 +290,11 @@
   }
   async function share() {
     log('== share · room=' + room);
-    try { sessionStorage.setItem(String((IN.CFG.KEYS.content || '')).split('.')[0] + '.admin', '1'); } catch (e) { }
+    try { sessionStorage.setItem(String((NS_().CFG.KEYS.content || '')).split('.')[0] + '.admin', '1'); } catch (e) { }
     var ok = true;
 
     /* 등록 */
-    IN.Store.Share.add({ nick: '진단', title: '진단글', give: '테스트', body: '테스트', contact: {}, password: 'x', photos: [] });
+    NS_().Store.Share.add({ nick: '진단', title: '진단글', give: '테스트', body: '테스트', contact: {}, password: 'x', photos: [] });
     var mine = null;
     for (var i = 0; i < 40; i++) {
       await sleep(400);
@@ -305,7 +307,7 @@
     if (!mine) return false;
 
     /* 승인 */
-    IN.Store.Share.update(mine.id, { status: 'approved' });
+    NS_().Store.Share.update(mine.id, { status: 'approved' });
     var st = '';
     for (var j = 0; j < 30; j++) {
       await sleep(400);
@@ -318,7 +320,7 @@
     ok = ok && st === 'approved';
 
     /* 삭제 */
-    IN.Store.Share.del(mine.id);
+    NS_().Store.Share.del(mine.id);
     var gone = false;
     for (var k = 0; k < 30; k++) {
       await sleep(400);
@@ -331,9 +333,9 @@
 
     /* 자랑존 (테이블이 있는 방만) */
     if (room === 'in' || room === 'leeknow') {
-      if (!IN.Store.Zone) { log('  자랑존 없음 — 건너뜀'); }
+      if (!NS_().Store.Zone) { log('  자랑존 없음 — 건너뜀'); }
       else {
-        IN.Store.Zone.add({ nick: '진단', comment: '테스트', pw: 'x', img: '', thumb: '', createdAt: new Date().toISOString() });
+        NS_().Store.Zone.add({ nick: '진단', comment: '테스트', pw: 'x', img: '', thumb: '', createdAt: new Date().toISOString() });
         var z = null;
         for (var m = 0; m < 40; m++) {
           await sleep(400);
@@ -344,7 +346,7 @@
         log('  자랑존 등록 → ' + (z ? '✓' : '✗'));
         ok = ok && !!z;
         if (z) {
-          IN.Store.Zone.del(z.id);
+          NS_().Store.Zone.del(z.id);
           var zgone = false;
           for (var q = 0; q < 30; q++) {
             await sleep(400);
@@ -368,7 +370,7 @@
       await load(scriptDir + '/content.js' + bust);
       await load(scriptDir + '/store.js' + bust);
       await load('../shared/db.js?v=' + Date.now());
-      var modeRes = await SKZDB.boot({ room: room, store: IN.Store, cfg: IN.CFG, onChange: function () { } });
+      var modeRes = await SKZDB.boot({ room: room, store: NS_().Store, cfg: NS_().CFG, onChange: function () { } });
       log('boot ' + room + ' → ' + modeRes + ' / SKZDB ' + SKZDB.mode());
       if (mode !== 'diag') {
         /* 시작 상태 기록 */
