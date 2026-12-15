@@ -239,6 +239,14 @@
       IN.Store.setPosts(id, list);
       var n = await waitRows(id, expect);
       var v = await views();
+      /* 표식(__empty) 저장은 목록 저장보다 한 박자 늦게 끝날 수 있어 잠깐 기다려 줍니다 */
+      if (flagExpect !== undefined) {
+        for (var w = 0; w < 12; w++) {
+          if (((v.__empty || {})[id]) === flagExpect) break;
+          await sleep(400);
+          v = await views();
+        }
+      }
       var localN = (IN.Store.content().posts[id] || []).length;
       var flag = ((v.__empty || {})[id]) === true;
       var ok = n === expect && localN === expect && (flagExpect === undefined || flag === flagExpect);
