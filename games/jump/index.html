@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="theme-color" content="#cfe9ff">
 <title>스키주 무한 점프</title>
+<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
 <style>
   :root{
     --ink:#2f3a5c; --ink-soft:#5b6a8f; --paper:#ffffff;
@@ -145,6 +147,37 @@
   .char .nm{font-size:10.5px; font-weight:600; color:var(--ink); line-height:1.3}
   .char .bs{font-size:8.5px; color:rgba(47,58,92,.5); letter-spacing:.02em}
   .char[aria-pressed="true"]{border-color:var(--blue); background:#fff; transform:translateY(-2px); box-shadow:0 8px 20px rgba(90,169,230,.32)}
+  /* ── 방에서 들어온 생일자 고정 모드 (?m=) ── */
+  .soloNav{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 13px}
+  .soloNav[hidden]{display:none}
+  .soloLink{
+    display:inline-flex; align-items:center; gap:5px; text-decoration:none;
+    padding:6px 12px 7px; border-radius:999px; font-size:10.5px; font-weight:700; color:var(--blue-deep);
+    background:rgba(255,255,255,.84); border:1px solid rgba(255,255,255,.96);
+    box-shadow:0 4px 12px rgba(47,58,92,.12);
+  }
+  .soloLink:active{transform:translateY(1px)}
+  .soloBadge{
+    display:inline-flex; align-items:center; gap:2px; margin:11px 0 0;
+    padding:6px 13px 7px; border-radius:999px; font-size:10.5px; font-weight:700; color:#fff;
+    background:linear-gradient(180deg,#ff9aab,#ff7d92);
+    box-shadow:0 8px 20px rgba(255,125,146,.32), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .soloBadge[hidden]{display:none}
+  .soloBadge b{font-family:'Jua',sans-serif; font-weight:400; font-size:12.5px; margin:0 2px}
+  .soloPick{flex:none}
+  .soloPick[hidden]{display:none}
+  .soloChar{
+    display:flex; align-items:center; gap:13px; padding:11px 15px;
+    border-radius:20px; background:rgba(255,255,255,.86);
+    border:2px solid rgba(90,169,230,.5); box-shadow:0 10px 24px rgba(90,169,230,.2);
+  }
+  .soloChar img{width:60px; height:60px; object-fit:contain; flex:none;
+    filter:drop-shadow(0 4px 8px rgba(60,70,110,.2))}
+  .soloChar .txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .soloChar .nm{font-family:'Jua',sans-serif; font-size:19px; color:var(--ink); line-height:1.15}
+  .soloChar .meta{font-size:10px; color:var(--ink-soft); letter-spacing:.02em}
+  .soloChar .bs{font-size:10px; font-weight:700; color:var(--coral); letter-spacing:.01em}
   .startBtn{
     margin-top:16px; width:100%; appearance:none; border:0; border-radius:18px; cursor:pointer;
     background:linear-gradient(180deg,#ff9aab,#ff7d92); color:#fff; font-family:'Jua',sans-serif;
@@ -180,6 +213,8 @@
   .btn.primary{background:linear-gradient(180deg,#ff9aab,#ff7d92); color:#fff; box-shadow:0 8px 18px rgba(255,125,146,.32)}
   .btn.ghost{background:#f2f7ff; color:var(--blue-deep); border-color:#dbe9ff}
   .btn:active{transform:translateY(1px)}
+  .overActs a.btn{display:block; text-align:center; text-decoration:none}
+  .overActs a.btn[hidden]{display:none}
   @media (prefers-reduced-motion:reduce){
     .screen,.overCard,.zoneBanner{animation:none; transition:none}
   }
@@ -221,9 +256,14 @@
   </div>
 
   <section class="screen start" id="startView">
+    <div class="soloNav" id="soloNav" hidden>
+      <a class="soloLink" id="soloRoomLink" href="../../hj/">← <span id="soloRoomName">현진</span>의 방</a>
+      <a class="soloLink" id="soloMiniLink" href="../minigame-room/?m=hj&amp;v=20261215a">🎮 미니게임방</a>
+    </div>
     <div class="hero">
-      <p class="eyebrow">SKZOO SKY ARCADE</p>
+      <p class="eyebrow" id="eyebrow">SKZOO SKY ARCADE</p>
       <h1>스키주<br>무한 점프</h1>
+      <p class="soloBadge" id="soloBadge" hidden></p>
       <p class="lead">끝이 없어요. 낮 → 노을 → 밤 → 오로라까지<br>좌우로 구름을 골라 밟으며 올라가요. 하트 <b>+50</b> · 별빛 <b>+100</b></p>
       <ul class="legend">
         <li><span class="ic candy"></span>솜사탕 · 한 번만</li>
@@ -235,9 +275,20 @@
     </div>
     <div class="previewGap" aria-hidden="true"></div>
 
-    <div class="picker">
+    <div class="picker" id="picker">
       <p class="pickLabel">최애를 골라 주세요</p>
       <div class="chars" id="chars"></div>
+    </div>
+
+    <div class="soloPick" id="soloPick" hidden>
+      <div class="soloChar">
+        <img id="soloCharImg" alt="">
+        <div class="txt">
+          <b class="nm" id="soloCharName">스키주</b>
+          <span class="meta" id="soloCharMeta"></span>
+          <span class="bs" id="soloCharBest"></span>
+        </div>
+      </div>
     </div>
 
     <button class="startBtn" id="startBtn" type="button">점프 시작</button>
@@ -259,6 +310,7 @@
       <div class="overActs">
         <button class="btn primary" id="againBtn" type="button">다시 점프</button>
         <button class="btn ghost" id="changeBtn" type="button">캐릭터 바꾸기</button>
+        <a class="btn ghost" id="backBtn" href="../../hj/" hidden>현진의 방으로</a>
       </div>
       <p class="made">made by hyunjinvoice</p>
     </div>
@@ -287,6 +339,39 @@
   ];
   const IMG = {};
   CHARS.forEach(c => { const im = new Image(); im.src = 'img/' + c.id + '.png'; IMG[c.id] = im; });
+
+  /* ───────── 방에서 들어온 경우 (?m=) ─────────
+     games/minigame-room/ 에서 '../jump/?m=hj' 처럼 넘어오면 그 방의 생일자
+     스키주 한 마리로 고정해요. ?m= 이 없으면 지금처럼 8마리 모두 고를 수 있고,
+     모르는 값이면 역시 8마리 모드로 열립니다. */
+  const MEMBERS = {
+    hj:       {room:'hj',       name:'현진', date:'03.20', zoo:'jiniret',   zooName:'지니렛', color:'#FFD166'},
+    in:       {room:'in',       name:'정인', date:'02.08', zoo:'foxiny',    zooName:'폭시니', color:'#FFB4A2'},
+    cb:       {room:'cb',       name:'창빈', date:'08.11', zoo:'dwaekki',   zooName:'돼끼',   color:'#FF8FB2'},
+    han:      {room:'han',      name:'한',   date:'09.14', zoo:'hanquokka', zooName:'한쿼카', color:'#A6C96A'},
+    felix:    {room:'felix',    name:'용복', date:'09.15', zoo:'bbokari',   zooName:'뽁아리', color:'#63D9BE'},
+    seungmin: {room:'seungmin', name:'승민', date:'09.22', zoo:'puppym',    zooName:'퍼핌',   color:'#7FC4EE'},
+    bangchan: {room:'bangchan', name:'방찬', date:'10.03', zoo:'wolfchan',  zooName:'울프찬', color:'#C194E4'},
+    leeknow:  {room:'leeknow',  name:'리노', date:'10.25', zoo:'leebit',    zooName:'리빗',   color:'#FFA96B'}
+  };
+  const ALIAS = {
+    hj:'hj', hyunjin:'hj', jin:'hj',
+    in:'in', jeongin:'in', ine:'in', 'i.n':'in',
+    cb:'cb', changbin:'cb',
+    han:'han', jisung:'han',
+    felix:'felix', fx:'felix', flx:'felix', yongbok:'felix', boku:'felix',
+    seungmin:'seungmin', sm:'seungmin',
+    bangchan:'bangchan', bc:'bangchan', chan:'bangchan',
+    leeknow:'leeknow', lk:'leeknow', lino:'leeknow', minho:'leeknow'
+  };
+  function readMemberKey(){
+    let raw = '';
+    try { raw = String(new URLSearchParams(location.search).get('m') || '').trim().toLowerCase(); } catch(e){}
+    if (!raw) return '';
+    if (MEMBERS[raw]) return raw;
+    return ALIAS[raw] || '';
+  }
+  const SOLO = MEMBERS[readMemberKey()] || null;
 
   const store = {
     get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -328,7 +413,7 @@
 
   /* ───────── state ───────── */
   let state = 'start';           // start | play | over
-  let charId = store.get('jump.lastChar') || 'wolfchan';
+  let charId = (SOLO ? SOLO.zoo : store.get('jump.lastChar')) || 'wolfchan';
   if (!CHARS.some(c => c.id === charId)) charId = 'wolfchan';
 
   let player, platforms, items, parts, floats, cameraY, topY, lastP;
@@ -1290,6 +1375,60 @@
     });
   }
 
+  /* ── 생일자 고정 모드 화면 ──
+     ?m= 으로 들어왔을 때만 켜집니다. 캐릭터 고르는 칸을 이 방 생일자 한 마리
+     카드로 바꾸고, 뒤로가기·미니게임방 링크와 게임오버의 '방으로' 버튼을 붙입니다. */
+  const soloEl = {
+    nav: document.getElementById('soloNav'),
+    roomLink: document.getElementById('soloRoomLink'),
+    roomName: document.getElementById('soloRoomName'),
+    miniLink: document.getElementById('soloMiniLink'),
+    eyebrow: document.getElementById('eyebrow'),
+    badge: document.getElementById('soloBadge'),
+    picker: document.getElementById('picker'),
+    soloPick: document.getElementById('soloPick'),
+    img: document.getElementById('soloCharImg'),
+    name: document.getElementById('soloCharName'),
+    meta: document.getElementById('soloCharMeta'),
+    best: document.getElementById('soloCharBest'),
+    changeBtn: document.getElementById('changeBtn'),
+    backBtn: document.getElementById('backBtn')
+  };
+
+  function soloHome(){ return '../../' + SOLO.room + '/'; }
+  function soloMini(){ return '../minigame-room/?m=' + encodeURIComponent(SOLO.room) + '&v=20261215a'; }
+
+  function paintSolo(){
+    if (!SOLO) return;
+    document.body.classList.add('is-solo');
+
+    soloEl.nav.hidden = false;
+    soloEl.roomLink.href = soloHome();
+    soloEl.roomName.textContent = SOLO.name;
+    soloEl.miniLink.href = soloMini();
+
+    soloEl.eyebrow.textContent = SOLO.name + '의 방 · SKZOO SKY ARCADE';
+    soloEl.badge.hidden = false;
+    soloEl.badge.innerHTML = '🎂 <b>' + SOLO.zooName + '</b> 전용 · ' + SOLO.name + ' ' + SOLO.date;
+
+    soloEl.picker.hidden = true;
+    soloEl.soloPick.hidden = false;
+    soloEl.img.src = 'img/' + SOLO.zoo + '.png';
+    soloEl.img.alt = SOLO.zooName;
+    soloEl.name.textContent = SOLO.zooName;
+    soloEl.meta.textContent = withJosa(SOLO.name, '이의', '의') + ' 스키주 · ' + SOLO.date + ' 생일';
+
+    const h = bestH(SOLO.zoo), s = bestS(SOLO.zoo);
+    soloEl.best.textContent = h ? '최고 ' + h + 'm · ' + s + '점' : '첫 점프를 기다리는 중';
+
+    soloEl.changeBtn.hidden = true;
+    soloEl.backBtn.hidden = false;
+    soloEl.backBtn.href = soloHome();
+    soloEl.backBtn.textContent = withJosa(SOLO.name, '이의', '의') + ' 방으로';
+
+    document.title = SOLO.zooName + ' 무한 점프 · ' + SOLO.name + '의 방';
+  }
+
   const hud = document.getElementById('hud'), pads = document.getElementById('pads');
   const startView = document.getElementById('startView'), overView = document.getElementById('overView');
   const elH = document.getElementById('hVal'), elS = document.getElementById('sVal');
@@ -1383,7 +1522,8 @@
     document.getElementById('zoneBanner').classList.remove('show');
     overView.hidden = false;
     clearInput();
-    buildPicker();
+    paintSolo();
+    if (!SOLO) buildPicker();
   }
 
   document.getElementById('startBtn').addEventListener('click', startGame);
@@ -1397,7 +1537,8 @@
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); last = 0; });
 
-  buildPicker();
+  paintSolo();
+  if (!SOLO) buildPicker();
   resetWorld();
   resize();
   requestAnimationFrame(loop);

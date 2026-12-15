@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>🎮 미니게임방</title>
-<meta name="description" content="스트레이 키즈 8인 생일카페 하우스 · 방마다 모여드는 미니게임방. 지금은 생일 숫자 멈추기가 있어요.">
+<meta name="description" content="스트레이 키즈 8인 생일카페 하우스 · 방마다 모여드는 미니게임방. 생일 숫자 멈추기와 스키주 무한 점프, 두 가지 게임이 있어요.">
 <meta name="theme-color" content="#120c22">
-<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=JetBrains+Mono:wght@400;700&display=swap">
@@ -282,7 +282,7 @@
 </div>
 
 <noscript>
-  <p style="text-align:center;padding:0 20px;color:#fff6e6">자바스크립트를 켜면 게임 목록이 나타나요. 게임은 <a href="../bday-timer/?m=hj" style="text-decoration:underline">생일 숫자 멈추기</a>에서 바로 할 수 있어요.</p>
+  <p style="text-align:center;padding:0 20px;color:#fff6e6">자바스크립트를 켜면 게임 목록이 나타나요. 게임은 <a href="../bday-timer/?m=hj" style="text-decoration:underline">생일 숫자 멈추기</a>와 <a href="../jump/?m=hj" style="text-decoration:underline">스키주 무한 점프</a>에서 바로 할 수 있어요.</p>
 </noscript>
 
 <script>
@@ -297,21 +297,21 @@
      값이면 현진(hj) 방으로 열립니다.
      ===================================================================== */
   var MEMBERS = {
-    hj:       { id: 'hyunjin',  room: 'hj',       date: '03.20', color: '#FFD166',
+    hj:       { id: 'hyunjin',  room: 'hj',       date: '03.20', color: '#FFD166', zoo: 'jiniret',   zooName: '지니렛',
                 name: { ko: '현진', en: 'Hyunjin',  ja: 'ヒョンジン',  zh: '铉辰' } },
-    in:       { id: 'jeongin',  room: 'in',       date: '02.08', color: '#FFB4A2',
+    in:       { id: 'jeongin',  room: 'in',       date: '02.08', color: '#FFB4A2', zoo: 'foxiny',    zooName: '폭시니',
                 name: { ko: '정인', en: 'I.N',      ja: 'ジョンイン',  zh: 'I.N' } },
-    cb:       { id: 'changbin', room: 'cb',       date: '08.11', color: '#FF8FB2',
+    cb:       { id: 'changbin', room: 'cb',       date: '08.11', color: '#FF8FB2', zoo: 'dwaekki',   zooName: '돼끼',
                 name: { ko: '창빈', en: 'Changbin', ja: 'チャンビン',  zh: '彰彬' } },
-    han:      { id: 'han',      room: 'han',      date: '09.14', color: '#A6C96A',
+    han:      { id: 'han',      room: 'han',      date: '09.14', color: '#A6C96A', zoo: 'hanquokka', zooName: '한쿼카',
                 name: { ko: '한',   en: 'HAN',      ja: 'ハン',        zh: 'HAN' } },
-    felix:    { id: 'felix',    room: 'felix',    date: '09.15', color: '#63D9BE',
+    felix:    { id: 'felix',    room: 'felix',    date: '09.15', color: '#63D9BE', zoo: 'bbokari',   zooName: '뽁아리',
                 name: { ko: '용복', en: 'Yongbok',  ja: 'ヨンボク',    zh: '龙馥' } },
-    seungmin: { id: 'seungmin', room: 'seungmin', date: '09.22', color: '#7FC4EE',
+    seungmin: { id: 'seungmin', room: 'seungmin', date: '09.22', color: '#7FC4EE', zoo: 'puppym',    zooName: '퍼핌',
                 name: { ko: '승민', en: 'Seungmin', ja: 'スンミン',    zh: '昇玟' } },
-    bangchan: { id: 'bangchan', room: 'bangchan', date: '10.03', color: '#C194E4',
+    bangchan: { id: 'bangchan', room: 'bangchan', date: '10.03', color: '#C194E4', zoo: 'wolfchan',  zooName: '울프찬',
                 name: { ko: '방찬', en: 'Bang Chan', ja: 'バンチャン', zh: '方灿' } },
-    leeknow:  { id: 'leeknow',  room: 'leeknow',  date: '10.25', color: '#FFA96B',
+    leeknow:  { id: 'leeknow',  room: 'leeknow',  date: '10.25', color: '#FFA96B', zoo: 'leebit',    zooName: '리빗',
                 name: { ko: '리노', en: 'Lee Know', ja: 'リノ',       zh: 'Lee Know' } }
   };
 
@@ -368,6 +368,9 @@
       gamesLabel: '게임 목록',
       gBday: '생일 숫자 멈추기',
       gBdayDesc: '{date}초 정각에 STOP',
+      gJump: '스키주 무한 점프',
+      gJumpDesc: '{zoo}로 하늘 끝까지 점프',
+      jumpBest: '최고 {h}m',
       best: '최고 {v}',
       bestNone: '아직 기록 없음',
       tries: '{n}번 도전',
@@ -389,6 +392,9 @@
       gamesLabel: 'Game list',
       gBday: 'Birthday Number Stop',
       gBdayDesc: 'Stop on the dot at {date}s',
+      gJump: 'SKZOO Endless Jump',
+      gJumpDesc: 'Jump as {zoo} to the end of the sky',
+      jumpBest: 'Best {h}m',
       best: 'Best {v}',
       bestNone: 'No record yet',
       tries: '{n} tries',
@@ -410,6 +416,9 @@
       gamesLabel: 'ゲーム一覧',
       gBday: '誕生日の数字でSTOP',
       gBdayDesc: '{date}秒ジャストでSTOP',
+      gJump: 'スキズー無限ジャンプ',
+      gJumpDesc: '{zoo}で空の果てまでジャンプ',
+      jumpBest: 'ベスト {h}m',
       best: 'ベスト {v}',
       bestNone: 'まだ記録なし',
       tries: '{n}回チャレンジ',
@@ -431,6 +440,9 @@
       gamesLabel: '游戏列表',
       gBday: '生日数字停表',
       gBdayDesc: '{date}秒 正点停！',
+      gJump: 'SKZOO 无限跳跃',
+      gJumpDesc: '用{zoo}跳到天空尽头',
+      jumpBest: '最佳 {h}m',
       best: '最佳 {v}',
       bestNone: '暂无记录',
       tries: '{n}次挑战',
@@ -465,9 +477,23 @@
      ===================================================================== */
   var GAMES = [
     {
+      key: 'jump',
+      icon: '☁️',
+      isNew: true,
+      name: function (t) { return t.gJump; },
+      desc: function (t) { return fmt(t.gJumpDesc, { zoo: M.zooName }); },
+      href: function () { return '../jump/?m=' + encodeURIComponent(M.room) + '&v=20261215a'; },
+      meta: function (t) {
+        var h = readJumpBest();
+        return h
+          ? '<span class="pill win">' + esc(fmt(t.jumpBest, { h: h })) + '</span>'
+          : '<span class="pill mute">' + esc(t.bestNone) + '</span>';
+      }
+    },
+    {
       key: 'bday',
       icon: '⏱️',
-      isNew: true,
+      isNew: false,
       name: function (t) { return t.gBday; },
       desc: function (t) { return fmt(t.gBdayDesc, { date: M.date }); },
       href: function () { return '../bday-timer/?m=' + encodeURIComponent(M.room); },
@@ -482,6 +508,14 @@
       }
     }
   ];
+
+  /* 무한 점프에서 쌓인 이 방 생일자의 최고 높이 (게임과 같은 저장 키: jump.best.h.<스키주>) */
+  function readJumpBest() {
+    try {
+      var h = parseInt(localStorage.getItem('jump.best.h.' + M.zoo) || '0', 10);
+      return h > 0 ? h : 0;
+    } catch (e) { return 0; }
+  }
 
   /* 생일 숫자 멈추기에서 쌓인 이 방의 기록 (게임과 같은 저장 키) */
   function readBest() {

@@ -654,9 +654,9 @@
   /* ── 🎮 미니게임방 · 허브 두 번째 칸 ──────────────────────
      관리자 메뉴 글씨·4개국어와 부딪히지 않게, 방 메뉴 데이터는 건드리지 않고
      허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다.
-     카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기를 해요.
+     카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기·스키주 무한 점프를 해요.
      (게임이 늘면 cards 숫자와 아래 설명 문구도 같이 바꿔 주세요.) */
-  const MINIGAME = { room: 'hj', cards: 1 };
+  const MINIGAME = { room: 'hj', cards: 2 };
 
   function mountMinigameCard(grid) {
     if (!grid || grid.querySelector('.is-minigame') || !grid.firstElementChild) return;
@@ -669,7 +669,7 @@
       '<span class="hub-ico" aria-hidden="true">🎮</span>' +
       '<span class="hub-label">미니게임방</span>' +
       '<span class="hub-desc">게임 ' + MINIGAME.cards + '개 · 곧 더</span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215a'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 
