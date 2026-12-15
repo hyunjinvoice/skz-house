@@ -149,12 +149,12 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 }
 .face.front img{width:100%;height:68%;object-fit:contain;image-rendering:auto}
 .face.front .nm{
-  position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--font-display);
-  font-size:10px;color:#4a3a52;letter-spacing:-.2px
+  position:absolute;left:0;right:0;bottom:13px;text-align:center;font-family:var(--font-display);
+  font-size:10.5px;color:#4a3a52;letter-spacing:-.2px
 }
 .face.front .tg{
-  position:absolute;left:0;right:0;bottom:2.5px;text-align:center;font-family:var(--font-mono);
-  font-size:6.8px;letter-spacing:.2px;color:#9b86a2
+  position:absolute;left:0;right:0;bottom:3px;text-align:center;font-family:var(--font-mono);
+  font-size:7.4px;letter-spacing:-.1px;color:#9b86a2
 }
 .card.matched .face.front{border-color:#a9dcbe;box-shadow:0 0 0 2px rgba(43,156,104,.35) inset,0 5px 14px rgba(120,80,130,.14);animation:matchedPulse .5s ease}
 @keyframes matchedPulse{0%{box-shadow:0 0 0 0 rgba(43,156,104,.5) inset,0 5px 14px rgba(120,80,130,.14)}70%{box-shadow:0 0 0 7px rgba(43,156,104,0) inset,0 5px 14px rgba(120,80,130,.14)}100%{box-shadow:0 0 0 2px rgba(43,156,104,.35) inset,0 5px 14px rgba(120,80,130,.14)}}
@@ -506,30 +506,32 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 (function(){
   "use strict";
 
+  var V = "?v=20261215a";
+
   /* 짝맞추기 카드 = 스키주 8마리 (겨울 간식 에디션 / 코스튬 에디션) */
   var SKZOO = [
-    {id:"wolfchan", file:"img/wolfchan_snack.png", cos:{file:"img/pc_wolfchan_painter.png", tag:"꼬마 화가"},
+    {id:"wolfchan", file:"img/wolfchan_snack.png" + V, cos:{file:"img/pc_wolfchan_painter.png" + V, tag:"꼬마 화가"},
      name:"울프찬", member:"방찬", en:"BANG CHAN", tint:"#dde7f7",
      luck:"오늘의 너는 리더. 미뤄둔 그 한마디, 네가 먼저 꺼내면 분위기가 확 풀려요."},
-    {id:"leebit", file:"img/leebit_snack.png", cos:{file:"img/pc_leebit_photo.png", tag:"사진작가"},
+    {id:"leebit", file:"img/leebit_snack.png" + V, cos:{file:"img/pc_leebit_photo.png" + V, tag:"사진작가"},
      name:"리빗", member:"리노", en:"LEE KNOW", tint:"#f7effa",
      luck:"고양이처럼 하루에 한 번은 창밖을 보세요. 답은 잠깐 쉬는 자리에 놓여 있어요."},
-    {id:"dwaekki", file:"img/dwaekki_snack.png", cos:{file:"img/pc_dwaekki_kimjang.png", tag:"김장"},
+    {id:"dwaekki", file:"img/dwaekki_snack.png" + V, cos:{file:"img/pc_dwaekki_kimjang.png" + V, tag:"김장"},
      name:"돼끼", member:"창빈", en:"CHANGBIN", tint:"#ffdfec",
      luck:"오늘은 먹고 싶은 거 하나쯤 그냥 먹기. 기분이 먼저 배부르면 일도 잘 풀려요."},
-    {id:"jiniret", file:"img/jiniret_snack.png", cos:{file:"img/pc_jiniret_farmer.png", tag:"농부"},
+    {id:"jiniret", file:"img/jiniret_snack.png" + V, cos:{file:"img/pc_jiniret_farmer.png" + V, tag:"농부"},
      name:"지니렛", member:"현진", en:"HYUNJIN", tint:"#ffeef3",
      luck:"오늘 네 목소리는 누군가에게 킬링파트예요. 조금 더 자신 있게 말해도 괜찮아요."},
-    {id:"hanquokka", file:"img/hanquokka_snack.png", cos:{file:"img/pc_hanquokka_starfish.png", tag:"별낚시"},
+    {id:"hanquokka", file:"img/hanquokka_snack.png" + V, cos:{file:"img/pc_hanquokka_starfish.png" + V, tag:"별낚시"},
      name:"한쿼카", member:"한", en:"HAN", tint:"#ffe4cc",
      luck:"머릿속 가사가 안 멈춰도 괜찮아요. 한 줄만 적어두면 그게 내일의 곡이 돼요."},
-    {id:"bbokari", file:"img/bbokari_snack.png", cos:{file:"img/pc_bbokari_fire.png", tag:"소방관"},
+    {id:"bbokari", file:"img/bbokari_snack.png" + V, cos:{file:"img/pc_bbokari_fire.png" + V, tag:"소방관"},
      name:"뽁아리", member:"필릭스", en:"FELIX", tint:"#fff4b8",
      luck:"웃는 얼굴이 제일 센 무기. 오늘은 먼저 인사하는 쪽이 이기는 날이에요."},
-    {id:"puppym", file:"img/puppym_snack.png", cos:{file:"img/pc_puppym_sorikkun.png", tag:"소리꾼"},
+    {id:"puppym", file:"img/puppym_snack.png" + V, cos:{file:"img/pc_puppym_sorikkun.png" + V, tag:"소리꾼"},
      name:"퍼핌", member:"승민", en:"SEUNGMIN", tint:"#ffe8d5",
      luck:"정답을 몰라도 괜찮아요. 오늘은 한 번 더 물어보는 쪽이 더 멋있어요."},
-    {id:"foxiny", file:"img/foxiny_snack.png", cos:{file:"img/pc_foxiny_hotchoco.png", tag:"핫초코"},
+    {id:"foxiny", file:"img/foxiny_snack.png" + V, cos:{file:"img/pc_foxiny_hotchoco.png" + V, tag:"핫초코"},
      name:"폭시니", member:"아이엔", en:"I.N", tint:"#ffe7d8",
      luck:"여유가 곧 매력. 오늘은 서두르지 않아도 다 제자리에 와 있을 거예요."}
   ];
@@ -603,8 +605,8 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
         id: m.id, n: sh.n,
         ko: m.ko, en: m.en,
         label: sh.label, special: !!sh.special,
-        file: "img/photocard/" + m.id + "_" + sh.n + ".jpg",
-        thumb: "img/photocard/" + m.id + "_" + sh.n + "_t.jpg",
+        file: "img/photocard/" + m.id + "_" + sh.n + ".jpg" + V,
+        thumb: "img/photocard/" + m.id + "_" + sh.n + "_t.jpg" + V,
         skzoo: z ? z.name : "", tint: z ? z.tint : "#ffe4ef", luck: z ? z.luck : "",
         no: acc.length + 1
       });
