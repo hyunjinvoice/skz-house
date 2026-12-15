@@ -736,12 +736,21 @@
     updateBadge(); updateTodayChip();
   }
 
+  var artUrl = '';
+  function setArt(card){
+    var url = card.img + V;
+    if (cardImg.getAttribute('src') === url && cardImg.complete) return;
+    artUrl = url;
+    cardImg.setAttribute('src', url);
+    if (!cardImg.complete){ setTimeout(function(){ if (!cardImg.complete) cardImg.src = url; }, 700); }
+  }
+
   function render(card, rev){
     current = { card: card, rev: rev };
     var z = ZOO[card.zoo], mt = ZOO[card.match];
     var read = rev ? card.rev : card.up;
 
-    cardImg.src = card.img + V;
+    cardImg.removeAttribute('src');
     cardImg.alt = card.num + ' ' + card.en + ' — ' + z.name;
     frontFace.classList.toggle('rev', !!rev);
     $('revBadge').hidden = !rev;
@@ -785,6 +794,7 @@
       document.body.classList.add('locked');
       resultEl.scrollTop = 0;
       requestAnimationFrame(function(){
+        setArt(card);
         resultEl.classList.add('in');
         setTimeout(function(){
           c3d.classList.add('flip');
@@ -849,6 +859,7 @@
       document.body.classList.add('locked');
       resultEl.scrollTop = 0;
       requestAnimationFrame(function(){
+        setArt(c);
         resultEl.classList.add('in');
         c3d.classList.remove('flip');
         c3d.classList.add('flipped');
@@ -858,6 +869,7 @@
   }
 
   function openDex(){
+    $('sheet').hidden = false;
     var got = collected();
     $('dexCount').textContent = got.length + ' / ' + DECK.length;
     $('dexBar').style.width = (got.length / DECK.length * 100) + '%';
@@ -907,7 +919,6 @@
       list.appendChild(li);
     });
     $('recentWrap').hidden = days.length === 0;
-    $('sheet').hidden = false;
   }
   function closeDex(){ $('sheet').hidden = true; }
 
