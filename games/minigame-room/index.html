@@ -391,6 +391,9 @@
       gPuzzle: '현진이 사진 퍼즐',
       gPuzzleDesc: '현진이 사진으로 4×4 · 5×5 조각 맞추기',
       gPuzzleMeta: '4×4 · 5×5',
+      gMemory: '울프찬 리듬 메모리',
+      gMemoryDesc: '울프찬 악기 패드가 반짝이는 순서를 그대로 따라 치기',
+      gMemoryMeta: '패드 4 · 무한 라운드',
       roomGame: '이 방의 게임',
       tarotCards: '카드 16장',
       jumpBest: '최고 {h}m',
@@ -434,6 +437,9 @@
       gPuzzle: 'Hyunjin Photo Puzzle',
       gPuzzleDesc: 'Piece Hyunjin photos together, 4×4 or 5×5',
       gPuzzleMeta: '4×4 · 5×5',
+      gMemory: 'Wolf Chan Rhythm Memory',
+      gMemoryDesc: "Repeat the order Wolf Chan's beat pads light up",
+      gMemoryMeta: '4 pads · endless rounds',
       roomGame: "This room's game",
       tarotCards: '16 cards',
       jumpBest: 'Best {h}m',
@@ -477,6 +483,9 @@
       gPuzzle: 'ヒョンジン写真パズル',
       gPuzzleDesc: 'ヒョンジンの写真で4×4・5×5パズル',
       gPuzzleMeta: '4×4・5×5',
+      gMemory: 'ウルフチャン・リズムメモリー',
+      gMemoryDesc: 'ウルフチャンのパッドが光る順番をそのまま叩く',
+      gMemoryMeta: '4パッド・無限ラウンド',
       roomGame: 'この部屋のゲーム',
       tarotCards: 'カード16枚',
       jumpBest: 'ベスト {h}m',
@@ -520,6 +529,9 @@
       gPuzzle: '铉辰照片拼图',
       gPuzzleDesc: '用铉辰照片拼 4×4 · 5×5 拼图',
       gPuzzleMeta: '4×4 · 5×5',
+      gMemory: 'Wolf Chan 节奏记忆',
+      gMemoryDesc: '按顺序记住 Wolf Chan 节拍垫的闪光并跟上',
+      gMemoryMeta: '4个节拍垫 · 无限回合',
       roomGame: '本房间的游戏',
       tarotCards: '16张牌',
       jumpBest: '最佳 {h}m',
@@ -557,7 +569,7 @@
      ---------------------------------------------------------------------
      · 공통 3종(무한 점프 · 생일 숫자 멈추기 · 덕질 운세 타로)은 8개 방 모두.
      · MEMBER_GAMES 에 이름이 있는 방은 그 멤버에게 배정된 게임 1종이 맨 앞에 붙어요.
-       (정인 · 승민 · 리노 · 창빈 · 현진 — 나머지 세 방은 공통 3종만)
+       (정인 · 승민 · 리노 · 창빈 · 현진 · 방찬 — 나머지 두 방(한 · 용복)은 공통 3종만)
      · 리듬 톡톡(games/rhythm)은 어느 방에도 넣지 않습니다.
      ===================================================================== */
   var MEMBER_GAMES = {
@@ -571,7 +583,9 @@
                 href: '../hidden/?m=cb&v=20261215b' },
     hj:       { icon: '🧩', name: 'gPuzzle', desc: 'gPuzzleDesc', meta: 'gPuzzleMeta',
                 /* 현진이 사진 퍼즐은 현진 방의 퍼즐 화면을 그대로 열어요 (?view=puzzle · from=mini → 뒤로가면 이 방) */
-                href: '../../hj/?view=puzzle&from=mini&v=20261215b' }
+                href: '../../hj/?view=puzzle&from=mini&v=20261216a' },
+    bangchan: { icon: '🎹', name: 'gMemory', desc: 'gMemoryDesc', meta: 'gMemoryMeta',
+                href: '../memory/?m=bangchan&v=20261216a' }
   };
 
   var GAMES = [];

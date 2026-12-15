@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>울프찬 리듬 메모리</title>
+<style>
+:root{
+  --display:"Black Han Sans","Jua",system-ui,sans-serif;
+  --round:"Jua",system-ui,sans-serif;
+  --body:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"Barlow Condensed","JetBrains Mono",ui-monospace,monospace;
+  --ink:#fdf5f2;
+  --muted:#bfa1a0;
+  --gold:#ffcf5c;
+  --line:rgba(255,255,255,.11);
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;min-height:100%}
+html{background:#0b0508}
+body{
+  font-family:var(--body);color:var(--ink);
+  background:
+    radial-gradient(120% 68% at 8% -12%, #8f1a26 0%, rgba(143,26,38,0) 58%),
+    radial-gradient(88% 54% at 106% 2%, #b9540f 0%, rgba(185,84,15,0) 55%),
+    radial-gradient(110% 70% at 50% 118%, #46102a 0%, rgba(70,16,42,0) 62%),
+    #0b0508;
+  background-attachment:fixed;
+  min-height:100svh;
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;
+}
+button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+img{display:block;-webkit-user-drag:none}
+
+/* 미니게임방에서 ?m= 으로 들어왔을 때만 보이는 돌아가기 칩 */
+.mgback{
+  display:inline-flex;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 11px 5px 9px;border-radius:99px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-decoration:none;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);
+  transition:color .16s,border-color .16s,transform .16s;
+}
+.mgback:hover{color:var(--ink);border-color:rgba(255,207,92,.55);transform:translateY(-1px)}
+.mgback[hidden]{display:none}
+.made{margin:2px 0 0;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(191,161,160,.55);text-transform:uppercase}
+
+.app{
+  position:relative;display:flex;flex-direction:column;gap:14px;
+  max-width:520px;margin:0 auto;
+  padding:14px 14px calc(14px + var(--safe));
+  min-height:100svh;
+}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 2px 0}
+.rec{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#ff6f8f;
+  padding:3px 8px 3px 7px;border-radius:99px;border:1px solid rgba(255,111,143,.34);
+  background:rgba(255,60,100,.09);
+}
+.rec i{width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 10px #ff4d6d;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.18}}
+h1{
+  font-family:var(--display);font-weight:400;
+  font-size:26px;line-height:1.12;letter-spacing:-.01em;margin:8px 0 4px;
+  background:linear-gradient(96deg,#ffe3b0 0%,#ffab6e 44%,#ff5f7a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,95,122,.45));
+}
+.sub{margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.scorebar{display:flex;gap:7px;flex-shrink:0;padding-top:3px}
+.chip{
+  min-width:60px;text-align:center;padding:6px 9px 5px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.chip span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted)}
+.chip b{display:block;font-family:var(--round);font-weight:400;font-size:21px;line-height:1.1;color:#fff}
+.chip.best b{color:var(--gold);text-shadow:0 0 14px rgba(255,209,102,.5)}
+
+/* ---------- device ---------- */
+.stage{display:flex;justify-content:center;align-items:center;flex:1;min-height:0}
+.device{
+  position:relative;width:100%;max-width:470px;
+  padding:12px 12px 10px;border-radius:30px;
+  background:linear-gradient(168deg,#40202a 0%,#1a0a10 46%,#2a1018 100%);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:
+    0 30px 70px -26px rgba(0,0,0,.95),
+    0 4px 0 rgba(255,255,255,.05),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -22px 44px rgba(0,0,0,.55);
+}
+.device::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);
+  opacity:.35;mix-blend-mode:overlay;
+}
+.screw{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9b8fb8,#332745 70%);box-shadow:0 1px 1px rgba(0,0,0,.8),inset 0 0 1px rgba(255,255,255,.5)}
+.screw.a{left:8px;top:8px}.screw.b{right:8px;top:8px}.screw.c{left:8px;bottom:8px}.screw.d{right:8px;bottom:8px}
+
+.device-top{display:flex;align-items:center;gap:10px;padding:2px 4px 9px}
+.vu{display:flex;align-items:flex-end;gap:3px;height:16px;flex:1}
+.vu i{
+  flex:1;max-width:9px;height:22%;border-radius:2px;
+  background:linear-gradient(180deg,#ffdca8,#ff8158 60%,#ff4f6d);
+  opacity:.3;transition:opacity .2s;
+}
+.device.on .vu i{animation:vu 720ms ease-in-out infinite alternate;opacity:.95}
+.device.on .vu i:nth-child(1){animation-duration:640ms}
+.device.on .vu i:nth-child(2){animation-duration:820ms}
+.device.on .vu i:nth-child(3){animation-duration:520ms}
+.device.on .vu i:nth-child(4){animation-duration:900ms}
+.device.on .vu i:nth-child(5){animation-duration:700ms}
+.device.on .vu i:nth-child(6){animation-duration:580ms}
+@keyframes vu{from{height:16%}to{height:100%}}
+.bpm{display:flex;align-items:baseline;gap:4px;font-family:var(--mono);letter-spacing:.12em;color:var(--muted);font-size:9.5px}
+.bpm b{font-family:var(--mono);font-size:15px;color:#ffdcc9;letter-spacing:0;text-shadow:0 0 10px rgba(255,150,110,.6)}
+.mute{
+  width:30px;height:30px;border-radius:10px;font-size:14px;line-height:1;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);
+  display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mute:active{transform:scale(.94)}
+.mute.off{opacity:.55}
+
+.padgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.pad{
+  --c:#38e8ff;--glow:rgba(56,232,255,.55);
+  position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(120% 90% at 50% 112%, rgba(255,255,255,.09) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(168deg,rgba(255,255,255,.075),rgba(255,255,255,.018));
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -10px 24px rgba(0,0,0,.4), 0 6px 16px -8px rgba(0,0,0,.8);
+  transition:transform .1s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.pad .wash{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(72% 62% at 50% 104%, var(--c) 0%, rgba(255,255,255,0) 72%),
+    radial-gradient(90% 80% at 50% 40%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
+  opacity:.16;transition:opacity .16s ease;
+}
+.pad img{
+  position:relative;width:74%;height:74%;object-fit:contain;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) saturate(.96);
+  transition:transform .16s cubic-bezier(.2,.8,.3,1.4), filter .16s ease;
+  transform:translateY(4%);
+}
+.pad .tag{
+  position:absolute;left:9px;bottom:8px;display:flex;align-items:baseline;gap:5px;
+  padding:2px 8px 3px;border-radius:99px;
+  background:rgba(8,4,18,.52);border:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(2px);
+  max-width:calc(100% - 18px);
+}
+.pad .tag em{font-style:normal;font-family:var(--round);font-size:13px;color:var(--c);text-shadow:0 0 10px var(--glow)}
+.pad .tag i{font-style:normal;font-size:9.5px;color:#cfc4e6;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .num{
+  position:absolute;right:9px;top:7px;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.12em;color:rgba(255,255,255,.32);
+}
+.pad .halo{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 1px var(--c), 0 0 30px var(--glow), inset 0 0 46px var(--glow);
+  transition:opacity .14s ease;
+}
+.pad.lit{transform:scale(.975);border-color:var(--c)}
+.pad.lit .wash{opacity:.78}
+.pad.lit .halo{opacity:1}
+.pad.lit img{transform:translateY(-1%) scale(1.07);filter:drop-shadow(0 0 16px var(--glow)) brightness(1.14) saturate(1.1)}
+.pad.wrong{animation:wrongpad .34s ease}
+.pad.wrong .wash{opacity:.9;background:radial-gradient(72% 62% at 50% 104%,#ff3b5c 0%,rgba(255,59,92,0) 72%)}
+.pad.wrong .halo{opacity:1;box-shadow:0 0 0 1px #ff3b5c,0 0 34px rgba(255,59,92,.6),inset 0 0 46px rgba(255,59,92,.5)}
+@keyframes wrongpad{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-.6deg)}75%{transform:translateX(6px) rotate(.6deg)}}
+.padgrid.shake{animation:shakeg .44s ease}
+@keyframes shakeg{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-3px,1px)}}
+
+.device-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 5px 2px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;min-height:8px;align-items:center}
+.dots i{
+  width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);
+  transition:background .18s,box-shadow .18s,transform .18s;
+}
+.dots i.done{background:#7df7ff;box-shadow:0 0 10px #38e8ff;transform:scale(1.12)}
+.dots i.now{background:#ffd166;box-shadow:0 0 10px #ffd166}
+.mode{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+
+/* ---------- side ---------- */
+.side{display:flex;flex-direction:column;gap:10px}
+.status{
+  margin:0;min-height:44px;display:flex;align-items:center;gap:9px;word-break:keep-all;
+  padding:11px 14px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  font-size:13.5px;line-height:1.45;color:#ded4f6;
+}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#8a7fae;flex-shrink:0;box-shadow:0 0 0 0 rgba(125,247,255,.6)}
+.status[data-s="demo"] .dot{background:#ffd166;box-shadow:0 0 12px #ffd166;animation:blink 1s infinite}
+.status[data-s="input"] .dot{background:#7df7ff;box-shadow:0 0 12px #7df7ff}
+.status[data-s="win"] .dot{background:#b9ff5c;box-shadow:0 0 12px #b9ff5c}
+.status[data-s="fail"] .dot{background:#ff4d6d;box-shadow:0 0 12px #ff4d6d}
+.status b{color:#fff;font-weight:700}
+.status[data-s="win"]{border-color:rgba(255,207,92,.4);background:linear-gradient(180deg,rgba(255,207,92,.14),rgba(255,255,255,.02))}
+
+.cta{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:52px;border-radius:17px;
+  font-family:var(--round);font-size:17px;letter-spacing:.02em;color:#2c0910;
+  background:linear-gradient(180deg,#ffe6bd,#ffab6e 42%,#ff6b81);
+  box-shadow:0 12px 26px -10px rgba(255,107,129,.9),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -3px 0 rgba(0,0,0,.16);
+  transition:transform .1s ease,filter .15s;
+}
+.cta:active{transform:translateY(1px) scale(.995);filter:brightness(.97)}
+.cta.ghost{background:transparent;border:1px solid var(--line);color:#cfc4e6;box-shadow:none;font-size:14px;height:44px}
+.cta[hidden]{display:none}
+
+/* ---------- overlay ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+  padding:22px 18px calc(22px + var(--safe));
+  background:rgba(6,3,14,.72);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  animation:fadein .22s ease;
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.panel{
+  width:100%;max-width:390px;text-align:center;
+  padding:26px 22px 20px;border-radius:28px;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255,95,122,.34), rgba(255,95,122,0) 60%),
+    linear-gradient(180deg,#2e1119,#180709);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.16);
+  animation:pop .26s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes pop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.panel .kicker{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:#a294c4;margin:0 0 8px}
+.panel h2{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.15;margin:0 0 10px;color:#fff}
+.panel h2 em{font-style:normal;color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.45)}
+.panel p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:#c4b8dd;word-break:keep-all}
+.panel .rec-row{display:flex;justify-content:center;gap:8px;margin:14px 0 18px}
+.panel .rec-row span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#cfc4e6;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+}
+.panel .rec-row span b{font-family:var(--round);font-size:15px;color:#fff;letter-spacing:0;margin-left:5px}
+.panel .board{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:6px 0 16px;height:52px}
+.panel .board img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6));animation:bob 2.4s ease-in-out infinite}
+.panel .board img:nth-child(2){animation-delay:.3s;width:62px;height:62px}
+.panel .board img:nth-child(3){animation-delay:.6s}
+.panel .board img:nth-child(4){animation-delay:.9s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.panel .cta{margin-top:4px}
+.panel .fine{margin:12px 0 0;font-size:11.5px;color:#8f82ad}
+.newrec{
+  display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:99px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#150a26;
+  background:linear-gradient(90deg,#ffd166,#ffb0d0);
+  box-shadow:0 0 18px rgba(255,209,102,.5);
+}
+
+/* ---------- wide ---------- */
+@media (min-width:820px){
+  .app{
+    max-width:900px;display:grid;gap:22px 30px;
+    grid-template-columns:minmax(0,1fr) 300px;
+    grid-template-areas:"top top" "stage side";
+    align-content:center;align-items:center;
+    padding:26px max(26px, env(safe-area-inset-left)) 26px;
+  }
+  .top{grid-area:top;align-items:center}
+  h1{font-size:32px;margin:6px 0 3px}
+  .stage{grid-area:stage}
+  .side{grid-area:side;align-self:center}
+  .device{max-width:520px;margin:0 auto}
+  .padgrid{gap:12px}
+  .status{min-height:56px;font-size:14px}
+  .cta{height:56px}
+}
+@media (min-width:1100px){
+  .app{max-width:980px}
+}
+@media (max-height:720px){
+  .app{gap:8px;padding:8px 12px calc(8px + var(--safe))}
+  .device{padding:10px 10px 8px;border-radius:24px}
+  .padgrid{gap:8px}
+  .pad{border-radius:18px}
+  h1{font-size:21px;margin:6px 0 2px}
+  .sub{font-size:9.5px}
+  .status{min-height:36px;padding:8px 11px;font-size:12px}
+  .cta{height:46px}
+}
+@media (max-height:700px){
+  h1{font-size:23px}
+  .app{gap:10px}
+  .status{min-height:38px;padding:9px 12px;font-size:12.5px}
+  .cta{height:46px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <a class="mgback" id="mgBack" href="../minigame-room/?m=bangchan" hidden>← 🎮 미니게임방</a>
+      <span class="rec"><i></i>REC</span>
+      <h1>울프찬 리듬 메모리</h1>
+      <p class="sub">3RACHA STUDIO · MAESTRO</p>
+    </div>
+    <div class="scorebar">
+      <div class="chip"><span>ROUND</span><b id="roundVal">0</b></div>
+      <div class="chip best"><span>BEST</span><b id="bestVal">0</b></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="device" id="device">
+      <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+      <div class="device-top">
+        <div class="vu"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="bpm"><span>BPM</span><b id="bpmVal">100</b></div>
+        <button class="mute" id="muteBtn" aria-label="소리 켜고 끄기">🔊</button>
+      </div>
+      <div class="padgrid" id="padgrid"></div>
+      <div class="device-foot">
+        <div class="dots" id="dots"></div>
+        <div class="mode" id="modeLbl">STANDBY</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <p class="status" id="status" data-s="idle"><span class="dot"></span><span id="statusTxt">울프찬 악기 패드가 반짝이는 순서를 기억했다가 그대로 쳐 보세요.</span></p>
+    <button class="cta" id="cta">시작하기</button>
+    <p class="made">made by hyunjinvoice</p>
+  </aside>
+
+  <div class="overlay" id="overlay">
+    <div class="panel" id="panel"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var PADS=[
+    {id:'conductor',name:'지휘봉', note:'도',img:'img/chan_conductor.png',color:'#ff6b81',glow:'rgba(255,107,129,.55)',freq:261.63},
+    {id:'violin',   name:'바이올린',note:'레',img:'img/chan_violin.png',  color:'#4ce0ff',glow:'rgba(76,224,255,.55)', freq:293.66},
+    {id:'trumpet',  name:'트럼펫', note:'미',img:'img/chan_trumpet.png', color:'#ffcf5c',glow:'rgba(255,207,92,.55)', freq:329.63},
+    {id:'cymbal',   name:'심벌즈', note:'솔',img:'img/chan_cymbal.png',  color:'#c08cff',glow:'rgba(192,140,255,.55)',freq:392.00}
+  ];
+  var BESTKEY='skzoo.memory.best';
+  var CHIME_DELAY=400; /* 마지막 패드 음이 충분히 울린 뒤 성공 팡파르까지의 지연(ms) */
+
+  var padgrid=document.getElementById('padgrid');
+  var device=document.getElementById('device');
+  var dotsEl=document.getElementById('dots');
+  var modeLbl=document.getElementById('modeLbl');
+  var roundVal=document.getElementById('roundVal');
+  var bestVal=document.getElementById('bestVal');
+  var bpmVal=document.getElementById('bpmVal');
+  var statusEl=document.getElementById('status');
+  var statusTxt=document.getElementById('statusTxt');
+  var ctaBtn=document.getElementById('cta');
+  var muteBtn=document.getElementById('muteBtn');
+  var overlay=document.getElementById('overlay');
+  var panel=document.getElementById('panel');
+
+  var AC=null, muted=false, token=0, seq=[], round=0, idx=0, phase='idle', best=0, launching=false;
+
+  /* ---------- 저장 ---------- */
+  function loadBest(){
+    try{ var v=parseInt(localStorage.getItem(BESTKEY)||'0',10); best=(isFinite(v)&&v>0)?v:0; }catch(e){ best=0; }
+    bestVal.textContent=best;
+  }
+  function saveBest(v){
+    best=v; bestVal.textContent=best;
+    try{ localStorage.setItem(BESTKEY,String(v)); }catch(e){}
+  }
+
+  /* ---------- 소리 ---------- */
+  function audio(){
+    if(AC) { if(AC.state==='suspended'){ AC.resume(); } return AC; }
+    var C=window.AudioContext||window.webkitAudioContext;
+    if(!C) return null;
+    try{ AC=new C(); }catch(e){ AC=null; }
+    return AC;
+  }
+  function tone(freq,opt){
+    if(muted) return;
+    var ac=AC; if(!ac) return;
+    opt=opt||{};
+    var dur=opt.dur||0.44, vol=opt.vol||0.2, type=opt.type||'sine';
+    var t=ac.currentTime+0.001;
+    var master=ac.createGain();
+    master.gain.setValueAtTime(0.0001,t);
+    master.gain.exponentialRampToValueAtTime(vol,t+0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    var lp=ac.createBiquadFilter();
+    lp.type='lowpass';
+    lp.frequency.setValueAtTime(3600,t);
+    lp.frequency.exponentialRampToValueAtTime(1000,t+dur);
+    lp.Q.value=0.6;
+    var o1=ac.createOscillator(); o1.type=type; o1.frequency.setValueAtTime(freq,t);
+    var o2=ac.createOscillator(); o2.type='triangle'; o2.frequency.setValueAtTime(freq*2.004,t);
+    var g2=ac.createGain(); g2.gain.value=0.32;
+    var o3=ac.createOscillator(); o3.type='sine'; o3.frequency.setValueAtTime(freq*0.5,t);
+    var g3=ac.createGain(); g3.gain.value=0.22;
+    o1.connect(master); o2.connect(g2); g2.connect(master); o3.connect(g3); g3.connect(master);
+    master.connect(lp); lp.connect(ac.destination);
+    o1.start(t); o2.start(t); o3.start(t);
+    o1.stop(t+dur+0.06); o2.stop(t+dur+0.06); o3.stop(t+dur+0.06);
+  }
+  function buzz(){
+    if(muted) return;
+    var ac=AC; if(!ac) return;
+    var t=ac.currentTime+0.001;
+    var g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+    var lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
+    [92,138.5].forEach(function(f,i){
+      var o=ac.createOscillator(); o.type='square'; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*0.86,t+0.3);
+      var og=ac.createGain(); og.gain.value=i?0.5:1;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t+0.36);
+    });
+    g.connect(lp); lp.connect(ac.destination);
+  }
+  function chime(){
+    if(muted) return;
+    var notes=[PADS[0].freq,PADS[2].freq,PADS[1].freq,PADS[3].freq];
+    notes.forEach(function(f,i){ setTimeout(function(){ tone(f,{dur:0.5,vol:0.16}); }, i*85); });
+  }
+  function haptic(p){ if(navigator.vibrate){ try{ navigator.vibrate(p); }catch(e){} } }
+
+  /* ---------- 렌더 ---------- */
+  function buildPads(){
+    var html='';
+    for(var i=0;i<PADS.length;i++){
+      var p=PADS[i];
+      html+='<button class="pad" type="button" data-i="'+i+'" style="--c:'+p.color+';--glow:'+p.glow+'" aria-label="'+p.name+' '+p.note+'">'
+        +'<span class="wash"></span>'
+        +'<span class="halo"></span>'
+        +'<img src="'+p.img+'" alt="'+p.name+'" draggable="false">'
+        +'<span class="tag"><em>'+p.note+'</em><i>'+p.name+'</i></span>'
+        +'<span class="num">0'+(i+1)+'</span>'
+        +'</button>';
+    }
+    padgrid.innerHTML=html;
+  }
+  function padEl(i){ return padgrid.querySelector('.pad[data-i="'+i+'"]'); }
+
+  function setStatus(txt,state){
+    statusTxt.innerHTML=txt;
+    statusEl.setAttribute('data-s',state||'idle');
+  }
+  function setMode(txt){ modeLbl.textContent=txt; }
+  function updateHud(){
+    roundVal.textContent=round;
+    bestVal.textContent=best;
+    bpmVal.textContent=Math.min(180,100+(round>0?(round-1)*5:0));
+  }
+  function buildDots(n){
+    var h='';
+    for(var i=0;i<n;i++) h+='<i></i>';
+    dotsEl.innerHTML=h;
+  }
+  function markDots(){
+    var ds=dotsEl.children;
+    for(var i=0;i<ds.length;i++){
+      ds[i].className = i<idx ? 'done' : (i===idx && phase==='input' ? 'now' : '');
+    }
+  }
+
+  function flash(i,dur,sound){
+    var el=padEl(i);
+    if(!el) return;
+    el.classList.add('lit');
+    if(sound!==false) tone(PADS[i].freq,{dur:Math.max(0.22,dur/1000*0.9)});
+    clearTimeout(el._t);
+    el._t=setTimeout(function(){ el.classList.remove('lit'); },dur);
+  }
+  function shakePad(i){
+    var el=padEl(i);
+    if(!el) return;
+    el.classList.remove('wrong');
+    void el.offsetWidth;
+    el.classList.add('wrong');
+    setTimeout(function(){ el.classList.remove('wrong'); },380);
+  }
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  /* ---------- 게임 ---------- */
+  function nextPad(){
+    var last=seq.length?seq[seq.length-1]:-1;
+    var last2=seq.length>1?seq[seq.length-2]:-1;
+    var cand=[];
+    for(var i=0;i<4;i++){ if(!(i===last&&i===last2)) cand.push(i); }
+    if(!cand.length) cand=[0,1,2,3];
+    return cand[Math.floor(Math.random()*cand.length)];
+  }
+
+  function reset(){ token++; seq=[]; round=0; idx=0; phase='idle'; buildDots(0); updateHud(); syncCta(); }
+
+  async function runRound(myToken){
+    round++;
+    idx=0;
+    seq.push(nextPad());
+    buildDots(seq.length);
+    markDots();
+    updateHud();
+    phase='demo';
+    setMode('DEMO');
+    syncCta();
+    device.classList.add('on');
+    setStatus('<b>ROUND '+round+'</b> · '+seq.length+'비트를 잘 보세요','demo');
+    await sleep(460);
+    if(myToken!==token) return;
+    var gap=Math.max(250,620-(round-1)*24);
+    var lit=Math.round(gap*0.56);
+    for(var k=0;k<seq.length;k++){
+      if(myToken!==token) return;
+      flash(seq[k],lit,true);
+      await sleep(gap);
+    }
+    if(myToken!==token) return;
+    await sleep(140);
+    phase='input';
+    setMode('YOUR TURN');
+    syncCta();
+    setStatus('이제 따라 치세요 · <b>0 / '+seq.length+'</b>','input');
+    markDots();
+    if(round===1){
+      setStatus('패드를 눌러 순서대로 따라 치세요 · <b>0 / 1</b>','input');
+    }
+  }
+
+  async function startGame(){
+    if(launching) return;
+    launching=true;
+    audio();
+    hideOverlay();
+    reset();
+    device.classList.add('on');
+    setMode('COUNT IN');
+    setStatus('준비…','demo');
+    await sleep(320);
+    launching=false;
+    var my=++token;
+    // reset()이 token을 올렸으므로 my를 새로 잡는다
+    round=0; seq=[]; idx=0;
+    runRound(my);
+  }
+
+  function onPad(i){
+    if(phase==='demo'){ setStatus('지금은 시범 중이에요 · 잘 보고 계세요','demo'); return; }
+    if(phase!=='input') return;
+    if(i===seq[idx]){
+      idx++;
+      flash(i,150,true);
+      markDots();
+      setStatus('좋아요 · <b>'+idx+' / '+seq.length+'</b>','input');
+      if(idx>=seq.length){
+        phase='win';
+        setMode('CLEAR');
+        syncCta();
+        device.classList.remove('on');
+        setStatus('<b>'+round+'라운드 클리어!</b>','win');
+        idx=seq.length; markDots();
+        var my=token;
+        haptic(18);
+        /* 마지막으로 누른 패드 음이 충분히 울린 뒤(CHIME_DELAY) 성공 팡파르 재생 */
+        setTimeout(function(){ if(my===token) chime(); },CHIME_DELAY);
+        setTimeout(async function(){
+          if(my!==token) return;
+          setStatus('다음 라운드 준비 중…','demo');
+          await sleep(420);
+          if(my!==token) return;
+          runRound(my);
+        },CHIME_DELAY+760);
+      }
+    } else {
+      flash(i,160,false);
+      shakePad(i);
+      fail();
+    }
+  }
+
+  function fail(){
+    token++;
+    phase='fail';
+    syncCta();
+    device.classList.remove('on');
+    buzz(); haptic([0,45,55,45]);
+    padgrid.classList.add('shake');
+    setTimeout(function(){ padgrid.classList.remove('shake'); },460);
+    setMode('MISS');
+    var cleared=Math.max(0,round-1);
+    setStatus(cleared>0?'<b>'+cleared+'라운드</b>까지 클리어!':'첫 비트부터 놓쳤어요','fail');
+    var isNew=false;
+    if(cleared>best){ saveBest(cleared); isNew=cleared>0; }
+    updateHud();
+    setTimeout(function(){ showOver(cleared,isNew); },470);
+  }
+
+  /* ---------- 오버레이 ---------- */
+  function hideOverlay(){ overlay.hidden=true; }
+  function showOverlay(){ overlay.hidden=false; }
+
+  function showStart(){
+    panel.innerHTML=
+      '<p class="kicker">CHAN MAESTRO · BEAT PAD</p>'
+      +'<h2>울프찬의 <em>리듬</em>을 기억해</h2>'
+      +'<div class="board">'
+        +PADS.map(function(p){ return '<img src="'+p.img+'" alt="">'; }).join('')
+      +'</div>'
+      +'<p>패드가 반짝이는 순서를 그대로 따라 치면 돼요.<br>라운드마다 한 비트씩 늘어나고 점점 빨라져요.</p>'
+      +'<div class="rec-row"><span>BEST<b>'+best+'</b></span><span>패드<b>4</b></span></div>'
+      +'<button class="cta" id="startBtn" type="button">시작하기</button>'
+      +'<p class="fine">소리를 켜면 음계가 들려요 · 도 레 미 솔</p>';
+    showOverlay();
+    document.getElementById('startBtn').addEventListener('click',function(){ startGame(); });
+  }
+
+  function showOver(cleared,isNew){
+    var title = cleared>0 ? ('ROUND <em>'+cleared+'</em>') : '다시 <em>도전</em>';
+    var line  = cleared>0 ? (cleared+'라운드까지 클리어했어요') : '순서를 끝까지 기억하지 못했어요';
+    panel.innerHTML=
+      '<p class="kicker">RESULT</p>'
+      +(isNew?'<div class="newrec">NEW RECORD</div>':'')
+      +'<h2>'+title+'</h2>'
+      +'<p>'+line+'</p>'
+      +'<div class="rec-row"><span>BEST<b>'+best+'</b></span>'
+        +'<span>이번<b>'+cleared+'</b></span></div>'
+      +'<button class="cta" id="againBtn" type="button">다시 하기</button>'
+      +'<button class="cta ghost" id="homeBtn" type="button" style="margin-top:8px">처음 화면으로</button>';
+    showOverlay();
+    document.getElementById('againBtn').addEventListener('click',function(){ startGame(); });
+    document.getElementById('homeBtn').addEventListener('click',function(){
+      reset(); device.classList.remove('on'); setMode('STANDBY');
+      setStatus('울프찬 악기 패드가 반짝이는 순서를 기억했다가 그대로 쳐 보세요.','idle');
+      showStart();
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  padgrid.addEventListener('pointerdown',function(e){
+    var el=e.target.closest('.pad');
+    if(!el) return;
+    e.preventDefault();
+    audio();
+    onPad(parseInt(el.getAttribute('data-i'),10));
+  });
+
+  ctaBtn.addEventListener('click',function(){
+    if(phase==='idle'){ startGame(); }
+  });
+
+  function syncCta(){
+    ctaBtn.hidden = phase!=='idle';
+  }
+
+  muteBtn.addEventListener('click',function(){
+    muted=!muted;
+    muteBtn.textContent=muted?'🔇':'🔊';
+    muteBtn.classList.toggle('off',muted);
+    if(!muted) audio();
+  });
+
+  document.addEventListener('gesturestart',function(e){ e.preventDefault(); },{passive:false});
+
+  /* 🎮 미니게임방에서 ?m= 으로 들어왔을 때만 돌아가기 칩을 보여 줍니다. */
+  (function(){
+    var a=document.getElementById('mgBack');
+    if(!a) return;
+    var m='';
+    try{ m=String(new URLSearchParams(location.search).get('m')||'').trim().toLowerCase(); }catch(e){ m=''; }
+    if(!m) return;
+    a.href='../minigame-room/?m='+encodeURIComponent(m)+'&v=20261216a';
+    a.hidden=false;
+  })();
+
+  /* ---------- 부트 ---------- */
+  buildPads();
+  loadBest();
+  buildDots(0);
+  updateHud();
+  setStatus('울프찬 악기 패드가 반짝이는 순서를 기억했다가 그대로 쳐 보세요.','idle');
+  showStart();
+})();
+</script>
+</body>
+</html>

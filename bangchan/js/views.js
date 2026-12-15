@@ -18,7 +18,7 @@ window.IN = window.IN || {};
      허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다.
      카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기·스키주 무한 점프를 해요.
      (게임이 늘면 cards 숫자와 아래 설명 문구도 같이 바꿔 주세요.) */
-  const MINIGAME = { room: 'bangchan', cards: 3 };
+  const MINIGAME = { room: 'bangchan', cards: 4 };
 
   function mountMinigameCard() {
     const grid = el('hubGrid');
@@ -33,7 +33,7 @@ window.IN = window.IN || {};
       '<b class="ht-label">미니게임방</b>' +
       '<span class="ht-desc">게임 ' + MINIGAME.cards + '개</span>' +
       '<span class="ht-sub" aria-hidden="true"></span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261216a'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 
@@ -50,7 +50,7 @@ window.IN = window.IN || {};
     btn.innerHTML =
       '<span class="mi-ico" aria-hidden="true">🎮</span>' +
       '<span class="mi-body"><b>미니게임방</b><small>게임 ' + MINIGAME.cards + '개</small></span>';
-    btn.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    btn.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261216a'; });
     list.insertBefore(btn, list.firstChild);
   }
 

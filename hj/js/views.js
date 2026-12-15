@@ -12,7 +12,7 @@
   const QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
   const Q = (k) => (QS ? String(QS.get(k) || '').trim() : '');
   const FROM_MINI = Q('from') === 'mini';
-  const MINI_HREF = '../games/minigame-room/?m=hj&v=20261215c';
+  const MINI_HREF = '../games/minigame-room/?m=hj&v=20261216a';
 
   const el = (id) => document.getElementById(id);
   function esc(s) {
@@ -687,7 +687,7 @@
       '<span class="hub-ico" aria-hidden="true">🎮</span>' +
       '<span class="hub-label">미니게임방</span>' +
       '<span class="hub-desc">게임 ' + MINIGAME.cards + '개</span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261216a'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 

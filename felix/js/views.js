@@ -33,7 +33,7 @@ window.IN = window.IN || {};
       '<b class="ht-label">미니게임방</b>' +
       '<span class="ht-desc">게임 ' + MINIGAME.cards + '개</span>' +
       '<span class="ht-sub" aria-hidden="true"></span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261216a'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 
@@ -50,7 +50,7 @@ window.IN = window.IN || {};
     btn.innerHTML =
       '<span class="mi-ico" aria-hidden="true">🎮</span>' +
       '<span class="mi-body"><b>미니게임방</b><small>게임 ' + MINIGAME.cards + '개</small></span>';
-    btn.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215c'; });
+    btn.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261216a'; });
     list.insertBefore(btn, list.firstChild);
   }
 
