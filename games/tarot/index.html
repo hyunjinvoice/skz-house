@@ -787,14 +787,10 @@
 
     c3d.classList.remove('flipped', 'flip');
 
-    var started = false;
-    function open(){
-      if (started) return; started = true;
-      resultEl.hidden = false;
-      document.body.classList.add('locked');
-      resultEl.scrollTop = 0;
+    var started = false, revealed = false;
+    function reveal(){
+      if (revealed) return; revealed = true;
       requestAnimationFrame(function(){
-        setArt(card);
         resultEl.classList.add('in');
         setTimeout(function(){
           c3d.classList.add('flip');
@@ -806,11 +802,25 @@
         }, 150);
       });
     }
+    function open(){
+      if (started) return; started = true;
+      resultEl.hidden = false;
+      document.body.classList.add('locked');
+      resultEl.scrollTop = 0;
+      setArt(card);
+      /* the card should never flip before its art is painted */
+      if (cardImg.decode){
+        cardImg.decode().catch(function(){}).then(reveal);
+        setTimeout(reveal, 900);
+      } else {
+        reveal();
+      }
+    }
 
-    /* wait for the card art, but never stall the reading */
+    /* warm the art, but never stall the reading */
     var pre = new Image();
-    pre.onload = function(){ setTimeout(open, 200); };
-    pre.onerror = function(){ setTimeout(open, 400); };
+    pre.onload = function(){ setTimeout(open, 120); };
+    pre.onerror = function(){ setTimeout(open, 300); };
     pre.src = card.img + V;
     setTimeout(open, 1600);
   }
@@ -858,8 +868,9 @@
       resultEl.hidden = false;
       document.body.classList.add('locked');
       resultEl.scrollTop = 0;
+      setArt(c);
+      if (cardImg.decode) cardImg.decode().catch(function(){});
       requestAnimationFrame(function(){
-        setArt(c);
         resultEl.classList.add('in');
         c3d.classList.remove('flip');
         c3d.classList.add('flipped');
