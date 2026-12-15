@@ -174,8 +174,9 @@ window.IN = window.IN || {};
     if (saved.views) Object.keys(base.views).forEach((id) => { if (saved.views[id]) out.views[id] = Object.assign({}, base.views[id], saved.views[id]); });
     ['gallery', 'cams', 'playlist', 'perksPhone', 'perksTablet'].forEach((sec) => {
       const savedList = saved.posts && saved.posts[sec];
-      /* 저장본이 비어 있으면 기본(배포) 목록을 그대로 보여 줍니다 */
-      out.posts[sec] = (Array.isArray(savedList) && savedList.length) ? savedList : base.posts[sec];
+      /* 저장본이 없을 때만 기본(배포) 목록을 보여 줍니다.
+         관리자가 한 섹션을 전부 지웠으면 빈 목록([])을 그대로 써서 예시 글이 되살아나지 않게 해요. */
+      out.posts[sec] = Array.isArray(savedList) ? savedList : base.posts[sec];
     });
     return out;
   }
