@@ -45,7 +45,13 @@
     caps: {},                 /* 추가 SQL(extras) 로 켜지는 기능들 */
     dbViews: {},              /* 서버에 저장된 site_config.views 원본(화면에 안 보이는 __empty 포함) */
     started: false, loading: null, lastSnap: '', pollTimer: 0, busy: 0, imgMap: {}, imgMapKey: '',
-    lastError: ''
+    lastError: '',
+    pending: {},              /* 지금 이 브라우저가 서버에 저장 중인 섹션 (읽기가 덮어쓰지 않게) */
+    pendingEmpty: {},         /* 저장 중인 섹션의 “전부 지움” 의도 */
+    touch: {},                /* 섹션별 마지막 로컬 수정 순번 — 이보다 옛 읽기는 그 섹션을 못 건드림 */
+    dirty: {},                /* 서버 저장에 실패한 섹션 — 다시 저장할 때까지 로컬 목록을 지키게 */
+    touchSeq: 0,              /* 가장 최근 읽기 번호 — 더 새로운 읽기가 있으면 옛 결과는 버립니다 */
+    cfgQueue: null            /* site_config 저장을 한 줄로 세우는 큐 */
   };
 
   /* ── 작은 도구들 ──────────────────────────────────────── */
@@ -79,6 +85,31 @@
   function read(key, def) { try { return api().read(key, def); } catch (e) { return def; } }
   function write(key, val) { try { return api().write(key, val); } catch (e) { return false; } }
   function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+
+  /* ── 섹션 저장 잠금 ─────────────────────────────────────
+     관리자가 갤러리에 사진을 여러 장 올리면 서버 저장에 몇 초가 걸립니다.
+     그 사이 다른 섹션을 지우면 그 삭제가 먼저 끝나고 `refresh` 가 돌아,
+     아직 서버에 다 올라가지 않은 갤러리 목록을 서버 값으로 덮어써 버렸습니다.
+     → 저장 중인 섹션은 읽기(loadAll)가 건드리지 않도록 표시해 둡니다. */
+  function pendInc(sec) { R.pending[sec] = (R.pending[sec] || 0) + 1; }
+  function pendDec(sec) {
+    var n = (R.pending[sec] || 0) - 1;
+    if (n > 0) { R.pending[sec] = n; return; }
+    delete R.pending[sec];
+    delete R.pendingEmpty[sec];
+  }
+  function isPending(sec) { return (R.pending[sec] || 0) > 0; }
+  /* 관리자가 이 섹션을 마지막으로 고친 순번 (읽기 시작 시점과 비교해 덮어쓰기를 막습니다) */
+  function touchSection(sec) { R.touchSeq += 1; R.touch[sec] = R.touchSeq; return R.touchSeq; }
+
+  /* 메뉴 글씨·빈 목록 표식(site_config) 저장은 큐에 세워 하나씩 보냅니다.
+     두 섹션을 연달아 고칠 때 서로의 views 를 덮어쓰지 않게 하려는 것. */
+  function queueCfg(job) {
+    var prev = R.cfgQueue || Promise.resolve();
+    var next = prev.then(job, job);
+    R.cfgQueue = next.catch(function () { });
+    return next;
+  }
 
   function detectRoom() {
     var m = location.pathname.match(/\/(in|cb|han|felix|seungmin|bangchan|leeknow)\/?$/);
@@ -246,6 +277,9 @@
   /* ── 읽기 ─────────────────────────────────────────────── */
   function loadAll(opts) {
     opts = opts || {};
+    var seq = ++R.touchSeq;
+    /* 이 읽기를 시작한 순간보다 나중에 관리자가 고친 섹션은 서버 값이 아직 옛것일 수 있으니 보호합니다 */
+    var touchAtStart = Object.assign({}, R.touch);
     var t = R.t, hasZone = !!ZONE_TABLE_ROOMS[R.room];
     var jobs = [
       rest(t + '_site_config?id=eq.1&select=menu,views'),
@@ -278,6 +312,17 @@
       if (cfgRow && cfgRow.menu && Object.keys(cfgRow.menu).length) content.menu = cfgRow.menu; else delete content.menu;
       /* views 안의 __empty 는 “관리자가 전부 지운 섹션” 표식이라 화면에는 넘기지 않습니다 */
       var dbViews = (cfgRow && cfgRow.views && typeof cfgRow.views === 'object') ? clone(cfgRow.views) : {};
+      /* 저장 중인 섹션의 “전부 지움” 표식은 이 브라우저의 의도를 그대로 유지합니다.
+         (안 그러면 저장이 끝나기 전에 읽은 옛 views 가 표식을 지워 예시 글이 되살아나요) */
+      Object.keys(R.pendingEmpty).forEach(function (sec) {
+        if (R.pendingEmpty[sec]) {
+          if (!dbViews.__empty || typeof dbViews.__empty !== 'object') dbViews.__empty = {};
+          dbViews.__empty[sec] = true;
+        } else if (dbViews.__empty && typeof dbViews.__empty === 'object') {
+          delete dbViews.__empty[sec];
+          if (!Object.keys(dbViews.__empty).length) delete dbViews.__empty;
+        }
+      });
       R.dbViews = dbViews;
       var emptySec = (dbViews.__empty && typeof dbViews.__empty === 'object') ? dbViews.__empty : {};
       if (cfgRow && cfgRow.views && Object.keys(cfgRow.views).length) {
@@ -289,6 +334,10 @@
       }
       content.posts = content.posts || {};
       sections.forEach(function (sec) {
+        /* 이 섹션을 지금 서버에 저장하는 중이거나, 이 읽기가 시작된 뒤에 관리자가 고쳤거나,
+           저장에 실패해 아직 못 올린 목록이면 로컬 목록을 그대로 둡니다
+           (방금 올린 사진이 옛 서버 값에 지워지지 않게) */
+        if (isPending(sec) || R.dirty[sec] || (touchAtStart[sec] || 0) !== (R.touch[sec] || 0)) return;
         var rows = bySec[sec] || [];
         if (!rows.length) {
           /* 서버에 이 섹션 글이 0줄일 때
@@ -332,6 +381,8 @@
       }
 
       return Promise.all(imgJobs).then(function () {
+        /* 더 새로운 읽기가 이미 시작됐다면 이(옛) 결과는 버립니다 */
+        if (seq !== R.touchSeq) return false;
         var snap = JSON.stringify({ c: content, g: guests, s: shares, z: zoneItems });
         var changed = snap !== R.lastSnap;
         if (opts.force || changed) {
@@ -646,18 +697,23 @@
     if (!on()) return res;
     var c;
     try { c = api().content(); } catch (e) { c = next || {}; }
-    /* 화면용 views 에는 __empty 표식이 빠져 있으므로, 서버의 표식을 다시 붙여 저장합니다.
-       (안 그러면 메뉴 글씨를 한 번 저장할 때마다 “전부 지움” 표식이 지워져 예시가 되살아나요) */
+    var menu = clone((c && c.menu) || {});
     var views = clone((c && c.views) || {});
-    var emp = (R.dbViews && R.dbViews.__empty) || null;
-    if (emp && typeof emp === 'object' && Object.keys(emp).length) views.__empty = clone(emp);
-    else delete views.__empty;
-    rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: (c && c.menu) || {}, p_views: views })
-      .then(function (okRes) {
-        if (okRes !== true) toast('메뉴 글씨를 서버에 저장하지 못했어요.');
-        else R.dbViews = views;
-      })
-      .catch(function (e) { warn('메뉴 저장 실패', e); toast('메뉴 글씨를 서버에 저장하지 못했어요.'); });
+    queueCfg(function () {
+      /* 화면용 views 에는 __empty 표식이 빠져 있으므로, 서버의 표식을 다시 붙여 저장합니다.
+         (안 그러면 메뉴 글씨를 한 번 저장할 때마다 “전부 지움” 표식이 지워져 예시가 되살아나요) */
+      var v = clone(views);
+      var emp = (R.dbViews && R.dbViews.__empty) || null;
+      if (emp && typeof emp === 'object' && Object.keys(emp).length) v.__empty = clone(emp);
+      else delete v.__empty;
+      return rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: menu, p_views: v })
+        .then(function (okRes) {
+          if (okRes !== true) { toast('메뉴 글씨를 서버에 저장하지 못했어요.'); return false; }
+          R.dbViews = v;
+          return true;
+        })
+        .catch(function (e) { warn('메뉴 저장 실패', e); toast('메뉴 글씨를 서버에 저장하지 못했어요.'); return false; });
+    });
     return res;
   }
 
@@ -665,48 +721,111 @@
      이 표식이 있어야 새로고침·폴링 때 예시 게시글이 다시 살아나지 않아요. */
   function saveEmptyFlag(section, isEmpty) {
     if (!on()) return Promise.resolve(false);
-    var views = clone(R.dbViews || {});
-    var emp = Object.assign({}, (views.__empty && typeof views.__empty === 'object') ? views.__empty : {});
-    if (isEmpty) emp[section] = true; else delete emp[section];
-    if (Object.keys(emp).length) views.__empty = emp; else delete views.__empty;
-    var menu = {};
-    try { menu = (api().content() || {}).menu || {}; } catch (e) { menu = {}; }
-    return rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: menu, p_views: views })
-      .then(function (okRes) {
-        if (okRes === true) R.dbViews = views;
-        return okRes === true;
-      })
-      .catch(function (e) { warn('빈 목록 표식을 저장하지 못했어요', e); return false; });
+    var sec = String(section);
+    R.pendingEmpty[sec] = !!isEmpty;          /* 저장이 끝날 때까지 이 의도를 지켜 줍니다 */
+    return queueCfg(function () {
+      var views = clone(R.dbViews || {});
+      var emp = Object.assign({}, (views.__empty && typeof views.__empty === 'object') ? views.__empty : {});
+      /* 저장 중인 다른 섹션의 의도까지 함께 담아 한 번에 씁니다 */
+      Object.keys(R.pendingEmpty).forEach(function (s) {
+        if (R.pendingEmpty[s]) emp[s] = true; else delete emp[s];
+      });
+      if (isEmpty) emp[sec] = true; else delete emp[sec];
+      if (Object.keys(emp).length) views.__empty = emp; else delete views.__empty;
+      var menu = {};
+      try { menu = (api().content() || {}).menu || {}; } catch (e) { menu = {}; }
+      return rpc(R.t + '_admin_config_save', { p_pw: pw(), p_menu: menu, p_views: views })
+        .then(function (okRes) {
+          if (okRes === true) R.dbViews = views;
+          return okRes === true;
+        })
+        .catch(function (e) { warn('빈 목록 표식을 저장하지 못했어요', e); return false; });
+    });
   }
 
+  /* 한 섹션의 게시글 목록을 서버에 통째로 저장합니다.
+     저장하는 동안에는 그 섹션을 잠가 두어, 다른 섹션을 지우며 생기는 새로고침이
+     아직 다 올라가지 않은 목록을 지우지 못하게 합니다. */
   function setPosts(section, list) {
     var res = R.orig.setPosts(section, list);
     if (!on()) return res;
+    var sec = String(section);
     var arr = Array.isArray(list) ? list : [];
-    exportPosts(arr).then(function (items) {
-      return rpc(R.t + '_admin_post_save', { p_pw: pw(), p_section: String(section), p_posts: items });
-    }).then(function (okRes) {
+    touchSection(sec);
+    pendInc(sec);
+    R.pendingEmpty[sec] = arr.length === 0;
+    delete R.dirty[sec];
+    pushPosts(sec, arr, 0).then(function (okRes) {
       if (okRes === true) {
         R.lastSnap = '';
-        return saveEmptyFlag(String(section), arr.length === 0).then(function () { refresh({ force: true }); });
+        return saveEmptyFlag(sec, arr.length === 0);
       }
-      toast('게시글을 서버에 저장하지 못했어요.');
-    }).catch(function (e) { warn('게시글 저장 실패', e); toast('게시글을 서버에 저장하지 못했어요.'); });
+      /* 서버에 못 올렸어요 — 화면 목록은 그대로 두고(dirty) 다시 시도할 수 있게 합니다 */
+      R.dirty[sec] = true;
+      toast('게시글을 서버에 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    }).then(function () {
+      /* 저장이 끝난 뒤에 그 섹션만 서버 값과 다시 맞춥니다 */
+      return Promise.resolve(refresh({ force: true })).catch(function () { }).then(function () { pendDec(sec); });
+    });
     return res;
   }
 
-  function exportPosts(arr) {
+  /* 게시글 저장 — 실패하면 더 작게 압축해 한 번 더 시도합니다.
+     (사진이 많을 때 한 번에 보내는 양이 커져 서버가 응답하지 못하는 경우가 있어요) */
+  function pushPosts(sec, arr, startTier) {
+    var tried = 0;
+    function attempt(tier) {
+      tried += 1;
+      return exportPosts(arr, tier).then(function (out) {
+        return rpc(R.t + '_admin_post_save', { p_pw: pw(), p_section: sec, p_posts: out.items })
+          .then(function (okRes) { return { ok: okRes === true, tier: out.tier }; })
+          .catch(function (e) { warn('게시글 저장 실패 (' + Math.round(out.size / 1024) + 'KB)', e); return { ok: false, tier: out.tier }; });
+      }, function (e) {
+        warn('게시글 사진을 준비하지 못했어요', e);
+        return { ok: false, tier: tier };
+      }).then(function (r) {
+        if (r.ok || tried >= 2 || r.tier >= POST_TIERS.length - 1) return r.ok;
+        return attempt(r.tier + 1);
+      });
+    }
+    return attempt(startTier || 0);
+  }
+
+  /* 게시글 한 번 보내는 양이 너무 크면 서버가 받지 못합니다(용량 초과·요청 시간 초과).
+     사진이 많을 때는 단계적으로 더 작게 다시 압축해 요청을 통과시킵니다. */
+  var POST_PAYLOAD_CAP = 1800 * 1024;
+  var POST_TIERS = [
+    { side: 1200, q: 0.78 },
+    { side: 900, q: 0.72 },
+    { side: 720, q: 0.65 },
+    { side: 560, q: 0.55 },
+    { side: 420, q: 0.5 }
+  ];
+
+  function exportPosts(arr, tier) {
+    var steps = POST_TIERS[tier || 0] || POST_TIERS[POST_TIERS.length - 1];
     return Promise.all(arr.map(function (p, i) {
       var item = postTo(p, i);
       var jobs = [];
       if (/^(idb:\/\/|data:image\/)/i.test(item.src)) {
-        jobs.push(toDbImage(item.src, 1200, 0.78).then(function (v) { item.src = v || ''; }));
+        jobs.push(toDbImage(item.src, steps.side, steps.q).then(function (v) { item.src = v || ''; }));
       }
-      if (/^(idb:\/\/|data:image\/)/i.test(item.file) && item.file !== item.src) {
-        jobs.push(toDbImage(item.file, 1200, 0.78).then(function (v) { item.file = v || ''; }));
+      if (/^idb:\/\//i.test(item.file) || (/^data:image\//i.test(item.file) && item.file !== item.src)) {
+        jobs.push(toDbImage(item.file, steps.side, steps.q).then(function (v) { item.file = v || ''; }));
       }
       return Promise.all(jobs).then(function () { return item; });
-    }));
+    })).then(function (items) {
+      var size = 0;
+      try { size = JSON.stringify(items).length; } catch (e) { return { items: items, tier: tier || 0, size: 0 }; }
+      var next = (tier || 0) + 1;
+      if (size > POST_PAYLOAD_CAP && next < POST_TIERS.length) {
+        warn('게시글 사진이 커서 더 작게 압축해 다시 보냅니다 (' + Math.round(size / 1024) + 'KB)');
+        return exportPosts(arr, next);
+      }
+      if (size > POST_PAYLOAD_CAP) warn('게시글 사진이 너무 커요 (' + Math.round(size / 1024) + 'KB)');
+      return { items: items, tier: tier || 0, size: size };
+    });
   }
 
   /* ── store 갈아끼우기 ─────────────────────────────────── */

@@ -213,11 +213,85 @@ window.PickCMS = (function () {
     return d;
   }
 
+  /* ── 저장 양 조절 ──────────────────────────────────────
+     · 관리자 “여러 장 한 번에 올리기”로 사진을 수십 장 올리면 한 요청이 수 MB 가 되어
+       서버가 시간 초과(statement timeout)로 거절했습니다.
+     · 보낼 JSON 이 한도(1.8MB)를 넘으면 단계별로 더 작게 다시 압축합니다. */
+  const SAVE_CAP = 1800 * 1024;
+  const SAVE_TIERS = [
+    { side: 1400, q: 0.82 },
+    { side: 1000, q: 0.72 },
+    { side: 800, q: 0.62 },
+    { side: 600, q: 0.52 },
+    { side: 440, q: 0.5 }
+  ];
+  function isDataImage(v) { return typeof v === 'string' && /^data:image\//i.test(v); }
+  function shrinkDataUrl(dataUrl, maxSide, q) {
+    return new Promise(function (resolve) {
+      const im = new Image();
+      im.onload = function () {
+        try {
+          const k = Math.min(1, maxSide / Math.max(im.width, im.height));
+          if (k >= 1 && dataUrl.length <= 300 * 1024) { resolve(dataUrl); return; }
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * k);
+          c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const out = c.toDataURL('image/jpeg', q);
+          resolve(out && out.length < dataUrl.length ? out : dataUrl);
+        } catch (e) { resolve(dataUrl); }
+      };
+      im.onerror = function () { resolve(dataUrl); };
+      im.src = dataUrl;
+    });
+  }
+  async function shrinkDeep(value, cfg) {
+    if (isDataImage(value)) return shrinkDataUrl(value, cfg.side, cfg.q);
+    if (Array.isArray(value)) {
+      const out = [];
+      for (const v of value) out.push(await shrinkDeep(v, cfg));
+      return out;
+    }
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const k of Object.keys(value)) out[k] = await shrinkDeep(value[k], cfg);
+      return out;
+    }
+    return value;
+  }
+  async function fitPayload(items) {
+    let pack = items;
+    let size = 0;
+    try { size = JSON.stringify(pack).length; } catch (e) { return pack; }
+    for (let i = 0; i < SAVE_TIERS.length && size > SAVE_CAP; i++) {
+      const cfg = SAVE_TIERS[i];
+      let shrunk = null;
+      try { shrunk = await shrinkDeep(items, cfg); } catch (e) { break; }
+      let nextSize = 0;
+      try { nextSize = JSON.stringify(shrunk).length; } catch (e) { break; }
+      if (!nextSize || nextSize >= size) break;      /* 더 줄지 않으면 그만 */
+      pack = shrunk; size = nextSize;
+      console.warn('[PICK] 사진이 커서 ' + cfg.side + 'px·' + cfg.q + ' 로 다시 압축했어요 (' + Math.round(size / 1024) + 'KB)');
+    }
+    if (size > SAVE_CAP) console.warn('[PICK] 보낼 양이 아직 큽니다 (' + Math.round(size / 1024) + 'KB)');
+    return pack;
+  }
+
   const CMS = {
     data: buildDefaults(),
     mode: 'local',
     SECTIONS,
     SECTION_ORDER,
+
+    /* ── 저장 큐 ────────────────────────────────────────────
+       사진을 여러 장 올리는 저장은 서버에서 몇 초 걸립니다. 그 사이 다른 섹션/메뉴를 저장하면
+       두 요청이 서로의 views(빈 목록 표식)를 덮어쓸 수 있어서, 저장은 한 줄로 세워 보냅니다. */
+    _queue: Promise.resolve(),
+    _enqueue(job) {
+      const next = this._queue.then(job, job);
+      this._queue = next.catch(function () { });
+      return next;
+    },
 
     sectionIds() { return SECTION_ORDER.slice(); },
     sectionMeta(id) { return SECTIONS[id] || null; },
@@ -273,10 +347,13 @@ window.PickCMS = (function () {
 
     /** 메뉴 글씨 + 보기 제목/설명 저장 */
     async saveMeta(pw) {
+      const self = this;
       if (this.mode === 'supabase') {
-        const res = await window.PickStore.contentSaveMeta(pw, this.data.home, this.data.menu, this.data.views);
-        if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
-        return true;
+        return this._enqueue(async function () {
+          const res = await window.PickStore.contentSaveMeta(pw, self.data.home, self.data.menu, self.data.views);
+          if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
+          return true;
+        });
       }
       this._writeLocal();
       return true;
@@ -284,19 +361,25 @@ window.PickCMS = (function () {
 
     /** 한 섹션(게시글 목록) 통째로 저장 */
     async saveSection(id, pw) {
-      let items = this.list(id);
-      const isEmpty = !items || !items.length;
-      if (this.mode === 'supabase') {
-        // IndexedDB 에 있는 업로드 이미지는 dataURL 로 펼쳐서 서버에 저장합니다.
-        if (window.PickMedia) items = await window.PickMedia.expand(items);
-        const res = await window.PickStore.contentSaveSection(pw, id, items);
-        if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
-        await this._saveEmptyFlag(id, isEmpty, pw);
+      const self = this;
+      return this._enqueue(async function () {
+        let items = self.list(id);
+        const isEmpty = !items || !items.length;
+        if (self.mode === 'supabase') {
+          // IndexedDB 에 있는 업로드 이미지는 dataURL 로 펼쳐서 서버에 저장합니다.
+          if (window.PickMedia) items = await window.PickMedia.expand(items);
+          /* 사진이 많으면 한 번에 보내는 양이 커져 서버가 응답하지 못합니다.
+             → 보낼 양이 한도를 넘으면 더 작게 다시 압축해서 보냅니다. */
+          items = await fitPayload(items);
+          const res = await window.PickStore.contentSaveSection(pw, id, items);
+          if (!res || !res.ok) throw new Error((res && res.error) || 'save_failed');
+          await self._saveEmptyFlag(id, isEmpty, pw);
+          return true;
+        }
+        self._writeLocal();
+        self._saveEmptyFlagLocal(id, isEmpty);
         return true;
-      }
-      this._writeLocal();
-      this._saveEmptyFlagLocal(id, isEmpty);
-      return true;
+      });
     },
 
     /* “이 섹션은 관리자가 전부 지움” 표식을 views.__empty 에 남깁니다.
