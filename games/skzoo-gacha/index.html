@@ -450,7 +450,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
           <div class="pcard" id="pcard">
             <div class="ph" id="pcardPh">
               <span class="holo"></span>
-              <img id="pcardImg" alt="">
+              <img id="pcardImg" alt="방찬 가죽 재킷 셀카">
               <span class="spTag" id="pcardSp" hidden>★ SPECIAL</span>
               <span class="sparkles">
                 <b style="left:14%;top:18%;animation-delay:.1s"></b>
@@ -460,13 +460,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
                 <b style="left:50%;top:12%;animation-delay:2.2s"></b>
               </span>
               <span class="foil"></span>
-              <span class="topline"><span>SKZOO LUCKY</span><span id="pcardNo">No.000</span></span>
+              <span class="topline"><span id="pcardLine">SKZOO 울프찬</span><span id="pcardNo">No.000</span></span>
             </div>
             <div class="meta">
-              <div class="nm" id="pcardName">울프찬</div>
-              <div class="ed" id="pcardEd">꼬마 화가</div>
-              <div class="mb" id="pcardMember">BANG CHAN</div>
-              <div class="no">STRAY KIDS · SKZOO PHOTOCARD</div>
+              <div class="nm" id="pcardName">방찬</div>
+              <div class="ed" id="pcardEd">가죽 재킷 셀카</div>
+              <div class="mb" id="pcardMember">BANG CHAN · 방찬</div>
+              <div class="no">STRAY KIDS · LUCKY SELFIE</div>
             </div>
           </div>
         </div>
@@ -506,65 +506,111 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 (function(){
   "use strict";
 
-  /* 짝맞추기 카드 = 겨울 간식 거리 에디션 */
+  /* 짝맞추기 카드 = 스키주 8마리 (겨울 간식 에디션 / 코스튬 에디션) */
   var SKZOO = [
-    {id:"wolfchan", file:"img/wolfchan_snack.png", name:"울프찬", member:"방찬", en:"BANG CHAN", tint:"#dde7f7",
+    {id:"wolfchan", file:"img/wolfchan_snack.png", cos:{file:"img/pc_wolfchan_painter.png", tag:"꼬마 화가"},
+     name:"울프찬", member:"방찬", en:"BANG CHAN", tint:"#dde7f7",
      luck:"오늘의 너는 리더. 미뤄둔 그 한마디, 네가 먼저 꺼내면 분위기가 확 풀려요."},
-    {id:"leebit", file:"img/leebit_snack.png", name:"리빗", member:"리노", en:"LEE KNOW", tint:"#f7effa",
+    {id:"leebit", file:"img/leebit_snack.png", cos:{file:"img/pc_leebit_photo.png", tag:"사진작가"},
+     name:"리빗", member:"리노", en:"LEE KNOW", tint:"#f7effa",
      luck:"고양이처럼 하루에 한 번은 창밖을 보세요. 답은 잠깐 쉬는 자리에 놓여 있어요."},
-    {id:"dwaekki", file:"img/dwaekki_snack.png", name:"돼끼", member:"창빈", en:"CHANGBIN", tint:"#ffdfec",
+    {id:"dwaekki", file:"img/dwaekki_snack.png", cos:{file:"img/pc_dwaekki_kimjang.png", tag:"김장"},
+     name:"돼끼", member:"창빈", en:"CHANGBIN", tint:"#ffdfec",
      luck:"오늘은 먹고 싶은 거 하나쯤 그냥 먹기. 기분이 먼저 배부르면 일도 잘 풀려요."},
-    {id:"jiniret", file:"img/jiniret_snack.png", name:"지니렛", member:"현진", en:"HYUNJIN", tint:"#ffeef3",
+    {id:"jiniret", file:"img/jiniret_snack.png", cos:{file:"img/pc_jiniret_farmer.png", tag:"농부"},
+     name:"지니렛", member:"현진", en:"HYUNJIN", tint:"#ffeef3",
      luck:"오늘 네 목소리는 누군가에게 킬링파트예요. 조금 더 자신 있게 말해도 괜찮아요."},
-    {id:"hanquokka", file:"img/hanquokka_snack.png", name:"한쿼카", member:"한", en:"HAN", tint:"#ffe4cc",
+    {id:"hanquokka", file:"img/hanquokka_snack.png", cos:{file:"img/pc_hanquokka_starfish.png", tag:"별낚시"},
+     name:"한쿼카", member:"한", en:"HAN", tint:"#ffe4cc",
      luck:"머릿속 가사가 안 멈춰도 괜찮아요. 한 줄만 적어두면 그게 내일의 곡이 돼요."},
-    {id:"bbokari", file:"img/bbokari_snack.png", name:"뽁아리", member:"필릭스", en:"FELIX", tint:"#fff4b8",
+    {id:"bbokari", file:"img/bbokari_snack.png", cos:{file:"img/pc_bbokari_fire.png", tag:"소방관"},
+     name:"뽁아리", member:"필릭스", en:"FELIX", tint:"#fff4b8",
      luck:"웃는 얼굴이 제일 센 무기. 오늘은 먼저 인사하는 쪽이 이기는 날이에요."},
-    {id:"puppym", file:"img/puppym_snack.png", name:"퍼핌", member:"승민", en:"SEUNGMIN", tint:"#ffe8d5",
+    {id:"puppym", file:"img/puppym_snack.png", cos:{file:"img/pc_puppym_sorikkun.png", tag:"소리꾼"},
+     name:"퍼핌", member:"승민", en:"SEUNGMIN", tint:"#ffe8d5",
      luck:"정답을 몰라도 괜찮아요. 오늘은 한 번 더 물어보는 쪽이 더 멋있어요."},
-    {id:"foxiny", file:"img/foxiny_snack.png", name:"폭시니", member:"아이엔", en:"I.N", tint:"#ffe7d8",
+    {id:"foxiny", file:"img/foxiny_snack.png", cos:{file:"img/pc_foxiny_hotchoco.png", tag:"핫초코"},
+     name:"폭시니", member:"아이엔", en:"I.N", tint:"#ffe7d8",
      luck:"여유가 곧 매력. 오늘은 서두르지 않아도 다 제자리에 와 있을 거예요."}
   ];
 
-  /* 포카 에디션 */
-  var EDITIONS = {
-    painter:  {label:"꼬마 화가",   special:false},
-    hotchoco: {label:"핫초코 스파", special:false},
-    starfish: {label:"별낚시",      special:false},
-    jjimjil:  {label:"찜질방",      special:false},
-    photo:    {label:"사진작가",    special:false},
-    cloud:    {label:"파스텔 구름", special:false},
-    farmer:   {label:"농부",        special:false},
-    fire:     {label:"소방관",      special:true},
-    kimjang:  {label:"김장",        special:true},
-    sorikkun: {label:"소리꾼 한복", special:true}
+  function zooById(id){
+    for(var i = 0; i < SKZOO.length; i++) if(SKZOO[i].id === id) return SKZOO[i];
+    return null;
+  }
+
+  /* ---------- 짝맞추기 난이도 ---------- */
+  var MATCH_LV = {
+    1:{label:"가볍게", cols:4, note:"16장 · 8쌍"},
+    2:{label:"어렵게", cols:4, note:"24장 · 12쌍"},
+    3:{label:"도전",   cols:4, note:"32장 · 16쌍"}
   };
 
-  /* 8마리 × 3에디션 = 24종 */
-  var POOL = [
-    ["wolfchan","painter"],["wolfchan","hotchoco"],["wolfchan","starfish"],
-    ["leebit","jjimjil"],["leebit","photo"],["leebit","fire"],
-    ["dwaekki","kimjang"],["dwaekki","cloud"],["dwaekki","sorikkun"],
-    ["jiniret","farmer"],["jiniret","painter"],["jiniret","hotchoco"],
-    ["hanquokka","starfish"],["hanquokka","jjimjil"],["hanquokka","photo"],
-    ["bbokari","fire"],["bbokari","kimjang"],["bbokari","cloud"],
-    ["puppym","sorikkun"],["puppym","farmer"],["puppym","painter"],
-    ["foxiny","hotchoco"],["foxiny","starfish"],["foxiny","jjimjil"]
-  ].map(function(pair, i){
-    var s = null;
-    for(var k = 0; k < SKZOO.length; k++) if(SKZOO[k].id === pair[0]) s = SKZOO[k];
-    var e = EDITIONS[pair[1]];
-    return {
-      key: pair[0] + "|" + pair[1],
-      id: pair[0],
-      ed: pair[1],
-      edLabel: e.label,
-      special: e.special,
-      file: "img/pc_" + pair[0] + "_" + pair[1] + ".png",
-      name: s.name, member: s.member, en: s.en, tint: s.tint, luck: s.luck,
-      no: i + 1
-    };
-  });
+  function deckFor(lv){
+    var snack = SKZOO.map(function(s){
+      return {key:s.id + "|snack", id:s.id, file:s.file, name:s.name, tag:"겨울간식", tint:s.tint};
+    });
+    var cos = SKZOO.map(function(s){
+      return {key:s.id + "|cos", id:s.id, file:s.cos.file, name:s.name, tag:s.cos.tag, tint:s.tint};
+    });
+    if(lv === 1) return snack;
+    if(lv === 2) return snack.concat(cos.slice(0, 4));
+    return snack.concat(cos);
+  }
+
+  /* ---------- 럭키 포카 = 스키즈 8명 실제 셀카 3장씩 ---------- */
+  var SELFIES = [
+    {id:"wolfchan", ko:"방찬", en:"BANG CHAN", shots:[
+      {n:1, label:"가죽 재킷"},
+      {n:2, label:"꽃다발 미소", special:true},
+      {n:3, label:"밤의 창가"}]},
+    {id:"leebit", ko:"리노", en:"LEE KNOW", shots:[
+      {n:1, label:"하얀 카디건"},
+      {n:2, label:"베이지 수트"},
+      {n:3, label:"생일 꽃다발", special:true}]},
+    {id:"dwaekki", ko:"창빈", en:"CHANGBIN", shots:[
+      {n:1, label:"블랙 후디", special:true},
+      {n:2, label:"네이비 니트"},
+      {n:3, label:"화이트 티"}]},
+    {id:"jiniret", ko:"현진", en:"HYUNJIN", shots:[
+      {n:1, label:"베레 셀카"},
+      {n:2, label:"핑크 헤어"},
+      {n:3, label:"브이 포즈", special:true}]},
+    {id:"hanquokka", ko:"한", en:"HAN", shots:[
+      {n:1, label:"블루 니트"},
+      {n:2, label:"겨울 코트"},
+      {n:3, label:"화이트 셀카", special:true}]},
+    {id:"bbokari", ko:"필릭스", en:"FELIX", shots:[
+      {n:1, label:"흰 꽃다발", special:true},
+      {n:2, label:"블랙 수트"},
+      {n:3, label:"따뜻한 방"}]},
+    {id:"puppym", ko:"승민", en:"SEUNGMIN", shots:[
+      {n:1, label:"버건디 수트"},
+      {n:2, label:"레더 점퍼"},
+      {n:3, label:"비 오는 날", special:true}]},
+    {id:"foxiny", ko:"아이엔", en:"I.N", shots:[
+      {n:1, label:"웃음", special:true},
+      {n:2, label:"블랙 수트"},
+      {n:3, label:"줄무늬 스웨터"}]}
+  ];
+
+  /* 8명 × 3장 = 24종 */
+  var POOL = SELFIES.reduce(function(acc, m){
+    var z = zooById(m.id);
+    m.shots.forEach(function(sh){
+      acc.push({
+        key: m.id + "|" + sh.n,
+        id: m.id, n: sh.n,
+        ko: m.ko, en: m.en,
+        label: sh.label, special: !!sh.special,
+        file: "img/photocard/" + m.id + "_" + sh.n + ".jpg",
+        thumb: "img/photocard/" + m.id + "_" + sh.n + "_t.jpg",
+        skzoo: z ? z.name : "", tint: z ? z.tint : "#ffe4ef", luck: z ? z.luck : "",
+        no: acc.length + 1
+      });
+    });
+    return acc;
+  }, []);
 
   var K_MOVES = "skzoo_match_best_moves";
   var K_TIME  = "skzoo_match_best_time";
@@ -572,6 +618,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   var K_COUNT = "skzoo_gacha_count";
   var K_LAST  = "skzoo_gacha_last";
   var K_SOUND = "skzoo_sound";
+  var K_LEVEL = "skzoo_match_level";
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -646,26 +693,56 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 
   /* ================= ① 짝맞추기 ================= */
   var M = {
-    deck: [], first: null, second: null, moves: 0, matched: 0,
+    deck: [], first: null, second: null, moves: 0, matched: 0, total: 24, level: readInt(K_LEVEL, 2),
     lock: false, started: false, elapsed: 0, runStart: 0, tick: 0, open: false
   };
-  var bestMoves = readInt(K_MOVES, 0);
-  var bestTime = readInt(K_TIME, 0);
   var clears = readInt(K_CLEAR, 0);
 
+  function recKey(lv){ return "skzoo_match_best_L" + lv; }
+
+  function bestFor(lv){
+    var raw = readStr(recKey(lv), "");
+    if(!raw && lv === 1){
+      var m0 = readInt(K_MOVES, 0), t0 = readInt(K_TIME, 0);
+      if(m0 || t0) return {moves:m0, time:t0};
+    }
+    if(!raw) return {moves:0, time:0};
+    var p = raw.split("|");
+    return {moves: parseInt(p[0], 10) || 0, time: parseInt(p[1], 10) || 0};
+  }
+
   function paintRecord(){
-    var el = $("rec");
-    if(!bestMoves && !bestTime){ el.textContent = "–"; return; }
-    el.textContent = (bestMoves ? bestMoves + "수" : "-") + " · " + (bestTime ? mmss(bestTime) : "-");
+    var b = bestFor(M.level), el = $("rec");
+    if(!b.moves && !b.time){ el.textContent = "–"; return; }
+    el.textContent = (b.moves ? b.moves + "수" : "-") + " · " + (b.time ? mmss(b.time) : "-");
+  }
+
+  function paintRule(){
+    var el = $("ruleCount");
+    if(el) el.innerHTML = (M.total || 24) + "장 중 <b>같은 스키주 2장</b>을 찾으면 짝 완성.";
+  }
+
+  function setLevel(lv){
+    lv = parseInt(lv, 10);
+    if(!MATCH_LV[lv]) lv = 2;
+    M.level = lv;
+    write(K_LEVEL, lv);
+    var btns = document.querySelectorAll(".lv");
+    for(var i = 0; i < btns.length; i++){
+      var on = btns[i].getAttribute("data-lv") === String(lv);
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    buildBoard();
   }
 
   function buildBoard(){
-    var deck = [];
-    SKZOO.forEach(function(s){
-      deck.push({id: s.id, key: s.id + "a"});
-      deck.push({id: s.id, key: s.id + "b"});
-    });
-    M.deck = shuffle(deck);
+    var lv = M.level;
+    var meta = MATCH_LV[lv] || MATCH_LV[2];
+    var cards = [];
+    deckFor(lv).forEach(function(d){ cards.push(d); cards.push(d); });
+    M.deck = shuffle(cards);
+    M.total = M.deck.length;
     M.first = null; M.second = null; M.moves = 0; M.matched = 0;
     M.lock = false; M.started = false; M.elapsed = 0; M.open = false;
     stopTimer();
@@ -674,15 +751,16 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
     $("winOver").hidden = true;
 
     var board = $("board");
+    board.style.setProperty("--cols", meta.cols);
+    board.setAttribute("aria-label", "스키주 카드 " + M.total + "장");
     board.innerHTML = "";
     M.deck.forEach(function(item, idx){
-      var info = SKZOO.filter(function(s){ return s.id === item.id; })[0];
       var b = document.createElement("button");
       b.type = "button";
       b.className = "card";
       b.setAttribute("data-idx", String(idx));
-      b.setAttribute("data-id", item.id);
-      b.setAttribute("aria-label", "카드 " + (idx + 1));
+      b.setAttribute("data-id", item.key);
+      b.setAttribute("aria-label", "카드 " + (idx + 1) + " " + item.name + " " + item.tag);
       var inner = document.createElement("div");
       inner.className = "inner";
       var back = document.createElement("div");
@@ -693,20 +771,25 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
       back.appendChild(bk);
       var front = document.createElement("div");
       front.className = "face front";
-      front.style.background = "radial-gradient(120% 90% at 50% 0%, " + info.tint + ", #fffdf9 72%)";
+      front.style.background = "radial-gradient(120% 90% at 50% 0%, " + item.tint + ", #fffdf9 72%)";
       var img = document.createElement("img");
-      img.src = info.file;
-      img.alt = info.name;
+      img.src = item.file;
+      img.alt = item.name + " " + item.tag;
       img.draggable = false;
       var nm = document.createElement("span");
       nm.className = "nm";
-      nm.textContent = info.name;
-      front.appendChild(img); front.appendChild(nm);
+      nm.textContent = item.name;
+      var tg = document.createElement("span");
+      tg.className = "tg";
+      tg.textContent = item.tag;
+      front.appendChild(img); front.appendChild(nm); front.appendChild(tg);
       inner.appendChild(back); inner.appendChild(front);
       b.appendChild(inner);
-      b.addEventListener("click", function(){ flipCard(b, item.id); });
+      b.addEventListener("click", function(){ flipCard(b, item.key); });
       board.appendChild(b);
     });
+    paintRule();
+    paintRecord();
   }
 
   function tickOnce(){
@@ -729,7 +812,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
     M.runStart = 0;
   }
   function resumeTimer(){
-    if(!M.started || M.open || M.matched >= 16) return;
+    if(!M.started || M.open || M.matched >= M.total) return;
     startTimer();
   }
 
@@ -756,7 +839,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
       var bonus = a.querySelector(".nm") ? a.querySelector(".nm").textContent : "";
       beep("ok");
       M.first = null; M.second = null;
-      if(M.matched >= 16) winGame(bonus);
+      if(M.matched >= M.total) winGame(bonus);
       return;
     }
 
@@ -776,19 +859,17 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
     var ms = M.elapsed;
     $("tm").textContent = mmss(ms);
     var moves = M.moves;
-    var isBest = !bestMoves || moves < bestMoves || (moves === bestMoves && (!bestTime || ms < bestTime));
-    if(isBest){
-      bestMoves = moves; bestTime = ms;
-      write(K_MOVES, moves); write(K_TIME, ms);
-    }
+    var best = bestFor(M.level);
+    var isBest = !best.moves || moves < best.moves || (moves === best.moves && (!best.time || ms < best.time));
+    if(isBest) write(recKey(M.level), moves + "|" + ms);
     clears += 1; write(K_CLEAR, clears);
     paintRecord();
 
     $("winEmoji").textContent = isBest ? "🏆" : "🎉";
     $("winTitle").textContent = isBest ? "신기록!" : "짝 전부 찾았다!";
-    $("winDesc").innerHTML = lastName
-      ? ("마지막 짝은 <b>" + lastName + "</b>. " + (isBest ? "지금까지 중 제일 빨라요." : "한 번 더 하면 더 빨라질 거예요."))
-      : (isBest ? "지금까지 중 제일 빨라요." : "한 번 더 하면 더 빨라질 거예요.");
+    $("winDesc").innerHTML = (MATCH_LV[M.level].label + " " + M.total + "장 완주! ")
+      + (lastName ? ("마지막 짝은 <b>" + lastName + "</b>. ") : "")
+      + (isBest ? "지금까지 중 제일 빨라요." : "한 번 더 하면 더 빨라질 거예요.");
     $("winMoves").textContent = moves + "수";
     $("winTime").textContent = mmss(ms);
     $("winOver").hidden = false;
@@ -817,6 +898,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 
   /* ================= ② 럭키 포카 ================= */
   var G = {busy: false, count: readInt(K_COUNT, 0), last: readStr(K_LAST, ""), sound: readStr(K_SOUND, "1") !== "0"};
+  var HINT_DEFAULT = "카드팩을 톡 누르면 오늘의 스키즈 셀카가 나와요 · 8명 × 3장 = 24종";
 
   function paintSound(){
     var b = $("sndBtn");
@@ -839,16 +921,17 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   function paintGacha(){
     $("gcount").textContent = G.count;
     var last = G.last ? findCard(G.last) : null;
-    $("glast").textContent = last ? ("지난번 " + last.name + " · " + last.edLabel) : "아직 뽑기 전";
+    $("glast").textContent = last ? ("지난번 " + last.ko + " · " + last.label) : "아직 뽑기 전";
   }
 
   function fillCard(card){
     $("pcardImg").src = card.file;
-    $("pcardImg").alt = card.name + " " + card.edLabel;
-    $("pcardName").textContent = card.name;
-    $("pcardEd").textContent = card.edLabel + " 에디션";
-    $("pcardMember").textContent = card.en + " · " + card.member;
+    $("pcardImg").alt = card.ko + " " + card.label + " 셀카";
+    $("pcardName").textContent = card.ko;
+    $("pcardEd").textContent = card.label + " 셀카";
+    $("pcardMember").textContent = card.en + " · " + card.ko;
     $("pcardNo").textContent = "No." + ("00" + card.no).slice(-3);
+    $("pcardLine").textContent = "SKZOO " + card.skzoo;
     $("pcardPh").style.setProperty("--tint", card.tint);
     $("pcardSp").hidden = !card.special;
     $("luckMsg").textContent = card.luck;
@@ -884,8 +967,10 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
         $("drawAgain").hidden = false;
         $("drawAgain").textContent = "한 장 더 뽑기 🃏";
         $("gHint").textContent = info.special
-          ? ("★ SPECIAL " + info.edLabel + " 에디션! " + info.name + "이 특별한 날을 골랐어요")
-          : (info.member === "현진" ? "지니렛 " + info.edLabel + " 에디션 💜 오늘은 현진이 날" : info.name + " · " + info.edLabel + " 에디션 · 한 장 더 뽑아도 좋아요");
+          ? ("★ SPECIAL · " + info.ko + " " + info.label + " 셀카!")
+          : (info.id === "jiniret"
+              ? (info.ko + " " + info.label + " 셀카 💜 오늘은 현진이 날")
+              : (info.ko + " " + info.label + " 셀카 · 한 장 더 뽑아도 좋아요"));
         beep("win");
         if(info.special) confetti(34);
         setTimeout(function(){ G.busy = false; }, 260);
@@ -900,7 +985,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
     $("cardOut").classList.remove("show");
     $("luckCard").hidden = true;
     $("drawAgain").hidden = true;
-    $("gHint").textContent = "카드팩을 톡 누르면 오늘의 스키주 포카가 나와요 · 8마리 × 3에디션 = 24종";
+    $("gHint").textContent = HINT_DEFAULT;
   }
 
   $("pack").addEventListener("click", openPack);
@@ -934,20 +1019,21 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   paintLineup($("lineupA"));
 
   function paintPool(box){
-    SKZOO.forEach(function(s){
-      var cards = POOL.filter(function(c){ return c.id === s.id; });
+    SELFIES.forEach(function(m){
+      var cards = POOL.filter(function(c){ return c.id === m.id; });
       var row = document.createElement("div");
       row.className = "pr";
       var nm = document.createElement("b");
-      nm.textContent = s.name;
+      nm.textContent = m.ko;
       row.appendChild(nm);
       cards.forEach(function(c){
         var th = document.createElement("div");
         th.className = "th" + (c.special ? " sp" : "");
-        th.title = c.name + " · " + c.edLabel + (c.special ? " (SPECIAL)" : "");
+        th.title = c.ko + " · " + c.label + (c.special ? " (SPECIAL)" : "");
         var im = document.createElement("img");
-        im.src = c.file;
+        im.src = c.thumb;
         im.alt = th.title;
+        im.loading = "lazy";
         im.draggable = false;
         th.appendChild(im);
         if(c.special){
@@ -967,11 +1053,22 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   }
   paintPool($("poolB"));
 
-  paintRecord();
-  paintGacha();
+  var lvBtns = document.querySelectorAll(".lv");
+  for(var li = 0; li < lvBtns.length; li++){
+    lvBtns[li].addEventListener("click", function(){
+      var v = parseInt(this.getAttribute("data-lv"), 10);
+      if(v === M.level) return;
+      $("confetti").innerHTML = "";
+      setLevel(v);
+      beep("flip");
+    });
+  }
+
   paintSound();
-  buildBoard();
+  paintGacha();
+  setLevel(readInt(K_LEVEL, 2));
   setTab("match");
+
 })();
 </script>
 </body>

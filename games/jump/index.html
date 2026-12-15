@@ -257,7 +257,7 @@
 
   <section class="screen start" id="startView">
     <div class="soloNav" id="soloNav" hidden>
-      <a class="soloLink" id="soloRoomLink" href="../../hj/">← <span id="soloRoomName">현진</span>의 방</a>
+      <a class="soloLink" id="soloRoomLink" href="../../hj/">← 현진의 방</a>
       <a class="soloLink" id="soloMiniLink" href="../minigame-room/?m=hj&amp;v=20261215a">🎮 미니게임방</a>
     </div>
     <div class="hero">
@@ -1381,7 +1381,6 @@
   const soloEl = {
     nav: document.getElementById('soloNav'),
     roomLink: document.getElementById('soloRoomLink'),
-    roomName: document.getElementById('soloRoomName'),
     miniLink: document.getElementById('soloMiniLink'),
     eyebrow: document.getElementById('eyebrow'),
     badge: document.getElementById('soloBadge'),
@@ -1404,7 +1403,7 @@
 
     soloEl.nav.hidden = false;
     soloEl.roomLink.href = soloHome();
-    soloEl.roomName.textContent = SOLO.name;
+    soloEl.roomLink.textContent = '← ' + SOLO.name + '의 방';
     soloEl.miniLink.href = soloMini();
 
     soloEl.eyebrow.textContent = SOLO.name + '의 방 · SKZOO SKY ARCADE';
