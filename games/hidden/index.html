@@ -52,6 +52,12 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .app{max-width:520px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;padding:0 14px}
 .made{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--muted);text-align:center;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
 
+.mgback{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 12px;padding:7px 13px;border-radius:999px;
+  font-size:12px;font-weight:700;line-height:1;color:var(--muted);text-decoration:none;
+  border:1px solid var(--line);background:var(--paper2);
+  transition:border-color .16s,color .16s,transform .16s}
+.mgback:hover{color:var(--ink);border-color:var(--accent);transform:translateY(-1px)}
+.mgback[hidden]{display:none}
 /* ---------- select ---------- */
 .select{flex:1;display:flex;flex-direction:column;padding-top:calc(16px + env(safe-area-inset-top))}
 .brand{display:flex;align-items:center;gap:12px}
@@ -256,6 +262,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 <div class="app">
 
   <section class="select" id="scrSelect">
+    <a class="mgback" id="mgBack" href="../minigame-room/?m=cb" hidden>← 🎮 미니게임방</a>
     <header class="brand">
       <div class="brandmark">
         <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -326,6 +333,18 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 </script>
 <script src="scenes.js?v=20261214f"></script>
 <script src="game.js?v=20261214f"></script>
+<script>
+/* 🎮 미니게임방에서 ?m= 으로 들어왔을 때만 위쪽에 돌아가기 링크를 보여 줍니다.
+   (주소 없이 단독으로 열었을 때는 아무것도 달라지지 않아요.) */
+(function () {
+  var m = '';
+  try { m = String(new URLSearchParams(location.search).get('m') || '').trim(); } catch (e) { m = ''; }
+  var a = document.getElementById('mgBack');
+  if (!a || !m) return;
+  a.href = '../minigame-room/?m=' + encodeURIComponent(m) + '&v=20261215b';
+  a.hidden = false;
+})();
+</script>
 </body>
 </html>
 

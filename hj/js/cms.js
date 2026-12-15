@@ -146,7 +146,12 @@ window.PickCMS = (function () {
     if (!d || typeof d !== 'object') return out;
     if (d.home && typeof d.home === 'object') out.home = Object.assign({}, base.home, d.home);
     if (Array.isArray(d.menu) && d.menu.length) {
-      out.menu = base.menu.map((m, i) => Object.assign({}, m, (d.menu[i] && d.menu[i].view === m.view) ? d.menu[i] : {}));
+      /* 메뉴는 view 로 짝을 맞춥니다. (순서·개수가 바뀌면 — 예: 사진 퍼즐을 미니게임방으로
+         옮겨 기본 메뉴에서 뺄 때 — 순서만으로 맞추면 뒤 칸의 관리자 글씨가 날아가요.) */
+      out.menu = base.menu.map((m) => {
+        const saved = d.menu.find((x) => x && x.view === m.view);
+        return Object.assign({}, m, saved || {});
+      });
       // view 값이 어긋나 있으면 원래 view 로 복구
       out.menu.forEach((m, i) => { m.view = base.menu[i].view; });
     }

@@ -1041,7 +1041,11 @@
 
     let seen = false;
     try { seen = sessionStorage.getItem(INVITE_KEY) === '1'; } catch (e) { seen = false; }
-    if (!seen) {
+    /* 🎮 미니게임방에서 사진 퍼즐로 바로 들어온 경우엔 초대장을 띄우지 않아요
+       (이미 하우스에서 놀다 온 참이라 퍼즐을 바로 보여 줍니다). */
+    let fromMini = false;
+    try { fromMini = new URLSearchParams(location.search).get('from') === 'mini'; } catch (e) { fromMini = false; }
+    if (!seen && !fromMini) {
       /* 메뉴 링크(#share 등)로 바로 들어온 경우엔 그 메뉴를 먼저 보여 주고, 기본 입장일 때만 격자 허브로 */
       const deep = (location.hash || '').replace('#', '');
       inviteToHub = (!deep || deep === 'play' || deep === 'admin');

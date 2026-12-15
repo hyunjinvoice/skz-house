@@ -5293,12 +5293,6 @@ window.PICK_CONTENT = {
       "desc": "스테이끼리 나눔해요"
     },
     {
-      "view": "puzzle",
-      "icon": "🧩",
-      "label": "사진 퍼즐",
-      "desc": "현진 사진으로 조각 맞추기"
-    },
-    {
       "view": "card",
       "icon": "🎨",
       "label": "생일축하카드 만들기",

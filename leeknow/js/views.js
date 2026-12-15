@@ -18,7 +18,7 @@ window.LK = window.LK || {};
      허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다.
      카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기·스키주 무한 점프를 해요.
      (게임이 늘면 cards 숫자와 아래 설명 문구도 같이 바꿔 주세요.) */
-  const MINIGAME = { room: 'leeknow', cards: 2 };
+  const MINIGAME = { room: 'leeknow', cards: 4 };
 
   function mountMinigameCard() {
     const grid = el('hubGrid');
@@ -31,9 +31,9 @@ window.LK = window.LK || {};
       '<span class="bt-new" aria-hidden="true">NEW</span>' +
       '<span class="ht-ico" aria-hidden="true">🎮</span>' +
       '<b class="ht-label">미니게임방</b>' +
-      '<span class="ht-desc">게임 ' + MINIGAME.cards + '개 · 곧 더</span>' +
+      '<span class="ht-desc">게임 ' + MINIGAME.cards + '개</span>' +
       '<span class="ht-sub" aria-hidden="true"></span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215a'; });
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215b'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 

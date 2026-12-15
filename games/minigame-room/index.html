@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>🎮 미니게임방</title>
-<meta name="description" content="스트레이 키즈 8인 생일카페 하우스 · 방마다 모여드는 미니게임방. 생일 숫자 멈추기와 스키주 무한 점프, 두 가지 게임이 있어요.">
+<meta name="description" content="스트레이 키즈 8인 생일카페 하우스 · 방마다 모여드는 미니게임방. 스키주 무한 점프·생일 숫자 멈추기·오늘의 덕질 운세에, 방 주인만의 게임이 하나씩 더 있어요.">
 <meta name="theme-color" content="#120c22">
 <link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,6 +153,10 @@
   }
   .gcard:active{transform:translateY(-1px) scale(.992);}
 
+  /* 카드가 4장인 방 — 큰 화면에서 3+1로 어색하게 남지 않게 2×2 로 모아 줍니다 */
+  .games.has-4{max-width:880px;margin-left:auto;margin-right:auto;}
+  .games.has-4 .gcard{flex:1 1 360px;max-width:430px;}
+
   .gcard .new{
     position:absolute;top:14px;right:14px;z-index:2;
     padding:4px 9px 3px;border-radius:999px;
@@ -282,7 +286,7 @@
 </div>
 
 <noscript>
-  <p style="text-align:center;padding:0 20px;color:#fff6e6">자바스크립트를 켜면 게임 목록이 나타나요. 게임은 <a href="../bday-timer/?m=hj" style="text-decoration:underline">생일 숫자 멈추기</a>와 <a href="../jump/?m=hj" style="text-decoration:underline">스키주 무한 점프</a>에서 바로 할 수 있어요.</p>
+  <p style="text-align:center;padding:0 20px;color:#fff6e6">자바스크립트를 켜면 게임 목록이 나타나요. <a href="../jump/?m=hj" style="text-decoration:underline">스키주 무한 점프</a> · <a href="../bday-timer/?m=hj" style="text-decoration:underline">생일 숫자 멈추기</a> · <a href="../tarot/" style="text-decoration:underline">오늘의 덕질 운세</a>는 바로 할 수 있어요.</p>
 </noscript>
 
 <script>
@@ -372,6 +376,22 @@
       gJumpDesc: '{zoo}{ro} 하늘 끝까지 점프',
       gTarot: '오늘의 덕질 운세 타로',
       gTarotDesc: '스키주 16장 메이저 아르카나 · 정방향/역방향 리딩',
+      gQuiz: '스키즈 킬링파트 퀴즈',
+      gQuizDesc: '30문제 풀에서 매번 랜덤 10문제 · 문제당 12초',
+      gQuizMeta: '30문제 풀',
+      gMerge: '스키즈 셀카 합체 퍼즐',
+      gMergeDesc: '같은 셀카끼리 닿으면 다음 멤버로 합체',
+      gMergeMeta: '8단계 합체',
+      gGacha: '스키주 짝맞추기 & 럭키포카',
+      gGachaDesc: '같은 스키주 짝을 찾고 럭키 포카도 한 장',
+      gGachaMeta: '카드 16~32장',
+      gHidden: '숨은 스키주 찾기',
+      gHiddenDesc: '그림 속에 작게 숨은 스키주 8마리 찾기',
+      gHiddenMeta: '스테이지 3',
+      gPuzzle: '현진이 사진 퍼즐',
+      gPuzzleDesc: '현진이 사진으로 4×4 · 5×5 조각 맞추기',
+      gPuzzleMeta: '4×4 · 5×5',
+      roomGame: '이 방의 게임',
       tarotCards: '카드 16장',
       jumpBest: '최고 {h}m',
       best: '최고 {v}',
@@ -390,7 +410,7 @@
       back: 'Back to the room',
       sub: "{name}'s room · minigames",
       badgeMember: '{name} · {date}',
-      gamesN: '{n} game',
+      gamesN: '{n} games',
       soon: 'New minigames will gather here one by one',
       gamesLabel: 'Game list',
       gBday: 'Birthday Number Stop',
@@ -399,6 +419,22 @@
       gJumpDesc: 'Jump as {zoo} to the end of the sky',
       gTarot: "Today's STAY Tarot",
       gTarotDesc: '16 SKZOO major arcana · upright and reversed readings',
+      gQuiz: 'SKZ Killing Part Quiz',
+      gQuizDesc: '10 random questions out of 30 · 12 seconds each',
+      gQuizMeta: '30-question pool',
+      gMerge: 'SKZ Selfie Merge Puzzle',
+      gMergeDesc: 'Two matching selfies merge into the next member',
+      gMergeMeta: '8 merge steps',
+      gGacha: 'SKZOO Memory & Lucky Photocard',
+      gGachaDesc: 'Match SKZOO pairs, then draw a lucky photocard',
+      gGachaMeta: '16–32 cards',
+      gHidden: 'Find the Hidden SKZOO',
+      gHiddenDesc: 'Spot the 8 tiny SKZOO hidden in the scene',
+      gHiddenMeta: '3 stages',
+      gPuzzle: 'Hyunjin Photo Puzzle',
+      gPuzzleDesc: 'Piece Hyunjin photos together, 4×4 or 5×5',
+      gPuzzleMeta: '4×4 · 5×5',
+      roomGame: "This room's game",
       tarotCards: '16 cards',
       jumpBest: 'Best {h}m',
       best: 'Best {v}',
@@ -426,6 +462,22 @@
       gJumpDesc: '{zoo}で空の果てまでジャンプ',
       gTarot: '今日のスキズー運勢タロット',
       gTarotDesc: 'スキズー16枚の大アルカナ・正位置/逆位置リーディング',
+      gQuiz: 'スキズ・キリングパートクイズ',
+      gQuizDesc: '30問からランダム10問・1問12秒',
+      gQuizMeta: '30問プール',
+      gMerge: 'スキズ自撮り合体パズル',
+      gMergeDesc: '同じ自撮りが触れると次のメンバーに合体',
+      gMergeMeta: '8段階合体',
+      gGacha: 'スキズー神経衰弱＆ラッキーポカ',
+      gGachaDesc: '同じスキズーを揃えてポカも1枚',
+      gGachaMeta: 'カード16〜32枚',
+      gHidden: '隠れスキズー探し',
+      gHiddenDesc: '絵の中に小さく隠れたスキズー8匹を探す',
+      gHiddenMeta: 'ステージ3',
+      gPuzzle: 'ヒョンジン写真パズル',
+      gPuzzleDesc: 'ヒョンジンの写真で4×4・5×5パズル',
+      gPuzzleMeta: '4×4・5×5',
+      roomGame: 'この部屋のゲーム',
       tarotCards: 'カード16枚',
       jumpBest: 'ベスト {h}m',
       best: 'ベスト {v}',
@@ -453,6 +505,22 @@
       gJumpDesc: '用{zoo}跳到天空尽头',
       gTarot: '今日追星运势塔罗',
       gTarotDesc: 'SKZOO 16张大阿尔卡那 · 正位/逆位解读',
+      gQuiz: 'Stray Kids Killing Part 问答',
+      gQuizDesc: '30题库随机10题 · 每题12秒',
+      gQuizMeta: '30题题库',
+      gMerge: 'Stray Kids 自拍合成拼图',
+      gMergeDesc: '相同自拍相碰就合成为下一位成员',
+      gMergeMeta: '8级合成',
+      gGacha: 'SKZOO 配对 & 幸运小卡',
+      gGachaDesc: '配对相同 SKZOO，再抽一张幸运小卡',
+      gGachaMeta: '16~32张卡',
+      gHidden: '寻找隐藏的 SKZOO',
+      gHiddenDesc: '在画中找出藏起来的 8 只 SKZOO',
+      gHiddenMeta: '3 个关卡',
+      gPuzzle: '铉辰照片拼图',
+      gPuzzleDesc: '用铉辰照片拼 4×4 · 5×5 拼图',
+      gPuzzleMeta: '4×4 · 5×5',
+      roomGame: '本房间的游戏',
       tarotCards: '16张牌',
       jumpBest: '最佳 {h}m',
       best: '最佳 {v}',
@@ -486,51 +554,90 @@
 
   /* =====================================================================
      3) 게임 목록 — 새 게임은 여기에 한 칸씩 추가하면 카드가 자동으로 생겨요.
+     ---------------------------------------------------------------------
+     · 공통 3종(무한 점프 · 생일 숫자 멈추기 · 덕질 운세 타로)은 8개 방 모두.
+     · MEMBER_GAMES 에 이름이 있는 방은 그 멤버에게 배정된 게임 1종이 맨 앞에 붙어요.
+       (정인 · 승민 · 리노 · 창빈 · 현진 — 나머지 세 방은 공통 3종만)
+     · 리듬 톡톡(games/rhythm)은 어느 방에도 넣지 않습니다.
      ===================================================================== */
-  var GAMES = [
-    {
-      key: 'jump',
-      icon: '☁️',
+  var MEMBER_GAMES = {
+    in:       { icon: '🎧', name: 'gQuiz',   desc: 'gQuizDesc',   meta: 'gQuizMeta',
+                href: '../skz-quiz/?m=in&v=20261215b' },
+    seungmin: { icon: '📸', name: 'gMerge',  desc: 'gMergeDesc',  meta: 'gMergeMeta',
+                href: '../skzoo-merge/?m=seungmin&v=20261215b' },
+    leeknow:  { icon: '🃏', name: 'gGacha',  desc: 'gGachaDesc',  meta: 'gGachaMeta',
+                href: '../skzoo-gacha/?m=leeknow&v=20261215b' },
+    cb:       { icon: '🔍', name: 'gHidden', desc: 'gHiddenDesc', meta: 'gHiddenMeta',
+                href: '../hidden/?m=cb&v=20261215b' },
+    hj:       { icon: '🧩', name: 'gPuzzle', desc: 'gPuzzleDesc', meta: 'gPuzzleMeta',
+                /* 현진이 사진 퍼즐은 현진 방의 퍼즐 화면을 그대로 열어요 (?view=puzzle · from=mini → 뒤로가면 이 방) */
+                href: '../../hj/?view=puzzle&from=mini&v=20261215b' }
+  };
+
+  var GAMES = [];
+
+  /* 이 방 주인의 게임 — 맨 앞에 NEW 배지와 함께 */
+  (function () {
+    var mg = MEMBER_GAMES[MKEY];
+    if (!mg) return;
+    GAMES.push({
+      key: 'member',
+      icon: mg.icon,
       isNew: true,
-      name: function (t) { return t.gJump; },
-      desc: function (t) { return fmt(t.gJumpDesc, { zoo: M.zooName, ro: roJosa(M.zooName) }); },
-      href: function () { return '../jump/?m=' + encodeURIComponent(M.room) + '&v=20261215a'; },
+      name: function (t) { return t[mg.name]; },
+      desc: function (t) { return t[mg.desc]; },
+      href: function () { return mg.href; },
       meta: function (t) {
-        var h = readJumpBest();
-        return h
-          ? '<span class="pill win">' + esc(fmt(t.jumpBest, { h: h })) + '</span>'
-          : '<span class="pill mute">' + esc(t.bestNone) + '</span>';
+        return '<span class="pill win">' + esc(t.roomGame) + '</span>' +
+               '<span class="pill">' + esc(t[mg.meta]) + '</span>';
       }
-    },
-    {
-      key: 'bday',
-      icon: '⏱️',
-      isNew: false,
-      name: function (t) { return t.gBday; },
-      desc: function (t) { return fmt(t.gBdayDesc, { date: M.date }); },
-      href: function () { return '../bday-timer/?m=' + encodeURIComponent(M.room); },
-      meta: function (t) {
-        var b = readBest();
-        var out = [];
-        if (b.best === null) out.push('<span class="pill mute">' + esc(t.bestNone) + '</span>');
-        else out.push('<span class="pill win">' + esc(fmt(t.best, { v: '±' + b.best.toFixed(2) + t.sec })) + '</span>');
-        if (b.perfect) out.push('<span class="pill">' + esc(t.perfect) + '</span>');
-        if (b.tries) out.push('<span class="pill">' + esc(fmt(t.tries, { n: b.tries })) + '</span>');
-        return out.join('');
-      }
-    },
-    {
-      key: 'tarot',
-      icon: '🔮',
-      isNew: true,
-      name: function (t) { return t.gTarot; },
-      desc: function (t) { return t.gTarotDesc; },
-      href: function () { return '../tarot/?v=20261215a'; },
-      meta: function (t) {
-        return '<span class="pill">' + esc(t.tarotCards) + '</span>';
-      }
+    });
+  })();
+
+  GAMES.push({
+    key: 'jump',
+    icon: '☁️',
+    isNew: false,
+    name: function (t) { return t.gJump; },
+    desc: function (t) { return fmt(t.gJumpDesc, { zoo: M.zooName, ro: roJosa(M.zooName) }); },
+    href: function () { return '../jump/?m=' + encodeURIComponent(M.room) + '&v=20261215a'; },
+    meta: function (t) {
+      var h = readJumpBest();
+      return h
+        ? '<span class="pill win">' + esc(fmt(t.jumpBest, { h: h })) + '</span>'
+        : '<span class="pill mute">' + esc(t.bestNone) + '</span>';
     }
-  ];
+  });
+
+  GAMES.push({
+    key: 'bday',
+    icon: '⏱️',
+    isNew: false,
+    name: function (t) { return t.gBday; },
+    desc: function (t) { return fmt(t.gBdayDesc, { date: M.date }); },
+    href: function () { return '../bday-timer/?m=' + encodeURIComponent(M.room); },
+    meta: function (t) {
+      var b = readBest();
+      var out = [];
+      if (b.best === null) out.push('<span class="pill mute">' + esc(t.bestNone) + '</span>');
+      else out.push('<span class="pill win">' + esc(fmt(t.best, { v: '±' + b.best.toFixed(2) + t.sec })) + '</span>');
+      if (b.perfect) out.push('<span class="pill">' + esc(t.perfect) + '</span>');
+      if (b.tries) out.push('<span class="pill">' + esc(fmt(t.tries, { n: b.tries })) + '</span>');
+      return out.join('');
+    }
+  });
+
+  GAMES.push({
+    key: 'tarot',
+    icon: '🔮',
+    isNew: false,
+    name: function (t) { return t.gTarot; },
+    desc: function (t) { return t.gTarotDesc; },
+    href: function () { return '../tarot/?v=20261215a'; },
+    meta: function (t) {
+      return '<span class="pill">' + esc(t.tarotCards) + '</span>';
+    }
+  });
 
   /* 무한 점프에서 쌓인 이 방 생일자의 최고 높이 (게임과 같은 저장 키: jump.best.h.<스키주>) */
   function readJumpBest() {
@@ -599,6 +706,7 @@
 
   function paintGames() {
     var t = L();
+    el.games.classList.toggle('has-4', GAMES.length === 4);
     el.games.innerHTML = GAMES.map(function (g) {
       var name = g.name(t);
       var desc = g.desc(t);

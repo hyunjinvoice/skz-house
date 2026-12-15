@@ -51,6 +51,16 @@
     flex-direction:column;
   }
 
+  /* 미니게임방에서 ?m= 으로 들어왔을 때만 제목 앞에 붙는 돌아가기 칩 */
+  .mgback{
+    display:inline-grid; place-items:center; width:22px; height:22px; flex:0 0 auto;
+    border-radius:50%; border:1px solid var(--line); background:var(--panel);
+    color:var(--cream-soft); font-size:12px; line-height:1; text-decoration:none;
+    transition:border-color .16s ease, color .16s ease;
+  }
+  .mgback:hover{color:#FFC9DC; border-color:rgba(255,157,190,.7);}
+  .mgback[hidden]{display:none;}
+
   /* ---------- top ---------- */
   .top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
   .ttl h1{
@@ -378,7 +388,7 @@
 <div class="wrap">
   <header class="top">
     <div class="ttl">
-      <h1>📸 스키즈 셀카 합체 퍼즐</h1>
+      <h1><a class="mgback" id="mgBack" href="../minigame-room/?m=seungmin" hidden aria-label="미니게임방" title="미니게임방">←</a>📸 스키즈 셀카 합체 퍼즐</h1>
       <p><i></i>작은 원(정인)부터 합쳐서 방찬까지</p>
     </div>
     <div class="stats">
@@ -1229,6 +1239,18 @@
       });
     }
   };
+})();
+</script>
+<script>
+/* 🎮 미니게임방에서 ?m= 으로 들어왔을 때만 제목 앞에 돌아가기 칩을 보여 줍니다.
+   (주소 없이 단독으로 열었을 때는 아무것도 달라지지 않아요.) */
+(function () {
+  var m = '';
+  try { m = String(new URLSearchParams(location.search).get('m') || '').trim(); } catch (e) { m = ''; }
+  var a = document.getElementById('mgBack');
+  if (!a || !m) return;
+  a.href = '../minigame-room/?m=' + encodeURIComponent(m) + '&v=20261215b';
+  a.hidden = false;
 })();
 </script>
 <script src="../../js/config.js?v=20261215a"></script>

@@ -58,6 +58,12 @@ body{
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .app{max-width:560px;margin:0 auto;padding:16px 14px 0}
 
+.mgback{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 13px;border-radius:999px;
+  font-size:12px;font-weight:700;line-height:1;color:var(--muted);text-decoration:none;
+  border:1px solid var(--line);background:var(--paper2);
+  transition:border-color .16s,color .16s,transform .16s}
+.mgback:hover{color:var(--ink);border-color:var(--pink);transform:translateY(-1px)}
+.mgback[hidden]{display:none}
 /* header */
 .hd{display:flex;align-items:center;gap:11px;margin-bottom:13px}
 .hd .mark{
@@ -361,6 +367,8 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 </head>
 <body>
 <div class="app">
+  <a class="mgback" id="mgBack" href="../minigame-room/?m=leeknow" hidden>← 🎮 미니게임방</a>
+
   <header class="hd">
     <div class="mark" aria-hidden="true">🃏</div>
     <div>
@@ -1071,6 +1079,18 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   setLevel(readInt(K_LEVEL, 2));
   setTab("match");
 
+})();
+</script>
+<script>
+/* 🎮 미니게임방에서 ?m= 으로 들어왔을 때만 위쪽에 돌아가기 링크를 보여 줍니다.
+   (주소 없이 단독으로 열었을 때는 아무것도 달라지지 않아요.) */
+(function () {
+  var m = '';
+  try { m = String(new URLSearchParams(location.search).get('m') || '').trim(); } catch (e) { m = ''; }
+  var a = document.getElementById('mgBack');
+  if (!a || !m) return;
+  a.href = '../minigame-room/?m=' + encodeURIComponent(m) + '&v=20261215b';
+  a.hidden = false;
 })();
 </script>
 </body>

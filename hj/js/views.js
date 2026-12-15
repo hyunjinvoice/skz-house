@@ -6,6 +6,14 @@
 (function () {
   const VIEWS = ['menu', 'play', 'gallery', 'cams', 'playlist', 'perks', 'wall', 'puzzle', 'card', 'art', 'share'];
 
+  /* ── 주소로도 화면을 열 수 있게 ────────────────────────
+     · 미니게임방에서 퍼즐로 바로 들어올 때: ?view=puzzle&from=mini
+     · ?view= 값은 #해시보다 우선 (해시가 없을 때만)              */
+  const QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
+  const Q = (k) => (QS ? String(QS.get(k) || '').trim() : '');
+  const FROM_MINI = Q('from') === 'mini';
+  const MINI_HREF = '../games/minigame-room/?m=hj&v=20261215b';
+
   const el = (id) => document.getElementById(id);
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -631,8 +639,16 @@
   function viewLabel(name) {
     if (name === 'menu') return '전체 메뉴';
     if (name === 'play') return '인형뽑기';
+    /* 사진 퍼즐은 허브·사이드 메뉴에서 빠지고 🎮 미니게임방으로 들어가지만,
+       주소로 바로 열었을 때도 이름표는 그대로 보입니다. */
+    if (name === 'puzzle') return '사진 퍼즐';
     const m = (D().menu || []).find((x) => x && x.view === name);
     return (m && m.label) || name;
+  }
+
+  /* 전체 메뉴(허브)에 올릴지 — 사진 퍼즐은 미니게임방 안으로 옮겼어요 */
+  function inMenu(view) {
+    return view !== 'puzzle';
   }
 
   /* ── 전체 메뉴 (격자 허브) ────────────────────────────── */
@@ -645,7 +661,7 @@
       desc: home.desc || '토큰으로 인형 뽑기'
     }];
     (D().menu || []).forEach((m) => {
-      if (!m || !m.view) return;
+      if (!m || !m.view || !inMenu(m.view)) return;
       list.push({ view: m.view, icon: m.icon || '✨', label: menuLabelOf(m), desc: menuDescOf(m) });
     });
     return list;
@@ -656,7 +672,7 @@
      허브를 그린 뒤 두 번째 칸에 전용 카드만 끼워 넣습니다.
      카드를 누르면 이 방의 미니게임방으로 가고, 그 안에서 생일 숫자 멈추기·스키주 무한 점프를 해요.
      (게임이 늘면 cards 숫자와 아래 설명 문구도 같이 바꿔 주세요.) */
-  const MINIGAME = { room: 'hj', cards: 2 };
+  const MINIGAME = { room: 'hj', cards: 4 };
 
   function mountMinigameCard(grid) {
     if (!grid || grid.querySelector('.is-minigame') || !grid.firstElementChild) return;
@@ -668,8 +684,8 @@
       '<span class="bt-new" aria-hidden="true">NEW</span>' +
       '<span class="hub-ico" aria-hidden="true">🎮</span>' +
       '<span class="hub-label">미니게임방</span>' +
-      '<span class="hub-desc">게임 ' + MINIGAME.cards + '개 · 곧 더</span>';
-    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215a'; });
+      '<span class="hub-desc">게임 ' + MINIGAME.cards + '개</span>';
+    card.addEventListener('click', () => { location.href = '../games/minigame-room/?m=' + MINIGAME.room + '&v=20261215b'; });
     grid.firstElementChild.insertAdjacentElement('afterend', card);
   }
 
@@ -696,8 +712,11 @@
       const bar = document.createElement('div');
       bar.className = 'view-bar';
       bar.setAttribute('data-viewbar', v);
+      /* 미니게임방에서 퍼즐로 들어온 경우엔 뒤로가기가 그 게임방으로 돌아가요 */
+      const fromMini = FROM_MINI && v === 'puzzle';
       bar.innerHTML =
-        '<button class="view-back" type="button" data-back="1" aria-label="직전 화면으로 돌아가기">← 뒤로가기</button>' +
+        '<button class="view-back" type="button" data-back="1" aria-label="' + (fromMini ? '미니게임방으로 돌아가기' : '직전 화면으로 돌아가기') + '">' +
+        (fromMini ? '← 🎮 미니게임방' : '← 뒤로가기') + '</button>' +
         '<button class="view-home" type="button" data-view="menu" aria-label="전체 메뉴 홈으로 돌아가기">' +
         '<span aria-hidden="true">🏠</span> 홈</button>' +
         '<span class="view-now">' + esc(viewLabel(v)) + '</span>';
@@ -758,6 +777,8 @@
 
   /** ← 뒤로가기 · 모바일 뒤로가기 · Backspace — 직전 화면으로 (없으면 허브/뽑기) */
   function back() {
+    /* 🎮 미니게임방에서 온 퍼즐이면 기록이 비어 있을 때 그 방으로 되돌아가요 */
+    if (FROM_MINI && current === 'puzzle' && !trail.length) { location.href = MINI_HREF; return; }
     if (trail.length) {
       try { history.back(); return; } catch (e) { /* 아래로 */ }
     }
@@ -779,7 +800,7 @@
     const list = el('menuList');
     if (!list) return;
     renderHome();
-    list.innerHTML = (D().menu || []).map((m) => `
+    list.innerHTML = (D().menu || []).filter((m) => m && inMenu(m.view)).map((m) => `
       <button class="menu-item" type="button" data-view="${esc(m.view)}" title="${esc(menuLabelOf(m))}">
         <span class="mi-ico" aria-hidden="true">${esc(m.icon)}</span>
         <span class="mi-body"><b>${esc(menuLabelOf(m))}</b><small>${esc(menuDescOf(m))}</small></span>
@@ -895,7 +916,8 @@
       if (msg) setTimeout(() => msg.focus({ preventScroll: true }), 240);
     });
 
-    const initial = normalize((location.hash || '').replace('#', ''));
+    const fromQuery = Q('view');
+    const initial = normalize(fromQuery || (location.hash || '').replace('#', ''));
     try { history.replaceState({ view: initial }, '', '#' + initial); } catch (e) { /* 무시 */ }
     applyView(initial, { silent: true });
 
