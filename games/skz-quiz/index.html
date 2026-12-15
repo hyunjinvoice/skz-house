@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<meta name="quiz-version" content="20261215a">
+<link rel="icon" href="../../assets/favicon.svg?v=20261215a" type="image/svg+xml">
 <title>스키즈 킬링파트 퀴즈</title>
 <style>
 :root{
@@ -275,7 +277,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
         <div class="rule"><b>콤보</b><span>연속 정답 보너스</span></div>
       </div>
       <div class="crew">
-        <span class="crewLabel">SKZOO 감별단 · 바이닐 에디션</span>
+        <span class="crewLabel">SKZOO 응원단 · 바이닐 에디션</span>
         <div class="crewRow" id="crewRow"></div>
       </div>
     </div>
@@ -312,7 +314,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     <div class="reshd">
       <img class="resCrew" id="resCrew" alt="">
       <span class="k">ROUND CLEAR</span>
-      <h2>오늘의 감별 결과</h2>
+      <h2>오늘의 고막 리포트</h2>
       <span class="resName" id="resName"></span>
     </div>
     <div class="resultgrid">
@@ -475,12 +477,12 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
   ];
 
   var GRADES = [
-    {min: 1250, name: "현진이목소리감별사급", emoji: "💜", desc: "킬링파트를 몸으로 기억하는, 진짜 감별사예요."},
-    {min: 1000, name: "만렙 STAY", emoji: "🏆", desc: "전주부터 후렴 애드리브까지 다 알고 있는 만렙 STAY."},
-    {min: 700,  name: "킬링파트 수집가", emoji: "🎵", desc: "좋아하는 파트만 골라 들어도 다 맞히는 사람."},
-    {min: 400,  name: "성덕 입문", emoji: "🌱", desc: "이제 곡이 귀에 붙기 시작한 단계예요."},
-    {min: 150,  name: "입덕 1일차", emoji: "🐣", desc: "오늘부터 스키즈 입덕, 같이 시작해 봐요."},
-    {min: 0,    name: "오늘부터 입덕", emoji: "🎧", desc: "이 게임이 첫 입덕의 문이 되어 줄게요."}
+    {min: 1250, name: "귀에 스키즈 박제된 자", emoji: "💜", desc: "전부 정답… 이쯤 되면 3RACHA도 인정하고 지나갈 고막이에요."},
+    {min: 1000, name: "3RACHA 예비 입단자", emoji: "🏆", desc: "이 정도 귀면 데모 하나 보내도 '일단 들어는 보겠다' 소리 들어요."},
+    {min: 700,  name: "숨만 쉬어도 후렴구 나오는 중", emoji: "🎵", desc: "곡 제목 안 물어봐도 후렴이 먼저 튀어나오는 단계예요."},
+    {min: 400,  name: "스테이 2일차 입덕 요정", emoji: "🌱", desc: "이제 곡이 귀에 붙기 시작했어요. 내일이면 후렴 독차지."},
+    {min: 150,  name: "스테이 1일차 입덕 요정", emoji: "🐣", desc: "오늘부터 입덕. 첫 킬링파트는 여기서 시작해요."},
+    {min: 0,    name: "플리에 스키즈 한 곡 넣은 사람", emoji: "🎧", desc: "지금은 그냥 좋으면 되는 단계. 한 판 더 돌리면 귀가 알아서 외워요."}
   ];
 
   var CREW = [
@@ -524,11 +526,11 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     var row = $("crewRow");
     if(!row) return;
     var rc = $("resCrew");
-    if(rc && !rc.getAttribute("src")) rc.src = "img/" + CREW[3].k + ".png";
+    if(rc && !rc.getAttribute("src")) rc.src = "img/" + CREW[3].k + ".png?v=20261215a";
     row.innerHTML = "";
     CREW.forEach(function(c){
       var im = document.createElement("img");
-      im.src = "img/" + c.k + "_head.png";
+      im.src = "img/" + c.k + "_head.png?v=20261215a";
       im.alt = c.n;
       im.loading = "lazy";
       row.appendChild(im);
@@ -713,7 +715,7 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     var who = CREW[(S.idx * 3 + (isRight ? 1 : 5)) % CREW.length];
     var wim = document.createElement("img");
     wim.className = "fbWho";
-    wim.src = "img/" + who.k + "_head.png";
+    wim.src = "img/" + who.k + "_head.png?v=20261215a";
     wim.alt = who.n;
     var headTxt = document.createElement("span");
     if(isRight){
@@ -763,9 +765,9 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
     $("gEmoji").textContent = g.emoji;
     $("gName").textContent = g.name;
     $("gDesc").textContent = g.desc;
-    $("resCrew").src = "img/" + S.friend.k + ".png";
+    $("resCrew").src = "img/" + S.friend.k + ".png?v=20261215a";
     $("resCrew").alt = S.friend.n;
-    $("resName").textContent = "감별 도우미 · " + S.friend.n;
+    $("resName").textContent = "같이 들어주는 " + S.friend.n;
     $("gScore").textContent = S.score;
     $("sCorrect").textContent = S.correct + "/" + S.round.length;
     $("sCombo").textContent = S.bestCombo;
@@ -785,8 +787,8 @@ h1{font-family:var(--font-display);font-size:20px;line-height:1.1;margin:0;lette
       slot.appendChild(nb);
     }
     $("resultMini").textContent = (S.correct === S.round.length)
-      ? "전부 정답… 이건 진짜 감별사 인증이에요 💜"
-      : (S.correct >= 7 ? "거의 다 맞혔어요. 한 판 더 하면 최고 점수 갱신각!" : "틀린 문제 해설 다시 읽고 한 판 더 해 봐요.");
+      ? "전부 정답… 이쯤 되면 3RACHA도 인정하고 지나갈 고막이에요 💜"
+      : (S.correct >= 7 ? "거의 다 맞혔어요 — 한 판 더 돌리면 오늘 안에 박제각 잡혀요 😤" : "틀린 문제 해설 다시 읽고 한 판 더 — 귀는 원래 이렇게 늘어요.");
 
     var nextGrade = null;
     for(var gi = GRADES.length - 1; gi >= 0; gi--){
