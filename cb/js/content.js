@@ -9,7 +9,7 @@ IN.CONTENT = {
     game:     { icon: '👾', label: 'BOSS LEVEL', desc: '창빈 생일 게임 도전하기', sub: '' },
     wall:     { icon: '💌', label: '창빈이 생일 축하해주기', desc: '스테이들의 축하 모아보기', sub: '' },
     gallery:  { icon: '📸', label: '창빈이 갤러리', desc: '공식·인스타 사진 모음', sub: '' },
-    perks:    { icon: '🎁', label: '디지털 특전', desc: '창빈 셀카를 다꾸·폴라로이드·필름스트립·우표 콜라주·흑백 프레임으로 꾸민 배경화면 80종. 핸드폰 40종 · 태블릿 40종을 바로 저장해 보세요. (사진 출처: 창빈·Stray Kids 공식 인스타그램)', sub: '' },
+    perks:    { icon: '🎁', label: '디지털 특전', desc: '폰·태블릿 배경화면', sub: '' },
     cams:     { icon: '🎬', label: '무대 직캠', desc: '레전드 무대 모아보기', sub: '' },
     playlist: { icon: '🎧', label: '보컬 / 플리', desc: '킬링파트 & 자작곡', sub: '' },
     share:    { icon: '🤝', label: '나눔존', desc: '스테이끼리 나눔해요', sub: '' }
@@ -20,7 +20,7 @@ IN.CONTENT = {
     game: { eyebrow: 'MAIN GAME', title: '👾 창빈 BOSS LEVEL 0811', desc: '밤의 도시를 달리고, 불꽃과 움직이는 발판을 지나, 두 명의 보스를 격파한 뒤 마지막 타이밍 미션까지! 네 스테이지를 모두 깨면 특별 엔딩과 08.11 한정 인증 카드가 열려요.' },
     wall: { eyebrow: 'MESSAGE', title: '💌 창빈이 생일 축하해주기', desc: '창빈에게 생일 축하 인사를 남겨 주세요. 남긴 글은 모두에게 보여요.' },
     gallery: { eyebrow: 'PHOTO GALLERY', title: '📸 창빈이 갤러리', desc: '창빈의 사진을 모아 두는 곳이에요. 사진을 누르면 크게 보고 저장할 수 있어요.' },
-    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '창빈 셀카를 다꾸·폴라로이드·필름스트립·우표 콜라주·흑백 프레임으로 꾸민 배경화면 80종. 핸드폰 40종 · 태블릿 40종을 바로 저장해 보세요. (사진 출처: 창빈·Stray Kids 공식 인스타그램)' },
+    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '창빈 셀카를 다꾸·폴라로이드·필름스트립·우표 콜라주·흑백 프레임으로 꾸민 배경화면이에요. 핸드폰·태블릿 배경화면을 바로 저장해 보세요. (사진 출처: 창빈·Stray Kids 공식 인스타그램)' },
     cams: { eyebrow: 'FANCAM', title: '🎬 무대 직캠 모음', desc: '창빈의 무대를 모아 봤어요. 카드를 누르면 유튜브로 이어져요.' },
     playlist: { eyebrow: 'VOCAL & PLAYLIST', title: '🎧 보컬 · 플리', desc: '창빈의 목소리를 모아 들을 수 있는 코너예요. 카드를 누르면 유튜브로 이어져요.' },
     share: { eyebrow: 'GIVE & SHARE', title: '🤝 나눔존', desc: '스테이끼리 포토카드·인형·굿즈를 나눠요. 회원가입 없이 등록하고, 관리자 확인 뒤 공개돼요.' }

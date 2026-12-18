@@ -9,7 +9,7 @@ IN.CONTENT = {
     game:     { icon: '🎤', label: '백스테이지 미션', desc: '찬이 생일 무대를 완성하기', sub: '' },
     wall:     { icon: '💌', label: '찬이 생일 축하해주기', desc: '스테이들의 축하 모아보기', sub: '' },
     gallery:  { icon: '📸', label: '찬이 갤러리', desc: '공식·인스타 사진 모음', sub: '' },
-    perks:    { icon: '🎁', label: '디지털 특전', desc: '폰·태블릿 배경화면 80종', sub: '' },
+    perks:    { icon: '🎁', label: '디지털 특전', desc: '폰·태블릿 배경화면', sub: '' },
     cams:     { icon: '🎬', label: '무대 직캠', desc: '레전드 무대 모아보기', sub: '' },
     playlist: { icon: '🎧', label: '보컬 / 플리', desc: '킬링파트 & 자작곡', sub: '' },
     share:    { icon: '🤝', label: '나눔존', desc: '스테이끼리 나눔해요', sub: '' }
@@ -20,7 +20,7 @@ IN.CONTENT = {
     game: { eyebrow: 'MAIN GAME', title: `🎤 CHAN'S BACKSTAGE 1003`, desc: '공연 시작 전, 백스테이지를 자유롭게 누비며 흩어진 장비와 소품 8개를 찾아 무대를 완성하세요. 대기실·녹음실·조명실·소품 보관실·의상실·컨트롤룸·연습실을 열어 보고, 서랍·커튼·상자를 직접 확인하는 탐험 퍼즐이에요.' },
     wall: { eyebrow: 'MESSAGE', title: '💌 찬이 생일 축하해주기', desc: '방찬에게 생일 축하 인사를 남겨 주세요. 남긴 글은 모두에게 보여요.' },
     gallery: { eyebrow: 'PHOTO GALLERY', title: '📸 찬이 갤러리', desc: '방찬의 사진을 모아 두는 곳이에요. 사진을 누르면 크게 보고 저장할 수 있어요.' },
-    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '방찬 사진으로 만든 배경화면이에요. 핸드폰 40종 · 태블릿 40종을 바로 저장해 보세요. (사진 출처: 방찬·Stray Kids 공식 인스타그램)' },
+    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '방찬 사진으로 만든 배경화면이에요. 핸드폰·태블릿 배경화면을 바로 저장해 보세요. (사진 출처: 방찬·Stray Kids 공식 인스타그램)' },
     cams: { eyebrow: 'FANCAM', title: '🎬 무대 직캠 모음', desc: '방찬의 무대를 모아 봤어요. 카드를 누르면 유튜브로 이어져요.' },
     playlist: { eyebrow: 'VOCAL & PLAYLIST', title: '🎧 보컬 · 플리', desc: '방찬의 목소리를 모아 들을 수 있는 코너예요. 카드를 누르면 유튜브로 이어져요.' },
     share: { eyebrow: 'GIVE & SHARE', title: '🤝 나눔존', desc: '스테이끼리 포토카드·인형·굿즈를 나눠요. 회원가입 없이 등록하고, 관리자 확인 뒤 공개돼요.' }

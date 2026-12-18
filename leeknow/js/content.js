@@ -9,7 +9,7 @@ LK.CONTENT = {
     game:     { icon: '🐱', label: '리노의 고양이 카페', desc: '고양이 손님 맞이하는 3분 영업', sub: '동시에 몰려오는 손님 · 콤보 서빙' },
     wall:     { icon: '💌', label: '리노 생일 축하해주기', desc: '스테이들의 축하 모아보기', sub: '' },
     gallery:  { icon: '📸', label: '리노 갤러리', desc: '공식·인스타 사진 모음', sub: '' },
-    perks:    { icon: '🎁', label: '디지털 특전', desc: '폰·태블릿 배경화면 80종', sub: '' },
+    perks:    { icon: '🎁', label: '디지털 특전', desc: '폰·태블릿 배경화면', sub: '' },
     cams:     { icon: '🎬', label: '무대 직캠', desc: '레전드 무대 모아보기', sub: '' },
     playlist: { icon: '🎧', label: '보컬 / 플리', desc: '킬링파트 & 자작곡', sub: '' },
     share:    { icon: '🤝', label: '나눔존', desc: '스테이끼리 나눔해요', sub: '' }
@@ -20,7 +20,7 @@ LK.CONTENT = {
     game: { eyebrow: 'CAT CAFE TYCOON', title: '🐱 리노의 고양이 카페 1025', desc: '몰려오는 고양이 손님을 알맞은 자리로 안내하고, 원하는 간식을 빠르게 서빙하세요. 웨이브가 지날수록 손님이 더 많이 몰리고 피크타임엔 회전율이 확 올라가요. 화면을 드래그해 카페 안을 옮겨 다니며 영업해 보세요.' },
     wall: { eyebrow: 'MESSAGE', title: '💌 리노 생일 축하해주기', desc: '리노에게 생일 축하 인사를 남겨 주세요. 남긴 글은 모두에게 보여요.' },
     gallery: { eyebrow: 'PHOTO GALLERY', title: '📸 리노 갤러리', desc: '리노의 사진을 모아 두는 곳이에요. 사진을 누르면 크게 보고 저장할 수 있어요.' },
-    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '리노 사진으로 만든 배경화면이에요. 다꾸·빈티지·키치 감성으로 꾸민 핸드폰 40종 · 태블릿 40종을 바로 저장해 보세요. (사진 출처: 리노·Stray Kids 공식 인스타그램)' },
+    perks: { eyebrow: 'DIGITAL GIFT', title: '🎁 디지털 생카 특전', desc: '리노 사진으로 만든 배경화면이에요. 다꾸·빈티지·키치 감성으로 꾸민 핸드폰·태블릿 배경화면을 바로 저장해 보세요. (사진 출처: 리노·Stray Kids 공식 인스타그램)' },
     cams: { eyebrow: 'FANCAM', title: '🎬 무대 직캠 모음', desc: '리노의 무대를 모아 봤어요. 카드를 누르면 유튜브로 이어져요.' },
     playlist: { eyebrow: 'VOCAL & PLAYLIST', title: '🎧 보컬 · 플리', desc: '리노의 목소리와 자작곡을 모아 들을 수 있는 코너예요. 카드를 누르면 유튜브로 이어져요.' },
     share: { eyebrow: 'GIVE & SHARE', title: '🤝 나눔존', desc: '스테이끼리 포토카드·인형·굿즈를 나눠요. 회원가입 없이 등록하고, 관리자 확인 뒤 공개돼요.' }
