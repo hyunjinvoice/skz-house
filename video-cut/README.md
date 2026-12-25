@@ -3,7 +3,7 @@
 핸드폰(안드로이드 갤럭시 · 아이패드) 브라우저에서 바로 열어 쓰는 웹 영상 편집기입니다.
 앱 설치·로그인·서버 업로드가 필요 없고, 영상은 전부 **내 브라우저 안에서만** 처리됩니다.
 
-- 주소: https://hyunjinvoice.github.io/video-cut/
+- 주소: **https://hyunjinvoice.github.io/skz-house/video-cut/** (공개 배포 위치: `hyunjinvoice/skz-house` 저장소의 `video-cut/` 폴더)
 - 소스: 정적 HTML/CSS/JS 한 벌 (외부 라이브러리 0)
 
 ## 기능
