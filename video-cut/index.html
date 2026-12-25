@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c15">
+<meta name="description" content="핸드폰 브라우저에서 바로 영상 컷편집하고 @hyunjinvoice 워터마크를 넣어 저장하는 무료 웹 편집기">
+<title>영상 컷편집 &amp; 워터마크 · @hyunjinvoice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=1.0">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">✂️</span>
+    <div class="brand-text">
+      <h1>영상 컷편집 &amp; 워터마크</h1>
+      <p>@hyunjinvoice · 핸드폰에서 바로</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <p class="privacy-note">🔒 영상은 서버로 올라가지 않아요. 전부 내 브라우저 안에서만 처리되고, 앱 설치도 필요 없어요.</p>
+
+  <div id="unsupported" class="banner" hidden>
+    ⚠️ 이 브라우저는 영상 저장 기능(MediaRecorder / captureStream)을 지원하지 않아요. 크롬(Chrome)이나 사파리(Safari) 최신 버전으로 열어 주세요.
+  </div>
+
+  <!-- 1. 영상 불러오기 -->
+  <section class="card" id="secUpload">
+    <h2><span class="step">1</span>영상 불러오기</h2>
+    <label class="file-drop" for="fileInput" id="fileDrop">
+      <span class="file-icon" aria-hidden="true">📱</span>
+      <span class="file-title" id="fileTitle">갤러리에서 영상 선택</span>
+      <span class="file-sub" id="fileSub">MP4 · MOV · WebM … 터치해서 고르기</span>
+    </label>
+    <input type="file" id="fileInput" accept="video/*" hidden>
+    <p class="meta" id="videoMeta" hidden></p>
+  </section>
+
+  <!-- 2. 미리보기 & 구간 -->
+  <section class="card" id="secPreview" hidden>
+    <h2><span class="step">2</span>미리보기 &amp; 구간 지정</h2>
+    <div class="stage" id="stage">
+      <canvas id="previewCanvas" aria-label="영상 미리보기"></canvas>
+    </div>
+    <p class="hint" id="dragHint">👆 미리보기 안의 워터마크를 손가락으로 끌어서 위치를 옮길 수 있어요.</p>
+
+    <div class="transport">
+      <button class="btn play-btn" id="playBtn" type="button" aria-label="재생">▶</button>
+      <div class="time-read"><span id="curTime">0:00.0</span><span class="slash">/</span><span id="durTime">0:00.0</span></div>
+    </div>
+    <input type="range" id="seekBar" class="range seek" min="0" max="1" step="0.01" value="0" aria-label="재생 위치">
+
+    <div class="nudge-grid">
+      <button class="btn" type="button" data-nudge="-1">−1초</button>
+      <button class="btn" type="button" data-nudge="-0.1">−0.1초</button>
+      <button class="btn" type="button" data-nudge="0.1">+0.1초</button>
+      <button class="btn" type="button" data-nudge="1">+1초</button>
+    </div>
+
+    <div class="mark-row">
+      <button class="btn mark" id="setStartBtn" type="button">⏱️ 지금 → 시작</button>
+      <button class="btn mark" id="setEndBtn" type="button">⏱️ 지금 → 끝</button>
+    </div>
+
+    <div class="range-read">
+      <div class="rr-cell"><span>시작</span><strong id="startRead">0:00.0</strong></div>
+      <span class="tilde" aria-hidden="true">~</span>
+      <div class="rr-cell"><span>끝</span><strong id="endRead">0:00.0</strong></div>
+      <span class="len-badge" id="lenRead">0.0초</span>
+    </div>
+
+    <div class="mark-row">
+      <button class="btn" id="previewSegBtn" type="button">▶ 이 구간 미리보기</button>
+      <button class="btn primary-soft" id="addSegBtn" type="button">➕ 구간 추가</button>
+    </div>
+
+    <div class="seg-block">
+      <div class="seg-head"><strong>구간 목록</strong><span id="segSummary">없음</span></div>
+      <p class="hint" id="segEmptyHint">구간을 따로 추가하지 않아도, 위 시작~끝 범위 그대로 바로 저장할 수 있어요.</p>
+      <ol class="seg-list" id="segList"></ol>
+    </div>
+  </section>
+
+  <!-- 3. 워터마크 -->
+  <section class="card" id="secWm" hidden>
+    <h2><span class="step">3</span>워터마크</h2>
+    <div class="wm-presets" id="wmPresets" role="group" aria-label="워터마크 종류">
+      <button type="button" class="wm-chip" data-preset="none"><span class="wm-none">🚫</span>없음</button>
+      <button type="button" class="wm-chip" data-preset="white"><img src="assets/watermarks/hyunjinvoice_watermark_white.png" alt="화이트 워터마크">화이트</button>
+      <button type="button" class="wm-chip" data-preset="shadow"><img src="assets/watermarks/hyunjinvoice_watermark_white_shadow.png" alt="화이트+그림자 워터마크">화이트+그림자</button>
+      <button type="button" class="wm-chip" data-preset="black"><img class="on-light" src="assets/watermarks/hyunjinvoice_watermark_black.png" alt="블랙 워터마크">블랙</button>
+      <button type="button" class="wm-chip" data-preset="custom"><span class="wm-none">📁</span>내 PNG</button>
+      <button type="button" class="wm-chip" data-preset="text"><span class="wm-none">🔤</span>텍스트</button>
+    </div>
+
+    <input type="file" id="wmFileInput" accept="image/png,image/webp,image/*" hidden>
+    <div class="sub-row" id="customRow" hidden>
+      <button type="button" class="btn" id="wmFileBtn">PNG 파일 고르기</button>
+      <span class="meta" id="wmFileName">선택된 파일 없음</span>
+    </div>
+
+    <div class="sub-row col" id="textRow" hidden>
+      <label class="field-label" for="wmText">문구</label>
+      <input type="text" id="wmText" class="text-input" maxlength="30" value="@hyunjinvoice" placeholder="@hyunjinvoice" autocomplete="off">
+      <div class="text-opts">
+        <div class="seg-toggle" id="textColorToggle">
+          <button type="button" data-color="white" class="active">화이트</button>
+          <button type="button" data-color="black">블랙</button>
+        </div>
+        <label class="check"><input type="checkbox" id="textShadowChk" checked> 그림자</label>
+      </div>
+    </div>
+
+    <div class="sub-block" id="wmAdjust">
+      <h3>위치</h3>
+      <div class="grid9" id="grid9" aria-label="빠른 위치">
+        <button type="button" data-pos="tl" aria-label="왼쪽 위"><i></i></button>
+        <button type="button" data-pos="tc" aria-label="가운데 위"><i></i></button>
+        <button type="button" data-pos="tr" aria-label="오른쪽 위"><i></i></button>
+        <button type="button" data-pos="ml" aria-label="왼쪽 가운데"><i></i></button>
+        <button type="button" data-pos="mc" aria-label="정가운데"><i></i></button>
+        <button type="button" data-pos="mr" aria-label="오른쪽 가운데"><i></i></button>
+        <button type="button" data-pos="bl" aria-label="왼쪽 아래"><i></i></button>
+        <button type="button" data-pos="bc" aria-label="가운데 아래"><i></i></button>
+        <button type="button" data-pos="br" aria-label="오른쪽 아래"><i></i></button>
+      </div>
+      <div class="slider-row">
+        <label for="xRange">가로 위치 <output id="xOut">78%</output></label>
+        <input type="range" id="xRange" min="0" max="100" step="0.5" value="78">
+      </div>
+      <div class="slider-row">
+        <label for="yRange">세로 위치 <output id="yOut">88%</output></label>
+        <input type="range" id="yRange" min="0" max="100" step="0.5" value="88">
+      </div>
+
+      <h3>크기</h3>
+      <div class="slider-row">
+        <label for="sizeRange">워터마크 크기 <output id="sizeOut">28%</output></label>
+        <input type="range" id="sizeRange" min="10" max="60" step="1" value="28">
+      </div>
+
+      <h3>불투명도</h3>
+      <div class="slider-row">
+        <label for="opacityRange">불투명도 <output id="opacityOut">90%</output></label>
+        <input type="range" id="opacityRange" min="10" max="100" step="1" value="90">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 음량 -->
+  <section class="card" id="secVol" hidden>
+    <h2><span class="step">4</span>음량</h2>
+    <div class="slider-row">
+      <label for="volRange">음량 <output id="volOut">100%</output></label>
+      <input type="range" id="volRange" min="0" max="200" step="5" value="100">
+    </div>
+    <div class="mark-row">
+      <button class="btn" id="volMuteBtn" type="button">🔇 음소거 (0%)</button>
+      <button class="btn" id="volOrigBtn" type="button">🔊 원래 (100%)</button>
+    </div>
+    <p class="hint">미리보기 소리와 저장되는 영상의 소리에 똑같이 적용돼요. 100%보다 올리면 소리가 커져요(최대 200%).</p>
+  </section>
+
+  <!-- 5. 비율 & 저장 -->
+  <section class="card" id="secExport" hidden>
+    <h2><span class="step">5</span>비율 &amp; 저장</h2>
+
+    <h3>영상 비율</h3>
+    <div class="seg-toggle wide" id="ratioToggle">
+      <button type="button" data-ratio="original" class="active">원본 비율</button>
+      <button type="button" data-ratio="story">9:16 세로<small>블러 배경</small></button>
+      <button type="button" data-ratio="square">1:1 정사각형<small>블러 배경</small></button>
+    </div>
+
+    <h3>내보내기 방식</h3>
+    <div class="seg-toggle wide" id="modeToggle">
+      <button type="button" data-mode="merge" class="active">합쳐서 1개로</button>
+      <button type="button" data-mode="split">구간별 개별 저장</button>
+    </div>
+
+    <p class="meta" id="exportSummary">총 0.0초</p>
+
+    <button class="btn export-btn" id="exportBtn" type="button">🎬 영상 만들기</button>
+
+    <div class="progress-wrap" id="progressWrap" hidden>
+      <div class="progress-top"><span id="progressLabel">준비 중…</span><span id="progressPct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn danger-soft" id="cancelBtn" type="button">■ 취소</button>
+    </div>
+
+    <p class="hint">저장은 실제 재생 속도로 진행돼요. 영상 길이만큼 시간이 걸리니 화면을 켜 둔 채로 기다려 주세요.</p>
+    <p class="hint" id="formatHint"></p>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card result-card" id="resultCard" hidden>
+    <h2>✅ 완성!</h2>
+    <div id="resultList"></div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>@hyunjinvoice · 영상 컷편집 &amp; 워터마크 웹 도구</p>
+</footer>
+
+<!-- 실제 디코딩용 video (화면에 보이지 않음) -->
+<video id="video" playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/app.js?v=1.0"></script>
+</body>
+</html>
