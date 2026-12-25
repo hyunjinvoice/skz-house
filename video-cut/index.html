@@ -7,7 +7,7 @@
 <meta name="description" content="핸드폰 브라우저에서 바로 영상 컷편집하고 @hyunjinvoice 워터마크를 넣어 저장하는 무료 웹 편집기">
 <title>영상 컷편집 &amp; 워터마크 · @hyunjinvoice</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=1.0">
+<link rel="stylesheet" href="css/style.css?v=1.1">
 </head>
 <body>
 
@@ -193,7 +193,7 @@
       <button class="btn danger-soft" id="cancelBtn" type="button">■ 취소</button>
     </div>
 
-    <p class="hint">저장은 실제 재생 속도로 진행돼요. 영상 길이만큼 시간이 걸리니 화면을 켜 둔 채로 기다려 주세요.</p>
+    <p class="hint" id="speedHint">⚡ <strong>고속 저장</strong>은 영상 길이와 상관없이 몇 초 만에 만들어요(WebCodecs). 지원되지 않는 기기·코덱이면 <strong>실시간 저장</strong>으로 자동 전환되고, 그때는 영상 길이만큼 시간이 걸리니 화면을 켜 둔 채로 기다려 주세요.</p>
     <p class="hint" id="formatHint"></p>
   </section>
 
@@ -213,6 +213,6 @@
 <video id="video" playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/app.js?v=1.0"></script>
+<script src="js/app.js?v=1.1"></script>
 </body>
 </html>

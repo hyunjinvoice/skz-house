@@ -1,6 +1,7 @@
 /* @hyunjinvoice · 영상 컷편집 & 워터마크 (100% 브라우저 내 처리)
- * - <video> + <canvas> + AudioContext(GainNode) + MediaRecorder
- * - 서버·외부 라이브러리 없음
+ * - 기본: WebCodecs(VideoDecoder/Encoder · AudioDecoder/Encoder) + Mediabunny(로컬 번들) 고속 저장(비실시간)
+ * - 폴백: <video> + <canvas> + AudioContext(GainNode) + MediaRecorder 실시간 저장
+ * - 서버·외부 CDN 없음 (js/mediabunny.min.mjs 로컬 번들)
  */
 (function () {
   'use strict';
@@ -44,6 +45,14 @@
     'video/webm'
   ];
   var TEXT_FONT_FAMILY = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
+  var FAST_LIB_URL = 'js/mediabunny.min.mjs?v=1.1';
+  var FAST_SPECS = [
+    { fmt: 'mp4', vcodec: 'avc', acodec: 'aac', ext: 'mp4', mime: 'video/mp4' },
+    { fmt: 'mp4', vcodec: 'avc', acodec: 'opus', ext: 'mp4', mime: 'video/mp4' },
+    { fmt: 'webm', vcodec: 'vp9', acodec: 'opus', ext: 'webm', mime: 'video/webm' },
+    { fmt: 'webm', vcodec: 'vp8', acodec: 'opus', ext: 'webm', mime: 'video/webm' }
+  ];
+  var FAST_CANCEL = { __vidcutCancel: true };
 
   // ---------- state ----------
   var state = {
@@ -78,6 +87,19 @@
   var cancelRequested = false;
   var resultUrls = [];
   var toastTimer = 0;
+  var videoFile = null;        // 현재 불러온 원본 File (고속 저장 디먹싱용)
+  var fastLibPromise = null;
+  var fastState = {
+    libLoaded: false,
+    libError: null,
+    lastEngine: null,      // 'fast' | 'realtime'
+    currentEngine: null,
+    lastFastError: null,
+    fastCount: 0,
+    fallbackCount: 0,
+    lastOutput: null
+  };
+  var progressLog = [];
 
   // ---------- elements ----------
   var video = $('#video');
@@ -310,8 +332,8 @@
   }
 
   // ---------- composition drawing (preview + export 공용) ----------
-  function drawBlurBg(ctx, W, H, v) {
-    var vw = v.videoWidth || 1, vh = v.videoHeight || 1;
+  function drawBlurBg(ctx, W, H, v, sw, sh) {
+    var vw = sw || v.videoWidth || v.width || 1, vh = sh || v.videoHeight || v.height || 1;
     var bw = Math.max(16, Math.round(W / 8)), bh = Math.max(16, Math.round(H / 8));
     if (bgCanvas.width !== bw || bgCanvas.height !== bh) { bgCanvas.width = bw; bgCanvas.height = bh; }
     var bctx = bgCanvas.getContext('2d');
@@ -391,15 +413,16 @@
     ctx.restore();
   }
 
-  function drawComposition(ctx, W, H, v) {
+  // v: <video> 또는 소스 캔버스(WebCodecs 디코딩 프레임), sw/sh: 소스 가로·세로(없으면 videoWidth/width)
+  function drawComposition(ctx, W, H, v, sw, sh) {
     ctx.save();
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
+    var vw = sw || v.videoWidth || v.width || 1, vh = sh || v.videoHeight || v.height || 1;
     if (state.ratio === 'original') {
       ctx.drawImage(v, 0, 0, W, H);
     } else {
-      drawBlurBg(ctx, W, H, v);
-      var vw = v.videoWidth || 1, vh = v.videoHeight || 1;
+      drawBlurBg(ctx, W, H, v, vw, vh);
       var s = Math.min(W / vw, H / vh);
       var dw = vw * s, dh = vh * s;
       ctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
@@ -748,13 +771,20 @@
 
   function updateFormatHint() {
     var m = pickMime();
-    if (!m) {
+    var fastOk = hasWebCodecs();
+    if (!m && !fastOk) {
       formatHint.textContent = '⚠️ 이 브라우저는 영상 저장(MediaRecorder)을 지원하지 않아요.';
       return;
     }
-    formatHint.textContent = m.ext === 'mp4'
-      ? '저장 형식: MP4 — 갤럭시·아이폰·인스타 어디서든 잘 열려요.'
-      : '저장 형식: WebM — 이 브라우저는 MP4 녹화를 지원하지 않아 WebM으로 저장돼요. (크롬 최신 버전은 MP4로 저장돼요)';
+    var base = '';
+    if (m) {
+      base = m.ext === 'mp4'
+        ? '저장 형식: MP4 — 갤럭시·아이폰·인스타 어디서든 잘 열려요.'
+        : '저장 형식: WebM — 이 브라우저는 MP4 녹화를 지원하지 않아 WebM으로 저장돼요. (크롬 최신 버전은 MP4로 저장돼요)';
+    }
+    formatHint.textContent = base + (fastOk
+      ? ' ⚡ 고속 저장(WebCodecs)을 쓸 수 있어요. 지원되지 않는 영상·기기면 실시간 저장으로 자동 전환돼요.'
+      : ' 이 기기는 실시간 저장으로 동작해요(영상 길이만큼 시간 소요).');
   }
 
   // ---------- file loading ----------
@@ -767,6 +797,7 @@
     cancelRequested = false;
     videoUrl = URL.createObjectURL(file);
     videoFileName = file.name || 'video';
+    videoFile = file;
     video.src = videoUrl;
     video.load();
     mediaLoaded = false;
@@ -788,6 +819,7 @@
     setProgressUI(false);
     exportBtn.disabled = true;
     updateFormatHint();
+    preloadFastLib();   // 영상이 로드되면 고속 저장 라이브러리(로컬 번들)를 미리 받아 둠
   }
 
   function onMetadata() {
@@ -830,6 +862,8 @@
     progressLabel.textContent = label;
     progressPct.textContent = pct + '%';
     progressFill.style.width = pct + '%';
+    progressLog.push({ label: label, pct: pct, t: Math.round(performance.now()) });
+    if (progressLog.length > 400) progressLog.splice(0, progressLog.length - 400);
   }
 
   function clearResults() {
@@ -1011,15 +1045,267 @@
     });
   }
 
+  // ---------- 고속 저장 (WebCodecs + Mediabunny, 비실시간) ----------
+  function hasWebCodecs() {
+    return typeof window.VideoDecoder === 'function' && typeof window.VideoEncoder === 'function' &&
+      typeof window.VideoFrame === 'function' && typeof window.EncodedVideoChunk === 'function' &&
+      typeof window.AudioData === 'function' && window.isSecureContext !== false;
+  }
+
+  function loadMediaBunny() {
+    if (!fastLibPromise) {
+      var url = new URL(FAST_LIB_URL, document.baseURI).href;
+      fastLibPromise = import(url).then(function (m) {
+        fastState.libLoaded = true;
+        fastState.libError = null;
+        return m;
+      }).catch(function (e) {
+        fastState.libError = String((e && e.message) || e);
+        fastLibPromise = null;
+        throw e;
+      });
+    }
+    return fastLibPromise;
+  }
+
+  function preloadFastLib() {
+    if (!hasWebCodecs()) return;
+    try { loadMediaBunny().catch(function () {}); } catch (e) {}
+  }
+
+  function pickVideoBitrate(W, H) {
+    return Math.round(clamp(W * H * 3.2, 3000000, 12000000));
+  }
+
+  function fastPossible() {
+    return hasWebCodecs() && !!videoFile;
+  }
+
+  // 출력 코덱 조합 선택: MP4(H.264+AAC) → MP4(H.264+Opus) → WebM(VP9+Opus) → WebM(VP8+Opus)
+  async function chooseFastSpec(MB, W, H, hasAudio, aCh, aSrcRate, fps) {
+    var bitrate = pickVideoBitrate(W, H);
+    for (var i = 0; i < FAST_SPECS.length; i++) {
+      var base = FAST_SPECS[i];
+      var vOk = false;
+      try {
+        vOk = await MB.canEncodeVideo(base.vcodec, { width: W, height: H, bitrate: bitrate, frameRate: fps || 30 });
+      } catch (e) { vOk = false; }
+      if (!vOk) continue;
+      if (!hasAudio) {
+        return { fmt: base.fmt, vcodec: base.vcodec, acodec: null, ext: base.ext, mime: base.mime, aOutRate: 48000 };
+      }
+      var rates = base.acodec === 'opus' ? [48000] : [aSrcRate || 48000, 48000];
+      for (var r = 0; r < rates.length; r++) {
+        var aOk = false;
+        try {
+          aOk = await MB.canEncodeAudio(base.acodec, { numberOfChannels: aCh, sampleRate: rates[r], bitrate: 128000 });
+        } catch (e) { aOk = false; }
+        if (aOk) {
+          return { fmt: base.fmt, vcodec: base.vcodec, acodec: base.acodec, ext: base.ext, mime: base.mime, aOutRate: rates[r] };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 구간 목록을 WebCodecs로 디코딩 → 캔버스 합성(워터마크·블러 배경) → 재인코딩 → MP4/WebM로 먹싱
+  async function fastExportOutput(MB, file, segs, onProgress) {
+    if (cancelRequested) throw FAST_CANCEL;
+    var dims = getExportDims();
+    var W = dims.w, H = dims.h;
+    var input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(file) });
+    var output = null;
+    try {
+      if (!(await input.canRead())) throw new Error('이 영상 형식은 고속 저장에서 열 수 없어요');
+      var vtrack = await input.getPrimaryVideoTrack();
+      if (!vtrack) throw new Error('영상 트랙을 찾지 못했어요');
+      if (!(await vtrack.canDecode())) throw new Error('이 영상 코덱은 WebCodecs로 디코딩할 수 없어요');
+
+      var atrack = await input.getPrimaryAudioTrack();
+      var hasAudio = !!atrack;
+      var aSrcRate = 48000, aCh = 1;
+      if (hasAudio) {
+        if (!(await atrack.canDecode())) throw new Error('이 오디오 코덱은 WebCodecs로 디코딩할 수 없어요');
+        aSrcRate = (await atrack.getSampleRate()) || 48000;
+        aCh = Math.max(1, Math.min(2, (await atrack.getNumberOfChannels()) || 1));
+      }
+
+      var fps = 30;
+      try {
+        var fm = await vtrack.computeFrameRateMetrics();
+        if (fm && fm.bestGuessFrameRate >= 5 && fm.bestGuessFrameRate <= 120) fps = fm.bestGuessFrameRate;
+      } catch (e) {}
+
+      var spec = await chooseFastSpec(MB, W, H, hasAudio, aCh, aSrcRate, fps);
+      if (!spec) throw new Error('이 브라우저에서는 고속 인코딩(WebCodecs)을 쓸 수 없어요');
+
+      var target = new MB.BufferTarget();
+      var format = spec.fmt === 'mp4'
+        ? new MB.Mp4OutputFormat({ fastStart: 'in-memory' })
+        : new MB.WebMOutputFormat();
+      output = new MB.Output({ format: format, target: target });
+
+      var videoSource = new MB.VideoSampleSource({ codec: spec.vcodec, bitrate: pickVideoBitrate(W, H), keyFrameInterval: 2 });
+      output.addVideoTrack(videoSource, { frameRate: fps });
+
+      var audioSource = null;
+      if (hasAudio) {
+        var aEnc = { codec: spec.acodec, bitrate: 128000 };
+        if (spec.aOutRate !== aSrcRate) aEnc.transform = { sampleRate: spec.aOutRate };
+        audioSource = new MB.AudioBufferSource(aEnc);
+        output.addAudioTrack(audioSource);
+      }
+
+      await output.start();
+
+      var outCanvas = document.createElement('canvas');
+      outCanvas.width = W; outCanvas.height = H;
+      var octx = outCanvas.getContext('2d', { alpha: false });
+      var sink = new MB.CanvasSink(vtrack, { poolSize: 3 });
+      var asink = hasAudio ? new MB.AudioSampleSink(atrack) : null;
+      var gain = clamp(state.volume, 0, 200) / 100;
+
+      var totalDur = segs.reduce(function (a, s) { return a + (s.end - s.start); }, 0) || 1;
+      var outOffset = 0, doneDur = 0, frames = 0, audioChunks = 0;
+      var lastPct = -1;
+
+      for (var si = 0; si < segs.length; si++) {
+        if (cancelRequested) throw FAST_CANCEL;
+        var seg = segs[si];
+        var segDur = Math.max(0.001, seg.end - seg.start);
+
+        // ---- 영상: 소스 구간 프레임을 순서대로 디코딩 → 합성 → 인코딩
+        for await (var wrap of sink.canvases(seg.start, seg.end)) {
+          if (cancelRequested) throw FAST_CANCEL;
+          if (wrap.timestamp < seg.start - 0.002) continue;
+          drawComposition(octx, W, H, wrap.canvas, wrap.canvas.width, wrap.canvas.height);
+          var rel = clamp(wrap.timestamp - seg.start, 0, segDur);
+          var vs = new MB.VideoSample(outCanvas, {
+            timestamp: outOffset + rel,
+            duration: Math.max(0.001, Math.min(wrap.duration || (1 / fps), Math.max(0.001, segDur - rel)))
+          });
+          try {
+            await videoSource.add(vs);
+          } finally {
+            vs.close();
+          }
+          frames++;
+          var frac = clamp((doneDur + rel) / totalDur, 0, 1);
+          if (onProgress && frac - lastPct >= 0.02) { lastPct = frac; onProgress(frac); }
+        }
+        doneDur += segDur;
+
+        // ---- 오디오: 구간 샘플을 잘라 이어 붙이고 음량(게인) 적용 + 클리핑 → 인코딩
+        if (hasAudio) {
+          var nOut = Math.max(0, Math.round(segDur * aSrcRate));
+          var chans = [];
+          for (var c = 0; c < aCh; c++) chans.push(new Float32Array(nOut));
+          for await (var asmp of asink.samples(seg.start, seg.end)) {
+            if (cancelRequested) throw FAST_CANCEL;
+            try {
+              var srS = asmp.sampleRate || aSrcRate;
+              var n0 = Math.round((asmp.timestamp - seg.start) * srS);
+              var f0 = Math.max(0, Math.round((seg.start - asmp.timestamp) * srS));
+              var f1 = Math.min(asmp.numberOfFrames, Math.round((seg.end - asmp.timestamp) * srS));
+              if (f1 > f0) {
+                var len = f1 - f0;
+                var tmp = new Float32Array(len);
+                for (var c2 = 0; c2 < aCh; c2++) {
+                  var plane = c2 < asmp.numberOfChannels ? c2 : 0;
+                  asmp.copyTo(tmp, { planeIndex: plane, format: 'f32-planar', frameOffset: f0, frameCount: len });
+                  var arr = chans[c2];
+                  for (var k = 0; k < len; k++) {
+                    var idx = n0 + f0 + k;
+                    if (idx >= 0 && idx < nOut) {
+                      var gv = tmp[k] * gain;
+                      arr[idx] = gv > 1 ? 1 : (gv < -1 ? -1 : gv);
+                    }
+                  }
+                }
+                audioChunks++;
+              }
+            } finally {
+              try { asmp.close(); } catch (e) {}
+            }
+          }
+          if (nOut > 0) {
+            var ab = new AudioBuffer({ length: nOut, numberOfChannels: aCh, sampleRate: aSrcRate });
+            for (var c3 = 0; c3 < aCh; c3++) ab.copyToChannel(chans[c3], c3);
+            await audioSource.add(ab);
+          }
+        }
+
+        outOffset += segDur;
+        if (onProgress) onProgress(clamp(doneDur / totalDur, 0, 1));
+      }
+
+      await output.finalize();
+      var buf = target.buffer;
+      if (!buf) throw new Error('출력 파일이 만들어지지 않았어요');
+      var blob = new Blob([buf], { type: spec.mime });
+      fastState.lastOutput = {
+        engine: 'fast', fmt: spec.fmt, ext: spec.ext, codecs: spec.vcodec + (spec.acodec ? '+' + spec.acodec : ''),
+        w: W, h: H, dur: Math.round(outOffset * 1000) / 1000, frames: frames, audioChunks: audioChunks, bytes: blob.size
+      };
+      return { blob: blob, mimeInfo: { ext: spec.ext, base: spec.mime, mime: spec.mime, fast: true } };
+    } catch (err) {
+      if (output && output.state !== 'finalized' && output.state !== 'canceled') {
+        try { await output.cancel(); } catch (e) {}
+      }
+      if (err === FAST_CANCEL || cancelRequested) return null;
+      throw err;
+    } finally {
+      try { input.dispose(); } catch (e) {}
+    }
+  }
+
+  async function runFastJobs(jobs, onProgress) {
+    var MB = await loadMediaBunny();
+    var results = [];
+    for (var j = 0; j < jobs.length; j++) {
+      if (cancelRequested) return { cancelled: true, results: results };
+      var res = await fastExportOutput(MB, videoFile, jobs[j].segs, (function (jj, nn) {
+        return function (frac) { if (onProgress) onProgress(jj, nn, frac); };
+      })(j, jobs.length));
+      if (!res) return { cancelled: true, results: results };
+      results.push(res);
+    }
+    return { cancelled: false, results: results };
+  }
+
+  // 폴백: 기존 MediaRecorder 실시간 녹화 경로
+  async function runRealtimeJobs(jobs, mimeInfo, labelFor) {
+    var results = [];
+    var n = jobs.length;
+    for (var i = 0; i < n; i++) {
+      if (cancelRequested) break;
+      var job = jobs[i];
+      var blob = await exportOne(job.segs, mimeInfo, (function (ii, jj) {
+        return function (frac, idx) {
+          var detail;
+          if (jj.segs.length > 1) detail = '구간 ' + ((idx || 0) + 1) + '/' + jj.segs.length + ' 합치는 중';
+          else if (n > 1) detail = '구간 ' + (ii + 1) + '/' + n + ' 저장 중';
+          else detail = '영상 만드는 중';
+          setProgress('실시간 저장 중… ' + detail, (ii + frac) / n);
+        };
+      })(i, job));
+      if (!blob) break;
+      results.push(makeResult(blob, mimeInfo, labelFor(job), job.segIndex));
+    }
+    return results;
+  }
+
   async function onExportClick() {
     if (exporting || !mediaLoaded) return;
     var segs = getExportSegments();
     if (!segs.length) { toast('저장할 구간이 없어요. 시작과 끝을 확인해 주세요.'); return; }
     var mimeInfo = pickMime();
-    if (!mimeInfo) { toast('이 브라우저는 영상 저장을 지원하지 않아요.'); return; }
+    var canFast = fastPossible();
+    if (!mimeInfo && !canFast) { toast('이 브라우저는 영상 저장을 지원하지 않아요.'); return; }
 
     exporting = true;
     cancelRequested = false;
+    fastState.currentEngine = null;
     try { video.pause(); } catch (e) {}
     previewStopAt = null;
     setPlayIcon();
@@ -1035,32 +1321,64 @@
     clearResults();
     resultCard.hidden = true;
 
+    var isSplit = state.mode === 'split' && segments.length > 0;
+    var jobs = [];
+    if (isSplit) {
+      for (var ji = 0; ji < segs.length; ji++) jobs.push({ segs: [segs[ji]], segIndex: ji + 1, range: segs[ji] });
+    } else {
+      jobs.push({ segs: segs, segIndex: 0, range: null });
+    }
+    function labelFor(job) {
+      if (job.segIndex) return '구간 ' + job.segIndex + ' (' + fmt(job.range.start) + '–' + fmt(job.range.end) + ')';
+      return segs.length > 1 ? (segs.length + '개 구간 합침') : (fmt(segs[0].start) + '–' + fmt(segs[0].end));
+    }
+
     var results = [];
+    var engine = 'realtime';
     try {
-      if (state.mode === 'split' && segments.length > 0) {
-        for (var i = 0; i < segs.length; i++) {
-          if (cancelRequested) break;
-          var label = '구간 ' + (i + 1) + ' 저장 중 · ' + fmt(segs[i].start) + '–' + fmt(segs[i].end);
-          var blob = await exportOne([segs[i]], mimeInfo, (function (ii) {
-            return function (frac) { setProgress('구간 ' + (ii + 1) + '/' + segs.length + ' 저장 중', (ii + frac) / segs.length); };
-          })(i));
-          if (!blob) break;
-          results.push(makeResult(blob, mimeInfo, '구간 ' + (i + 1) + ' (' + fmt(segs[i].start) + '–' + fmt(segs[i].end) + ')', i + 1));
+      if (canFast) {
+        try {
+          fastState.currentEngine = 'fast';
+          setProgress('⚡ 고속 저장 준비 중…', 0);
+          var fastOut = await runFastJobs(jobs, function (j, n, frac) {
+            var lbl = n > 1 ? ('⚡ 고속 저장 중… (' + (j + 1) + '/' + n + ')') : '⚡ 고속 저장 중…';
+            setProgress(lbl, (j + frac) / n);
+          });
+          if (fastOut && fastOut.cancelled) {
+            engine = 'fast';
+          } else if (fastOut) {
+            engine = 'fast';
+            fastState.fastCount++;
+            for (var fi = 0; fi < fastOut.results.length; fi++) {
+              var fr = fastOut.results[fi];
+              results.push(makeResult(fr.blob, fr.mimeInfo, labelFor(jobs[fi]), jobs[fi].segIndex));
+            }
+          }
+        } catch (fastErr) {
+          if (cancelRequested) {
+            engine = 'fast';
+          } else {
+            fastState.lastFastError = String((fastErr && fastErr.message) || fastErr);
+            fastState.fallbackCount++;
+            console.info('[vidcut] ⚡ 고속 저장을 쓸 수 없어 실시간 저장으로 전환합니다:', fastState.lastFastError);
+            if (!mimeInfo) throw fastErr;
+            engine = 'realtime';
+            fastState.currentEngine = 'realtime';
+            setProgress('실시간 저장 중…', 0);
+            results = await runRealtimeJobs(jobs, mimeInfo, labelFor);
+          }
         }
-      } else {
-        var blob2 = await exportOne(segs, mimeInfo, function (frac, idx) {
-          var lbl = segs.length > 1 ? ('구간 ' + ((idx || 0) + 1) + '/' + segs.length + ' 합치는 중') : '영상 만드는 중';
-          setProgress(lbl, frac);
-        });
-        if (blob2) {
-          results.push(makeResult(blob2, mimeInfo, segs.length > 1 ? (segs.length + '개 구간 합침') : (fmt(segs[0].start) + '–' + fmt(segs[0].end)), 0));
-        }
+      } else if (mimeInfo) {
+        fastState.currentEngine = 'realtime';
+        results = await runRealtimeJobs(jobs, mimeInfo, labelFor);
       }
     } catch (err) {
       console.error('[vidcut] export failed', err);
       toast('저장 중 문제가 생겼어요: ' + (err && err.message ? err.message : err));
     }
 
+    fastState.lastEngine = engine;
+    fastState.currentEngine = null;
     exporting = false;
     dirty = true;
     setProgressUI(false);
@@ -1344,7 +1662,58 @@
     getExportDims: getExportDims,
     getPreviewSize: function () { return { w: pcanvas.width, h: pcanvas.height }; },
     pickMime: pickMime,
-    isExporting: function () { return exporting; }
+    isExporting: function () { return exporting; },
+    // ---- 고속 저장(WebCodecs) 디버그 훅 ----
+    getEngineInfo: function () {
+      return {
+        webcodecs: hasWebCodecs(),
+        mediabunny: fastState.libLoaded,
+        mediabunnyError: fastState.libError,
+        libraryUrl: FAST_LIB_URL,
+        lastEngine: fastState.lastEngine,
+        currentEngine: fastState.currentEngine,
+        lastFastError: fastState.lastFastError,
+        fastCount: fastState.fastCount,
+        fallbackCount: fastState.fallbackCount,
+        lastOutput: fastState.lastOutput
+      };
+    },
+    getProgressLog: function () { return progressLog.slice(); },
+    clearProgressLog: function () { progressLog.length = 0; },
+    preloadFastLib: function () {
+      return loadMediaBunny().then(function () { return true; }).catch(function () { return false; });
+    },
+    probeFastSpec: async function () {
+      try {
+        if (!hasWebCodecs()) return { webcodecs: false };
+        var MB = await loadMediaBunny();
+        if (!videoFile) return { webcodecs: true, mediabunny: true, file: false };
+        var input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(videoFile) });
+        try {
+          var canRead = await input.canRead();
+          var vt = canRead ? await input.getPrimaryVideoTrack() : null;
+          var at = canRead ? await input.getPrimaryAudioTrack() : null;
+          var info = {
+            webcodecs: true, mediabunny: true, file: true, canRead: canRead,
+            vcodec: vt ? await vt.getCodec() : null,
+            acodec: at ? await at.getCodec() : null,
+            vdecode: vt ? await vt.canDecode() : null,
+            adecode: at ? await at.canDecode() : null
+          };
+          if (!vt || !info.vdecode) return info;
+          var d = getExportDims();
+          var aSrcRate = at ? ((await at.getSampleRate()) || 48000) : 48000;
+          var aCh = at ? Math.max(1, Math.min(2, (await at.getNumberOfChannels()) || 1)) : 1;
+          var spec = await chooseFastSpec(MB, d.w, d.h, !!at, aCh, aSrcRate, 30);
+          info.spec = spec;
+          info.w = d.w; info.h = d.h;
+          info.aSrcRate = aSrcRate; info.aCh = aCh;
+          return info;
+        } finally { try { input.dispose(); } catch (e) {} }
+      } catch (e) {
+        return { error: String((e && e.message) || e) };
+      }
+    }
   };
 
   init();
